@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+const eventsPublished = process.env.NEXT_PUBLIC_EVENTS_ENABLED === "true";
+
 const permanentRedirects: Array<[string, string]> = [
   ["/learn", "/programs"],
   ["/academy", "/programs"],
@@ -194,6 +196,7 @@ test.describe("marketing navigation and CTAs", () => {
   });
 
   test("navigation progress completes and disappears on a query-only link", async ({ page }) => {
+    test.skip(!eventsPublished, "Query filters for this check live on /events, which 404s until Events is published.");
     await page.goto("/events");
     await page.waitForSelector("html[data-navigation-ready]", { state: "attached" });
     const progress = page.locator("[data-navigation-progress]");
@@ -239,6 +242,7 @@ test.describe("marketing navigation and CTAs", () => {
   });
 
   test("navigation progress does not start on a same-URL click", async ({ page }) => {
+    test.skip(!eventsPublished, "Query filters for this check live on /events, which 404s until Events is published.");
     await page.goto("/events?type=Workshop");
     const current = page.locator('a[href="/events?type=Workshop"]');
     await page.waitForSelector("html[data-navigation-ready]", { state: "attached" });
@@ -358,9 +362,25 @@ test.describe("marketing navigation and CTAs", () => {
     await expect(page).toHaveURL(/\/about$/);
   });
 
-  test("unknown event slug returns HTTP 404", async ({ request }) => {
-    const res = await request.get("/events/no-such-event");
-    expect(res.status()).toBe(404);
+  test("unpublished Events routes are a real 404, not a redirect, and show no registration CTA", async ({
+    request,
+  }) => {
+    test.skip(eventsPublished, "Events is published in this run; the 404 gate is off.");
+    for (const path of ["/events", "/events/no-such-event", "/events/demo-marketing-meetup"]) {
+      const res = await request.get(path, { maxRedirects: 0 });
+      expect(res.status(), path).toBe(404);
+      expect(res.headers().location, path).toBeFalsy();
+      const body = await res.text();
+      // The route-group 404 says "This page isn't here"; the global 404 says "Page not found".
+      expect(body, path).toMatch(/page not found|isn.t here|error 404/i);
+      expect(body, path).not.toMatch(/pay\s*(&|and)?\s*register/i);
+    }
+  });
+
+  test("published Events listing is reachable", async ({ request }) => {
+    test.skip(!eventsPublished, "Events is unpublished in this run.");
+    const res = await request.get("/events", { maxRedirects: 0 });
+    expect(res.status()).toBe(200);
   });
 
   test("old public URLs return 308 to final targets in one hop", async ({ request }) => {
@@ -559,6 +579,6 @@ test.describe("marketing navigation and CTAs", () => {
 
     await assertShareImage("/about");
     await assertShareImage("/programs/cohorts");
-    await assertShareImage("/events/demo-marketing-meetup");
+    if (eventsPublished) await assertShareImage("/events/demo-marketing-meetup");
   });
 });

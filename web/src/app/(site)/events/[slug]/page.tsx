@@ -39,6 +39,7 @@ export async function generateMetadata(
   parent: ResolvingMetadata,
 ): Promise<Metadata> {
   const { slug } = await params;
+  if (!eventsEnabled) return { robots: { index: false, follow: false } };
   const event = await getEventBySlug(slug);
   // Call notFound before any streamed shell so the response status is 404.
   // Soft "Marketing event" metadata previously masked missing slugs as 200.
@@ -54,7 +55,6 @@ export async function generateMetadata(
   return {
     title,
     description: event.summary,
-    robots: eventsEnabled ? { index: true, follow: true } : { index: false, follow: false },
     alternates: { canonical },
     openGraph: {
       title: title.absolute,
@@ -74,6 +74,7 @@ export async function generateMetadata(
 
 export default async function EventDetailPage({ params }: Props) {
   const { slug } = await params;
+  if (!eventsEnabled) notFound();
   // Existence check runs before any Suspense/streamed child work so unknown
   // slugs keep a real HTTP 404 (parent (site)/loading.tsx was removed for this).
   const event = await getEventBySlug(slug);

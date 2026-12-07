@@ -12,14 +12,18 @@
 export const agencyEnabled = process.env.NEXT_PUBLIC_AGENCY_ENABLED === "true";
 
 /**
- * Events (`/events`) is built and reachable by URL, but stays out of the nav,
- * footer, sitemap and in-page links until it is published. While off, the
- * event pages send `noindex`.
+ * Events (`/events`) stays out of the nav, footer, sitemap and in-page links
+ * until it is published. While off, `/events` and every `/events/*` route
+ * return a real 404. There is no redirect and no public registration page.
  *
  * Set `NEXT_PUBLIC_EVENTS_ENABLED=true` to publish it. Any other value, or an
- * unset variable, keeps it hidden.
+ * unset variable, keeps it unpublished.
  */
-export const eventsEnabled = process.env.NEXT_PUBLIC_EVENTS_ENABLED === "true";
+export function isEventsPublished(value = process.env.NEXT_PUBLIC_EVENTS_ENABLED): boolean {
+  return value === "true";
+}
+
+export const eventsEnabled = isEventsPublished();
 
 /**
  * Home "Learner experiences" stays off until TSA approves testimonials.

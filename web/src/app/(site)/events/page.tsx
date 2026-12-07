@@ -1,4 +1,5 @@
 import type { Metadata, ResolvingMetadata } from "next";
+import { notFound } from "next/navigation";
 import { withDefaultShareImages } from "@/lib/share-metadata";
 import { Suspense } from "react";
 import {
@@ -23,6 +24,7 @@ import { img } from "@/lib/images";
 import { getSiteSettings } from "@/lib/cms";
 
 export function generateMetadata(_props: unknown, parent: ResolvingMetadata): Promise<Metadata> {
+  if (!eventsEnabled) return Promise.resolve({ robots: { index: false, follow: false } });
   return withDefaultShareImages(metadata, parent);
 }
 
@@ -32,8 +34,6 @@ const metadata: Metadata = {
     "Come learn with us. Free webinars, workshops, community events, and industry conversations from Think Social Academy.",
   alternates: { canonical: "/events" },
   openGraph: { url: "/events" },
-  // Hidden until published (NEXT_PUBLIC_EVENTS_ENABLED).
-  robots: eventsEnabled ? { index: true, follow: true } : { index: false, follow: false },
 };
 
 type Props = {
@@ -79,6 +79,7 @@ const expect = [
 ];
 
 export default async function EventsPage({ searchParams }: Props) {
+  if (!eventsEnabled) notFound();
   const { type } = await searchParams;
   const [site, all] = await Promise.all([getSiteSettings(), getEventCalendar()]);
   const active =
