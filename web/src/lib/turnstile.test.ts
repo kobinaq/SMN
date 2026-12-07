@@ -1,89 +1,128 @@
-import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
-import { TurnstileWidget } from "@/components/forms/TurnstileWidget";
-import { enquiryErrorMessage, enquiryStatusCopy, type EnquiryPayload } from "@/lib/enquiries";
-import { getTurnstileSiteKey, submitEnquiryWithTurnstile } from "@/lib/turnstile";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  readTurnstileToken,
+  resetTurnstileWarning,
+  TURNSTILE_VERIFY_URL,
+  verifyTurnstile,
+} from "@/lib/turnstile";
 
-function jsonResponse(status: number, body: unknown): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { "Content-Type": "application/json" },
-  });
+// Cloudflare's documented dummy secret that always passes. Test use only.
+const SECRET = "1x0000000000000000000000000000000AA";
+
+function fetchReturning(body: unknown, init: { status?: number } = {}) {
+  return vi.fn(async () => new Response(JSON.stringify(body), { status: init.status ?? 200 }));
 }
 
-const newsletter: EnquiryPayload = {
-  type: "newsletter",
-  email: "ada@example.com",
-  sourcePage: "/resources",
-  website: "",
-};
+let warn: ReturnType<typeof vi.spyOn>;
+let error: ReturnType<typeof vi.spyOn>;
 
-describe("getTurnstileSiteKey", () => {
-  it("treats a missing or blank key as unset", () => {
-    expect(getTurnstileSiteKey(undefined)).toBeUndefined();
-    expect(getTurnstileSiteKey("")).toBeUndefined();
-    expect(getTurnstileSiteKey("   ")).toBeUndefined();
-  });
-
-  it("returns a trimmed key when it is set", () => {
-    expect(getTurnstileSiteKey("  site-key  ")).toBe("site-key");
-  });
+beforeEach(() => {
+  resetTurnstileWarning();
+  warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  error = vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
+afterEach(() => vi.restoreAllMocks());
 
-describe("TurnstileWidget", () => {
-  it("renders nothing without a site key", () => {
-    expect(renderToStaticMarkup(createElement(TurnstileWidget))).toBe("");
-    expect(renderToStaticMarkup(createElement(TurnstileWidget, { siteKey: "" }))).toBe("");
-    expect(renderToStaticMarkup(createElement(TurnstileWidget, { siteKey: "   " }))).toBe("");
+describe("verifyTurnstile with a secret", () => {
+  const env = { TURNSTILE_SECRET_KEY: SECRET };
+
+  it("passes when Cloudflare says success", async () => {
+    const fetcher = fetchReturning({ success: true });
+    expect(await verifyTurnstile({ token: "tok", remoteIp: "203.0.113.9" }, { fetch: fetcher, env })).toEqual({ ok: true });
+    expect(fetcher).toHaveBeenCalledOnce();
   });
 
-  it("renders a widget container when a site key is set", () => {
-    const html = renderToStaticMarkup(createElement(TurnstileWidget, { siteKey: "site-key" }));
-    expect(html).toContain("data-testid=\"turnstile-widget\"");
+  it("posts the secret, token and trusted address to siteverify", async () => {
+    const fetcher = fetchReturning({ success: true });
+    await verifyTurnstile({ token: "tok", remoteIp: "203.0.113.9" }, { fetch: fetcher, env });
+    const [url, init] = fetcher.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe(TURNSTILE_VERIFY_URL);
+    expect(url).toBe("https://challenges.cloudflare.com/turnstile/v0/siteverify");
+    expect(init.method).toBe("POST");
+    const body = init.body as URLSearchParams;
+    expect(body.get("secret")).toBe(SECRET);
+    expect(body.get("response")).toBe("tok");
+    expect(body.get("remoteip")).toBe("203.0.113.9");
   });
-});
 
-describe("submitEnquiryWithTurnstile", () => {
-  it("includes the token in the request body", async () => {
-    const fetcher = vi.fn().mockResolvedValue(jsonResponse(201, { ok: true, id: "enq_1" }));
-    const reset = vi.fn();
-    const result = await submitEnquiryWithTurnstile(newsletter, {
-      token: "tok_live",
-      reset,
-      fetcher,
+  it("omits remoteip when the address is unknown", async () => {
+    const fetcher = fetchReturning({ success: true });
+    await verifyTurnstile({ token: "tok", remoteIp: "unknown" }, { fetch: fetcher, env });
+    const init = (fetcher.mock.calls[0] as unknown as [string, RequestInit])[1];
+    expect((init.body as URLSearchParams).has("remoteip")).toBe(false);
+  });
+
+  it("fails with 400 turnstile_failed when Cloudflare says no", async () => {
+    const fetcher = fetchReturning({ success: false, "error-codes": ["invalid-input-response"] });
+    expect(await verifyTurnstile({ token: "bad" }, { fetch: fetcher, env })).toEqual({
+      ok: false,
+      code: "turnstile_failed",
+      status: 400,
     });
-    expect(result).toEqual({ ok: true, id: "enq_1" });
-    const body = JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body));
-    expect(body.turnstileToken).toBe("tok_live");
-    expect(reset).toHaveBeenCalledTimes(1);
   });
 
-  it("shows the retry message and resets on turnstile_failed", async () => {
-    const fetcher = vi.fn().mockResolvedValue(jsonResponse(400, { ok: false, error: "turnstile_failed" }));
-    const reset = vi.fn();
-    const result = await submitEnquiryWithTurnstile(newsletter, {
-      token: "tok_used",
-      reset,
-      fetcher,
-    });
-    expect(result).toEqual({ ok: false, error: "turnstile_failed" });
-    expect(result.ok).toBe(false);
-    if (result.ok === false) {
-      expect(enquiryErrorMessage(result)).toBe(enquiryStatusCopy.verification);
+  it("fails without calling Cloudflare when the token is missing, blank, not a string or huge", async () => {
+    for (const token of [undefined, null, "", "   ", 42, {}, "x".repeat(2049)]) {
+      const fetcher = fetchReturning({ success: true });
+      const result = await verifyTurnstile({ token }, { fetch: fetcher, env });
+      expect(result).toEqual({ ok: false, code: "turnstile_failed", status: 400 });
+      expect(fetcher).not.toHaveBeenCalled();
     }
-    expect(reset).toHaveBeenCalledTimes(1);
   });
 
-  it("does not reset or post when client validation fails", async () => {
-    const fetcher = vi.fn();
-    const reset = vi.fn();
-    const result = await submitEnquiryWithTurnstile(
-      { type: "contact", email: "not-an-email" },
-      { token: "tok_live", reset, fetcher },
-    );
-    expect(result.ok).toBe(false);
+  it("rejects with 503 turnstile_unavailable on a network error, a non-2xx reply or non-JSON", async () => {
+    const cases = [
+      vi.fn(async () => {
+        throw new Error("network down");
+      }),
+      fetchReturning({}, { status: 500 }),
+      vi.fn(async () => new Response("<html>", { status: 200 })),
+    ];
+    for (const fetcher of cases) {
+      expect(await verifyTurnstile({ token: "tok" }, { fetch: fetcher as unknown as typeof fetch, env })).toEqual({
+        ok: false,
+        code: "turnstile_unavailable",
+        status: 503,
+      });
+    }
+  });
+
+  it("never logs the secret or the token", async () => {
+    await verifyTurnstile({ token: "secret-token-value" }, { fetch: fetchReturning({ success: false, "error-codes": ["x"] }), env });
+    await verifyTurnstile({ token: "secret-token-value" }, { fetch: vi.fn(async () => { throw new Error("down"); }), env });
+    const logged = JSON.stringify([...warn.mock.calls, ...error.mock.calls]);
+    expect(logged).not.toContain(SECRET);
+    expect(logged).not.toContain("secret-token-value");
+  });
+});
+
+describe("verifyTurnstile without a secret", () => {
+  it.each([
+    ["production", { VERCEL_ENV: "production" }],
+    ["preview", { VERCEL_ENV: "preview" }],
+    ["local", {}],
+    ["blank secret", { VERCEL_ENV: "production", TURNSTILE_SECRET_KEY: "  " }],
+  ])("skips verification in %s and does not call Cloudflare", async (_name, env) => {
+    const fetcher = fetchReturning({ success: false });
+    expect(await verifyTurnstile({ token: undefined }, { fetch: fetcher, env })).toEqual({ ok: true, skipped: true });
     expect(fetcher).not.toHaveBeenCalled();
-    expect(reset).not.toHaveBeenCalled();
+  });
+
+  it("warns once, naming only the variable", async () => {
+    await verifyTurnstile({ token: "a" }, { env: {} });
+    await verifyTurnstile({ token: "b" }, { env: {} });
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls[0][0])).toContain("TURNSTILE_SECRET_KEY");
+  });
+});
+
+describe("readTurnstileToken", () => {
+  it("reads turnstileToken or cf-turnstile-response and ignores other bodies", () => {
+    expect(readTurnstileToken({ turnstileToken: "a" })).toBe("a");
+    expect(readTurnstileToken({ "cf-turnstile-response": "b" })).toBe("b");
+    expect(readTurnstileToken({ turnstileToken: "a", "cf-turnstile-response": "b" })).toBe("a");
+    expect(readTurnstileToken(null)).toBeUndefined();
+    expect(readTurnstileToken([])).toBeUndefined();
+    expect(readTurnstileToken("x")).toBeUndefined();
   });
 });

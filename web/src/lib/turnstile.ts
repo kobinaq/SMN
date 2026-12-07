@@ -1,112 +1,86 @@
 /**
- * Public Turnstile helpers. The widget is shown only when
- * NEXT_PUBLIC_TURNSTILE_SITE_KEY is set; the token is attached in submitEnquiry.
+ * Server-side Cloudflare Turnstile verification.
+ *
+ * Env: TURNSTILE_SECRET_KEY (server only).
+ *
+ * - Secret set: every submission must carry a token Cloudflare accepts. A
+ *   missing or invalid token is `turnstile_failed` (400). If Cloudflare itself
+ *   cannot be reached, the submission is rejected as `turnstile_unavailable` (503).
+ * - Secret unset, in every environment including production: verification is
+ *   skipped and a warning is logged (never a secret value). The forms keep
+ *   working until the key is added.
  */
-import {
-  submitEnquiry,
-  validateEnquiry,
-  type EnquiryPayload,
-  type EnquiryResult,
-} from "@/lib/enquiries";
 
-export const TURNSTILE_SCRIPT_SRC =
-  "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+export const TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 
-export type TurnstileSize = "normal" | "compact" | "flexible";
+const MAX_TOKEN_LENGTH = 2048;
+const TIMEOUT_MS = 5000;
 
-export type TurnstileApi = {
-  render: (
-    container: HTMLElement,
-    options: {
-      sitekey: string;
-      size?: TurnstileSize;
-      theme?: "light" | "dark" | "auto";
-      appearance?: "always" | "execute" | "interaction-only";
-      "refresh-expired"?: "auto" | "manual" | "never";
-      callback?: (token: string) => void;
-      "expired-callback"?: () => void;
-      "error-callback"?: () => void;
-      "timeout-callback"?: () => void;
-    },
-  ) => string;
-  reset: (widgetId: string) => void;
-  remove: (widgetId: string) => void;
+export type TurnstileResult =
+  | { ok: true; skipped?: boolean }
+  | { ok: false; code: "turnstile_failed"; status: 400 }
+  | { ok: false; code: "turnstile_unavailable"; status: 503 };
+
+export type TurnstileDeps = {
+  fetch?: typeof fetch;
+  env?: Record<string, string | undefined>;
 };
 
-type TurnstileWindow = Window & { turnstile?: TurnstileApi };
+let warnedSkipped = false;
 
-export function getTurnstileSiteKey(
-  value: string | undefined = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
-): string | undefined {
-  const key = value?.trim();
-  return key ? key : undefined;
+const failed: TurnstileResult = { ok: false, code: "turnstile_failed", status: 400 };
+const unavailable: TurnstileResult = { ok: false, code: "turnstile_unavailable", status: 503 };
+
+/** Token field sent by our client, or Cloudflare's own form field name. */
+export function readTurnstileToken(body: unknown): unknown {
+  if (typeof body !== "object" || body === null || Array.isArray(body)) return undefined;
+  const record = body as Record<string, unknown>;
+  return record.turnstileToken ?? record["cf-turnstile-response"];
 }
 
-let loadPromise: Promise<TurnstileApi> | null = null;
+export async function verifyTurnstile(
+  args: { token: unknown; remoteIp?: string },
+  deps: TurnstileDeps = {},
+): Promise<TurnstileResult> {
+  const env = deps.env ?? process.env;
+  const secret = env.TURNSTILE_SECRET_KEY?.trim();
 
-export function loadTurnstileScript(
-  doc: Document | undefined = typeof document === "undefined" ? undefined : document,
-  win: TurnstileWindow | undefined = typeof window === "undefined" ? undefined : window,
-): Promise<TurnstileApi> {
-  if (!doc || !win) {
-    return Promise.reject(new Error("Turnstile can only load in the browser."));
-  }
-  if (win.turnstile) return Promise.resolve(win.turnstile);
-  if (loadPromise) return loadPromise;
-
-  loadPromise = new Promise((resolve, reject) => {
-    const existing = doc.querySelector<HTMLScriptElement>("script[data-tsa-turnstile]");
-    const onReady = () => {
-      if (win.turnstile) {
-        resolve(win.turnstile);
-        return;
-      }
-      loadPromise = null;
-      reject(new Error("Turnstile failed to load."));
-    };
-    const onError = () => {
-      loadPromise = null;
-      reject(new Error("Turnstile failed to load."));
-    };
-
-    if (existing) {
-      existing.addEventListener("load", onReady, { once: true });
-      existing.addEventListener("error", onError, { once: true });
-      if (win.turnstile) onReady();
-      return;
+  if (!secret) {
+    if (!warnedSkipped) {
+      warnedSkipped = true;
+      console.warn("[turnstile] TURNSTILE_SECRET_KEY is not set; skipping verification.");
     }
-
-    const script = doc.createElement("script");
-    script.src = TURNSTILE_SCRIPT_SRC;
-    script.async = true;
-    script.defer = true;
-    script.dataset.tsaTurnstile = "true";
-    script.addEventListener("load", onReady, { once: true });
-    script.addEventListener("error", onError, { once: true });
-    doc.head.appendChild(script);
-  });
-
-  return loadPromise;
-}
-
-/** Reset the widget after a request is actually sent, including turnstile_failed. */
-export async function submitEnquiryWithTurnstile(
-  payload: EnquiryPayload,
-  options: {
-    token?: string;
-    reset?: () => void;
-    fetcher?: typeof fetch;
-  } = {},
-): Promise<EnquiryResult> {
-  const clientErrors = validateEnquiry(payload);
-  if (Object.keys(clientErrors).length > 0) {
-    return { ok: false, error: "validation_error", fieldErrors: clientErrors };
+    return { ok: true, skipped: true };
   }
 
-  const result = await submitEnquiry(
-    { ...payload, turnstileToken: options.token },
-    options.fetcher,
-  );
-  options.reset?.();
-  return result;
+  const token = typeof args.token === "string" ? args.token.trim() : "";
+  if (!token || token.length > MAX_TOKEN_LENGTH) return failed;
+
+  const form = new URLSearchParams({ secret, response: token });
+  if (args.remoteIp && args.remoteIp !== "unknown") form.set("remoteip", args.remoteIp);
+
+  try {
+    const response = await (deps.fetch ?? fetch)(TURNSTILE_VERIFY_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: form,
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!response.ok) {
+      console.error(`[turnstile] siteverify returned HTTP ${response.status}`);
+      return unavailable;
+    }
+    const result = (await response.json()) as { success?: unknown; "error-codes"?: unknown };
+    if (result.success === true) return { ok: true };
+    console.warn("[turnstile] verification failed", result["error-codes"]);
+    return failed;
+  } catch {
+    console.error("[turnstile] siteverify request failed");
+    return unavailable;
+  }
+}
+
+/** Test hook: lets the one-time skip warning fire again. */
+export function resetTurnstileWarning() {
+  warnedSkipped = false;
 }

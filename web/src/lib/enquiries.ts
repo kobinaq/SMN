@@ -1,19 +1,12 @@
 /**
  * Client for POST /api/enquiries.
- * The route is implemented on `feat/enquiries` and is not part of this branch.
- * Preview deploys return 404 for these posts until that branch is in `dev`.
+ * The enquiry type list lives in one place, `@/lib/enquiries/options`, and is
+ * re-exported here so the browser helper and the server handler cannot drift.
  */
+import { enquiryTypes, type EnquiryType } from "@/lib/enquiries/options";
 
-export const enquiryTypes = [
-  "programme-social-media-marketing",
-  "one-on-one-training",
-  "organisational-training",
-  "partnership",
-  "contact",
-  "newsletter",
-] as const;
-
-export type EnquiryType = (typeof enquiryTypes)[number];
+export { enquiryTypes };
+export type { EnquiryType };
 
 export const enquiryFields = [
   "type",
@@ -38,7 +31,7 @@ export type EnquiryPayload = {
   sourcePage?: string;
   /** Honeypot. Send it, normally empty. */
   website?: string;
-  /** Cloudflare Turnstile token. Omitted when the widget is hidden. */
+  /** Cloudflare Turnstile token. Required by the server whenever Turnstile is configured. */
   turnstileToken?: string;
 };
 
@@ -47,7 +40,16 @@ export type FieldErrors = Partial<Record<EnquiryField, string[]>>;
 export type EnquiryResult =
   | { ok: true; id?: string }
   | { ok: false; error: "validation_error"; fieldErrors: FieldErrors }
-  | { ok: false; error: "invalid_json" | "turnstile_failed" | "rate_limited" | "server_error" | "unavailable" };
+  | {
+      ok: false;
+      error:
+        | "invalid_json"
+        | "rate_limited"
+        | "server_error"
+        | "unavailable"
+        | "turnstile_failed"
+        | "turnstile_unavailable";
+    };
 
 export const enquiryLimits = {
   name: 120,
@@ -61,6 +63,7 @@ export const enquiryStatusCopy = {
   rateLimited: "Please try again shortly.",
   invalid: "We couldn't send that. Please try again.",
   verification: "Please confirm you're human and try again.",
+  turnstileUnavailable: "Verification is temporarily unavailable, please try again shortly.",
   server: "Something went wrong. Please try again.",
   unavailable: "We couldn't send that. Please try again.",
 } as const;
@@ -130,6 +133,7 @@ function statusMessage(error: Exclude<EnquiryResult, { ok: true }>["error"]): st
   if (error === "server_error") return enquiryStatusCopy.server;
   if (error === "invalid_json") return enquiryStatusCopy.invalid;
   if (error === "turnstile_failed") return enquiryStatusCopy.verification;
+  if (error === "turnstile_unavailable") return enquiryStatusCopy.turnstileUnavailable;
   return enquiryStatusCopy.unavailable;
 }
 
@@ -199,6 +203,14 @@ export async function submitEnquiry(
     }
     if (parsed.error === "invalid_json") return { ok: false, error: "invalid_json" };
     if (parsed.error === "turnstile_failed") return { ok: false, error: "turnstile_failed" };
+  }
+
+  if (
+    response.status === 503 &&
+    isRecord(parsed) &&
+    (parsed.error === "turnstile_unavailable" || parsed.code === "turnstile_unavailable")
+  ) {
+    return { ok: false, error: "turnstile_unavailable" };
   }
 
   if (response.status === 429) return { ok: false, error: "rate_limited" };

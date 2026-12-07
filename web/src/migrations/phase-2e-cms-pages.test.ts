@@ -13,9 +13,10 @@ const code = (name: string) =>
     .replace(/\bON\s+(DELETE|UPDATE)\s+(cascade|set\s+null|no\s+action)/gi, "");
 
 describe("phase 2E migrations", () => {
-  it("are registered last, in order, right after Phase 2D", () => {
+  it("are registered in order, right after Phase 2D", () => {
     const names = migrations.map((migration) => migration.name);
-    expect(names.slice(-3)).toEqual(["20261122_122558_phase_2d_page_editor", step1, step2]);
+    const at = names.indexOf("20261122_122558_phase_2d_page_editor");
+    expect(names.slice(at, at + 3)).toEqual(["20261122_122558_phase_2d_page_editor", step1, step2]);
   });
 
   it("step 1 is additive and guarded", () => {

@@ -15,7 +15,7 @@ import {
   loadTurnstileScript,
   submitEnquiryWithTurnstile,
   type TurnstileSize,
-} from "@/lib/turnstile";
+} from "@/lib/turnstile-client";
 import type { EnquiryPayload, EnquiryResult } from "@/lib/enquiries";
 import { cn } from "@/lib/utils";
 
@@ -115,6 +115,7 @@ export function TurnstileWidget({
 export function useTurnstile(options?: { size?: TurnstileSize; className?: string }): {
   enabled: boolean;
   ready: boolean;
+  token: string | null;
   widget: ReactNode;
   submit: (payload: EnquiryPayload, fetcher?: typeof fetch) => Promise<EnquiryResult>;
   reset: () => void;
@@ -153,6 +154,7 @@ export function useTurnstile(options?: { size?: TurnstileSize; className?: strin
   return {
     enabled: Boolean(siteKey),
     ready: !siteKey || Boolean(token),
+    token,
     widget,
     submit,
     reset,
