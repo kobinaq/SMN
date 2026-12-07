@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CalendarDays, Clock, MapPin, Ticket } from "@/components/ui/icons";
+import { eventsEnabled } from "@/lib/features";
 import { EventCard } from "@/components/events/EventCard";
 import { EventRegisterButton } from "@/components/events/EventRegisterButton";
 import { Reveal } from "@/components/motion/Reveal";
@@ -53,6 +54,7 @@ export async function generateMetadata(
   return {
     title,
     description: event.summary,
+    robots: eventsEnabled ? { index: true, follow: true } : { index: false, follow: false },
     alternates: { canonical },
     openGraph: {
       title: title.absolute,

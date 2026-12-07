@@ -27,7 +27,7 @@ describe("pathMatches", () => {
 
   it("marks a section current for its own path and descendants", () => {
     expect(pathMatches("/programs", "/programs")).toBe(true);
-    expect(pathMatches("/programs/social-media-marketing", "/programs")).toBe(true);
+    expect(pathMatches("/programs/cohorts/social-media-marketing", "/programs")).toBe(true);
     expect(pathMatches("/about", "/programs")).toBe(false);
   });
 });

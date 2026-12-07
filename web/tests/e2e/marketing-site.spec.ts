@@ -9,9 +9,15 @@ const permanentRedirects: Array<[string, string]> = [
   ["/insights", "/resources"],
   ["/insights/example-article", "/resources/example-article"],
   ["/learn/courses", "/programs"],
-  ["/learn/social-media-marketing-ai-programme", "/programs/social-media-marketing"],
-  ["/learn/one-on-one-training", "/programs/one-on-one-training"],
-  ["/learn/organisational-training", "/programs/organisational-training"],
+  ["/learn/social-media-marketing-ai-programme", "/programs/cohorts/social-media-marketing"],
+  ["/learn/one-on-one-training", "/programs/one-on-one"],
+  ["/learn/organisational-training", "/programs/specialized-marketing-workshops"],
+  ["/programs/social-media-marketing", "/programs/cohorts/social-media-marketing"],
+  ["/programs/one-on-one-training", "/programs/one-on-one"],
+  ["/programs/organisational-training", "/programs/specialized-marketing-workshops"],
+  ["/programs/specialised-marketing-workshops", "/programs/specialized-marketing-workshops"],
+  ["/connect", "/about"],
+  ["/u/some-member", "/about"],
   ["/employers", "/partnerships"],
   ["/employers/post-a-job", "/partnerships"],
   ["/experience", "/programs"],
@@ -26,7 +32,7 @@ const permanentRedirects: Array<[string, string]> = [
   ["/mentorship", "/about"],
   ["/mentorship/become-a-mentor", "/about"],
   ["/stories", "/about"],
-  ["/learn/cohort", "/programs/social-media-marketing"],
+  ["/learn/cohort", "/programs/cohorts/social-media-marketing"],
 ];
 
 test.describe("marketing navigation and CTAs", () => {
@@ -101,7 +107,18 @@ test.describe("marketing navigation and CTAs", () => {
       "href",
       "/partnerships",
     );
-    await expect(footer.getByRole("link", { name: "Events", exact: true })).toHaveAttribute("href", "/events");
+    // Events stays hidden until it is published.
+    await expect(footer.getByRole("link", { name: "Events", exact: true })).toHaveCount(0);
+    await expect(footer.locator('a[href^="/connect"], a[href^="/u/"], a[href^="/events"]')).toHaveCount(0);
+    await expect(footer.getByRole("link", { name: "Cohorts", exact: true })).toHaveAttribute("href", "/programs/cohorts");
+    await expect(footer.getByRole("link", { name: "One-on-One", exact: true })).toHaveAttribute(
+      "href",
+      "/programs/one-on-one",
+    );
+    await expect(footer.getByRole("link", { name: "Specialized Marketing Workshops", exact: true })).toHaveAttribute(
+      "href",
+      "/programs/specialized-marketing-workshops",
+    );
     await expect(footer.getByRole("link", { name: "Careers", exact: true })).toHaveCount(0);
     await expect(footer.getByRole("link", { name: "Mentors", exact: true })).toHaveCount(0);
     await expect(footer.getByRole("link", { name: "Contact", exact: true })).toHaveAttribute(
@@ -117,19 +134,48 @@ test.describe("marketing navigation and CTAs", () => {
   });
 
   test("program page does not publish unconfirmed fees or duration", async ({ page }) => {
-    await page.goto("/programs/social-media-marketing");
+    await page.goto("/programs/cohorts/social-media-marketing");
     await expect(page.getByText(/250,?000/)).toHaveCount(0);
     await expect(page.getByText(/4 weeks/i)).toHaveCount(0);
     await expect(page.getByText(/8 weeks/i)).toHaveCount(0);
     await expect(page.getByText(/Contact TSA for current fees/i)).toHaveCount(0);
   });
 
-  test("community entry is the subscribe form, and Connect still links to signup", async ({ page }) => {
+  test("community entry is the subscribe form, and /connect and /u/ are retired", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("button", { name: "Join the TSA community" }).first()).toBeVisible();
     await page.goto("/connect");
-    const communityJoin = page.getByRole("link", { name: /join the community/i }).first();
-    await expect(communityJoin).toHaveAttribute("href", "/signup");
+    await expect(page).toHaveURL(/\/about$/);
+    await page.goto("/u/some-member");
+    await expect(page).toHaveURL(/\/about$/);
+  });
+
+  test("new program routes return 200 and never show a payment button", async ({ page, request }) => {
+    for (const path of [
+      "/programs",
+      "/programs/cohorts",
+      "/programs/cohorts/social-media-marketing",
+      "/programs/one-on-one",
+      "/programs/specialized-marketing-workshops",
+    ]) {
+      const res = await request.get(path, { maxRedirects: 0 });
+      expect(res.status(), path).toBe(200);
+      await page.goto(path);
+      await expect(page.getByRole("button", { name: /\b(pay|buy|checkout|purchase|enroll)/i }), path).toHaveCount(0);
+      await expect(page.getByRole("link", { name: /\b(pay|buy|checkout|purchase|enroll)/i }), path).toHaveCount(0);
+    }
+    expect((await request.get("/programs/cohorts/no-such-course", { maxRedirects: 0 })).status()).toBe(404);
+  });
+
+  test("workshops page offers Contact sales and the course page shows when the next cohort is announced", async ({
+    page,
+  }) => {
+    await page.goto("/programs/specialized-marketing-workshops");
+    await expect(page.getByRole("heading", { level: 1, name: /specialized marketing workshops/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Contact sales" })).toBeVisible();
+    await page.goto("/programs/cohorts/social-media-marketing");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByText(/Next cohort/i).first()).toBeVisible();
   });
 
   test("navigation progress bar appears on internal link click", async ({ page }) => {
@@ -251,11 +297,7 @@ test.describe("marketing navigation and CTAs", () => {
     );
   });
 
-  test("community and contact WhatsApp CTAs are text links", async ({ page }) => {
-    await page.goto("/connect");
-    const communityWa = page.getByRole("link", { name: /also get tsa updates on whatsapp/i });
-    await expect(communityWa.first()).toBeVisible();
-    await expect(communityWa.first()).toHaveAttribute("href", /whatsapp/i);
+  test("contact WhatsApp CTA is a text link", async ({ page }) => {
     await page.goto("/contact");
     const contactWa = page.getByRole("link", { name: /also get tsa updates on whatsapp/i });
     await expect(contactWa.first()).toBeVisible();
@@ -263,7 +305,7 @@ test.describe("marketing navigation and CTAs", () => {
   });
 
   test("main public pages do not render em dashes", async ({ page }) => {
-    for (const path of ["/", "/about", "/programs", "/resources", "/partnerships", "/contact", "/connect"]) {
+    for (const path of ["/", "/about", "/programs", "/resources", "/partnerships", "/contact", "/programs/cohorts", "/programs/one-on-one"]) {
       await page.goto(path);
       const text = await page.locator("main").innerText();
       expect(text, path).not.toMatch(/\u2014|&mdash;/);
@@ -316,13 +358,6 @@ test.describe("marketing navigation and CTAs", () => {
     await expect(page).toHaveURL(/\/about$/);
   });
 
-  test("community stories do not render fictional seed names", async ({ page }) => {
-    await page.goto("/connect");
-    await expect(page.getByText("Ada Okonkwo")).toHaveCount(0);
-    await expect(page.getByText("Kwame Mensah")).toHaveCount(0);
-    await expect(page.getByText("Efua Demo")).toHaveCount(0);
-  });
-
   test("unknown event slug returns HTTP 404", async ({ request }) => {
     const res = await request.get("/events/no-such-event");
     expect(res.status()).toBe(404);
@@ -351,6 +386,15 @@ test.describe("marketing navigation and CTAs", () => {
     expect(sitemap.ok()).toBeTruthy();
     const sitemapBody = await sitemap.text();
     expect(sitemapBody).toContain("/programs</loc>");
+    expect(sitemapBody).toContain("/programs/cohorts</loc>");
+    expect(sitemapBody).toContain("/programs/cohorts/social-media-marketing</loc>");
+    expect(sitemapBody).toContain("/programs/one-on-one</loc>");
+    expect(sitemapBody).toContain("/programs/specialized-marketing-workshops</loc>");
+    expect(sitemapBody).not.toContain("/programs/social-media-marketing</loc>");
+    expect(sitemapBody).not.toContain("/programs/one-on-one-training");
+    expect(sitemapBody).not.toContain("/programs/organisational-training");
+    expect(sitemapBody).not.toContain("/connect");
+    expect(sitemapBody).not.toContain("/events");
     expect(sitemapBody).toContain("/resources</loc>");
     expect(sitemapBody).toContain("/partnerships</loc>");
     expect(sitemapBody).not.toContain("/connect/mentors");
@@ -465,7 +509,7 @@ test.describe("marketing navigation and CTAs", () => {
     });
   });
 
-  test("about, connect and event pages inherit a working default share image", async ({ request }) => {
+  test("about, program and event pages inherit a working default share image", async ({ request }) => {
     async function assertShareImage(path: string) {
       const res = await request.get(path);
       // Detail pages may 404 when the demo slug is unpublished; metadata and
@@ -514,7 +558,7 @@ test.describe("marketing navigation and CTAs", () => {
     }
 
     await assertShareImage("/about");
-    await assertShareImage("/connect");
+    await assertShareImage("/programs/cohorts");
     await assertShareImage("/events/demo-marketing-meetup");
   });
 });

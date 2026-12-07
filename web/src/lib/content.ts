@@ -152,13 +152,13 @@ export const homepageExplore = [
     title: "Academy",
     body: "Build practical social media marketing and AI skills through structured learning.",
     ctaLabel: "See the 4-week cohort",
-    href: "/programs/social-media-marketing",
+    href: "/programs/cohorts/social-media-marketing",
   },
   {
     title: "Community",
     body: "Keep learning, stay connected to TSA updates, and continue growing beyond the classroom.",
     ctaLabel: "Join the community",
-    href: "/connect",
+    href: "/resources#subscribe",
   },
   {
     title: "Partner With Us",
@@ -180,7 +180,7 @@ export const homepagePrograms = [
     title: "Social Media Marketing & AI",
     meta: "4 weeks · Cohort-based",
     body: "Our core cohort program for people who want to build practical social media marketing skills and learn how to integrate AI into their workflow.",
-    href: "/programs/social-media-marketing",
+    href: "/programs/cohorts/social-media-marketing",
     ctaLabel: "View the curriculum",
   },
   {
@@ -188,20 +188,20 @@ export const homepagePrograms = [
     meta: "For individuals",
     // TODO(T5-placeholder): 1-on-1 booking flow does not exist yet; contact is the route.
     body: "Personalized learning designed around your specific goals, challenges or skill gaps.",
-    href: "/programs/one-on-one-training",
+    href: "/programs/one-on-one",
     ctaLabel: "Inquire about 1-on-1",
   },
   {
     title: "Team & Organization Programs",
     meta: "For teams, organizations and groups",
     body: "Tailored learning experiences designed around the needs of teams, organizations and groups.",
-    href: "/programs/one-on-one-training",
+    href: "/programs/specialized-marketing-workshops",
     ctaLabel: "Inquire about team training",
   },
   {
     title: "Self-paced courses",
     meta: "Learn on your schedule",
-    body: "Individual courses you can work through in the member portal, with checkout when a course is published.",
+    body: "Individual courses you can work through in the member portal.",
     href: "/programs",
     ctaLabel: "Browse self-paced courses",
   },
@@ -553,7 +553,7 @@ export const cohortFaqs = [
   },
   {
     q: "How do self-paced courses work?",
-    a: "Purchase courses checkout on TSA via Paystack, then unlock in the member portal. Apply-first programs use /apply. Staff grant access or send a payment link after review.",
+    a: "Self-paced courses unlock in the member portal once TSA gives you access. Cohort programs start with an application at /apply.",
   },
   {
     q: "What is the fee?",

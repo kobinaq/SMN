@@ -171,7 +171,7 @@ export default async function LearningPage({ searchParams }: Props) {
             workspaces will appear here.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-2">
-            <Button href="/programs/social-media-marketing">Flagship program</Button>
+            <Button href="/programs/cohorts/social-media-marketing">Flagship program</Button>
             <Button href="/programs" variant="secondary">
               Self-paced courses
             </Button>
@@ -181,7 +181,7 @@ export default async function LearningPage({ searchParams }: Props) {
 
       <p className="text-sm text-text-3">
         {cohortStartSentence(settings.cohort.startDate)}{" "}
-        <Link href="/programs/social-media-marketing" className="font-medium text-deep-blue underline underline-offset-2 hover:text-text-1">
+        <Link href="/programs/cohorts/social-media-marketing" className="font-medium text-deep-blue underline underline-offset-2 hover:text-text-1">
           Apply
         </Link>
       </p>

@@ -86,11 +86,6 @@ export function PeopleWorkspace({
                 {member.handle ? ` · @${member.handle}` : ""}
               </p>
             </div>
-            {member.handle ? (
-              <Link href={`/u/${member.handle}`} className="text-sm text-accent hover:underline">
-                Public profile
-              </Link>
-            ) : null}
           </div>
           <div className="mt-6">
             <StaffMetricGrid items={metrics} />

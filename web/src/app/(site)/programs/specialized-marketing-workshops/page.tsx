@@ -1,8 +1,8 @@
 import type { Metadata, ResolvingMetadata } from "next";
-import { withDefaultShareImages } from "@/lib/share-metadata";
 import { ProgramDetail } from "@/components/programs/ProgramBlocks";
 import { seoTitle } from "@/lib/brand";
 import { workshopProgram } from "@/lib/pages/programs";
+import { withDefaultShareImages } from "@/lib/share-metadata";
 
 export function generateMetadata(_props: unknown, parent: ResolvingMetadata): Promise<Metadata> {
   return withDefaultShareImages(metadata, parent);
@@ -15,6 +15,6 @@ const metadata: Metadata = {
   openGraph: { url: workshopProgram.href },
 };
 
-export default function OrganisationalTrainingPage() {
+export default function SpecializedMarketingWorkshopsPage() {
   return <ProgramDetail program={workshopProgram} />;
 }

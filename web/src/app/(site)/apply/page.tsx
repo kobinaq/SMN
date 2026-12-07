@@ -41,7 +41,7 @@ const steps = [
   {
     n: "04",
     title: "Payment",
-    body: "Pay the confirmed fee or an approved plan after acceptance.",
+    body: "TSA shares the confirmed fee and payment options after acceptance.",
   },
   {
     n: "05",
@@ -73,7 +73,7 @@ export default async function ApplyPage() {
         actions={
           <>
             <Button href="#application">Start application</Button>
-            <Button href="/programs/social-media-marketing" variant="secondary">
+            <Button href="/programs/cohorts/social-media-marketing" variant="secondary">
               Review program details
             </Button>
           </>

@@ -76,7 +76,8 @@ describe("chrome mapping", () => {
   it("builds the header from the code nav and the Agency flag", () => {
     const header = buildHeaderGlobal({ agencyEnabled: false });
     expect(header.navItems).toEqual(nav.map(({ label, href }) => ({ label, href })));
-    expect(header.sections).toEqual({ showAgency: false, showEvents: true });
+    expect(header.sections).toEqual({ showAgency: false, showEvents: false });
+    expect(buildHeaderGlobal({ eventsEnabled: true }).sections.showEvents).toBe(true);
     const withAgency = buildHeaderGlobal({ agencyEnabled: true, nav: [...nav, { label: "Agency", href: "/agency" }] });
     expect(withAgency.navItems.at(-1)).toEqual({ label: "Agency", href: "/agency" });
     expect(withAgency.sections.showAgency).toBe(true);

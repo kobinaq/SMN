@@ -5,9 +5,9 @@ import { findCopyViolations } from "@/lib/pages/copy-rules";
 describe("Programs copy", () => {
   it("keeps the three offers and their public URLs", () => {
     expect(programs.programs.map((program) => [program.title, program.href])).toEqual([
-      ["Social Media Marketing Program", "/programs/social-media-marketing"],
-      ["Specialized One-on-One Training", "/programs/one-on-one-training"],
-      ["Organizational Training", "/programs/organisational-training"],
+      ["Social Media Marketing Program", "/programs/cohorts/social-media-marketing"],
+      ["Specialized One-on-One Training", "/programs/one-on-one"],
+      ["Specialized Marketing Workshops", "/programs/specialized-marketing-workshops"],
     ]);
   });
 

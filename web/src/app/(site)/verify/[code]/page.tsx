@@ -86,21 +86,6 @@ export default async function VerifyCertificatePage(props: { params: Promise<{ c
                   <dd className="mt-2 text-sm text-text-1">{formatDate(certificate.expiresAt)}</dd>
                 </div>
               ) : null}
-              {certificate.memberHandle ? (
-                <div>
-                  <dt className="text-[10px] uppercase tracking-[0.16em] text-text-3">
-                    Member profile
-                  </dt>
-                  <dd className="mt-2 text-sm">
-                    <Link
-                      href={`/u/${certificate.memberHandle}`}
-                      className="text-accent transition hover:text-text-1"
-                    >
-                      @{certificate.memberHandle}
-                    </Link>
-                  </dd>
-                </div>
-              ) : null}
             </dl>
 
             {certificate.skills.length ? (

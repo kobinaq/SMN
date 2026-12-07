@@ -1,16 +1,14 @@
 /**
  * Standard CTA terminology for the marketing site.
- * Paths follow the Website Structure doc (Learn / Grow / Connect).
- *
- * Hire / jobs / intern public entry points stay retired; their hrefs point at
- * /connect so dormant code does not deep-link into removed boards.
+ * Paths follow the Website Structure doc. Hire / jobs / intern public entry
+ * points and /connect are retired, so none are defined here.
  */
 export const cta = {
   /** Primary member conversion — cohort application */
   applyCohort: {
     label: "Apply for the next cohort",
     shortLabel: "Apply now",
-    href: "/programs/social-media-marketing",
+    href: "/programs/cohorts/social-media-marketing",
   },
   /** Header account creation — secondary to Apply */
   joinTsa: {
@@ -28,11 +26,11 @@ export const cta = {
   },
   viewCohort: {
     label: "Program details",
-    href: "/programs/social-media-marketing",
+    href: "/programs/cohorts/social-media-marketing",
   },
   viewCurriculum: {
     label: "View the curriculum",
-    href: "/programs/social-media-marketing",
+    href: "/programs/cohorts/social-media-marketing",
   },
   viewCourses: {
     label: "Explore courses",
@@ -44,15 +42,11 @@ export const cta = {
   },
   joinCommunity: {
     label: "Join the community",
-    href: "/connect",
+    href: "/resources#subscribe",
   },
   viewMentors: {
     label: "Mentors",
     href: "/about",
-  },
-  /** On-platform Paystack purchase */
-  buyCourse: {
-    label: "Enroll now",
   },
   memberSignIn: {
     label: "Member sign in",
@@ -62,33 +56,9 @@ export const cta = {
     label: "Create member account",
     href: "/signup",
   },
-  hireTalent: {
-    label: "Hire TSA talent",
-    href: "/connect",
-  },
-  requestIntern: {
-    label: "Request a TSA intern",
-    href: "/connect",
-  },
-  postJob: {
-    label: "Post a job",
-    href: "/connect",
-  },
-  shareOpportunity: {
-    label: "Share an opportunity",
-    href: "/connect",
-  },
   partner: {
     label: "Explore partnerships",
     href: "/partnerships",
-  },
-  browseJobs: {
-    label: "Browse job opportunities",
-    href: "/connect",
-  },
-  browseInternships: {
-    label: "Browse internships",
-    href: "/connect",
   },
   contact: {
     label: "Contact TSA",

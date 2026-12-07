@@ -26,15 +26,17 @@ const plain = ({ label, href }: Link): Link => ({ label, href });
 export type ChromeImportOptions = {
   /** Mirrors src/lib/features.ts agencyEnabled at import time. */
   agencyEnabled?: boolean;
+  /** Mirrors src/lib/features.ts eventsEnabled at import time. */
+  eventsEnabled?: boolean;
   /** Defaults to the code nav (which already includes Agency only when enabled). */
   nav?: readonly NavItem[];
 };
 
-export function buildHeaderGlobal({ agencyEnabled = false, nav = codeNav }: ChromeImportOptions = {}): HeaderImport {
+export function buildHeaderGlobal({ agencyEnabled = false, eventsEnabled = false, nav = codeNav }: ChromeImportOptions = {}): HeaderImport {
   return {
     navItems: nav.map(plain),
-    // Today's footer shows Events unconditionally, so the toggle starts on.
-    sections: { showAgency: agencyEnabled, showEvents: true },
+    // Events stays hidden until NEXT_PUBLIC_EVENTS_ENABLED is on.
+    sections: { showAgency: agencyEnabled, showEvents: eventsEnabled },
   };
 }
 

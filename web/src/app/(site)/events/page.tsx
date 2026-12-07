@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/Button";
 import { seoTitle } from "@/lib/brand";
 import { eventTypes } from "@/lib/content";
 import { cta } from "@/lib/cta";
+import { eventsEnabled } from "@/lib/features";
 import { formatEventDate, getEventCalendar, getNextEvent } from "@/lib/events";
 import { img } from "@/lib/images";
 import { getSiteSettings } from "@/lib/cms";
@@ -31,6 +32,8 @@ const metadata: Metadata = {
     "Come learn with us. Free webinars, workshops, community events, and industry conversations from Think Social Academy.",
   alternates: { canonical: "/events" },
   openGraph: { url: "/events" },
+  // Hidden until published (NEXT_PUBLIC_EVENTS_ENABLED).
+  robots: eventsEnabled ? { index: true, follow: true } : { index: false, follow: false },
 };
 
 type Props = {
@@ -255,7 +258,7 @@ export default async function EventsPage({ searchParams }: Props) {
               </p>
             </div>
             <div className="flex flex-col gap-3 sm:items-end">
-              <Button href="/programs/social-media-marketing">
+              <Button href="/programs/cohorts/social-media-marketing">
                 Apply to cohort
                 <ArrowRight className="h-4 w-4" />
               </Button>

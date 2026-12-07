@@ -43,7 +43,7 @@ export const homepageOfferings = {
       body: "A structured learning experience for beginners, aspiring professionals, practicing social media marketers and business owners who want to understand and apply social media marketing.",
       audience: "",
       ctaLabel: "Explore program",
-      href: "/programs/social-media-marketing",
+      href: "/programs/cohorts/social-media-marketing",
     },
     {
       title: "One-on-One Training",
@@ -51,15 +51,15 @@ export const homepageOfferings = {
       body: "Personalized training built around your learning goals, professional development needs and specific skill gaps.",
       audience: "",
       ctaLabel: "Inquire about training",
-      href: "/programs/one-on-one-training",
+      href: "/programs/one-on-one",
     },
     {
-      title: "Organizational Training",
+      title: "Specialized Marketing Workshops",
       meta: "",
       body: "Tailored training programs and workshops that help organizations and teams strengthen their social media marketing capabilities.",
       audience: "",
       ctaLabel: "Request team training",
-      href: "/programs/organisational-training",
+      href: "/programs/specialized-marketing-workshops",
     },
   ],
 } as const;
