@@ -160,7 +160,8 @@ describe("send functions", () => {
       }),
       {
         clientKey: () => "c",
-        limit: () => ({ ok: true }),
+        limit: async () => ({ ok: true }),
+        verifyTurnstile: async () => ({ ok: true }),
         findNewsletterDuplicate: async () => false,
         create: async () => ({ id: 3 }),
         notify: notifyEnquiry,
@@ -279,7 +280,8 @@ describe("newsletter through handleEnquiry", () => {
       }),
       {
         clientKey: () => "c",
-        limit: () => ({ ok: true }),
+        limit: async () => ({ ok: true }),
+        verifyTurnstile: async () => ({ ok: true }),
         findNewsletterDuplicate: async () => duplicate,
         create: async () => ({ id: 5 }),
         notify: notifyEnquiry,

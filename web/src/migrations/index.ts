@@ -16,6 +16,7 @@ import * as migration_20261122_115410_phase_1c_enrollments_payments_enquiries fr
 import * as migration_20261122_122558_phase_2d_page_editor from './20261122_122558_phase_2d_page_editor';
 import * as migration_20261122_125035_phase_2e_cms_pages_category_value from './20261122_125035_phase_2e_cms_pages_category_value';
 import * as migration_20261122_125036_phase_2e_category_rows from './20261122_125036_phase_2e_category_rows';
+import * as migration_20261207_130000_rate_limit_hits from './20261207_130000_rate_limit_hits';
 
 export const migrations = [
   {
@@ -107,5 +108,10 @@ export const migrations = [
     up: migration_20261122_125036_phase_2e_category_rows.up,
     down: migration_20261122_125036_phase_2e_category_rows.down,
     name: '20261122_125036_phase_2e_category_rows'
+  },
+  {
+    up: migration_20261207_130000_rate_limit_hits.up,
+    down: migration_20261207_130000_rate_limit_hits.down,
+    name: '20261207_130000_rate_limit_hits'
   },
 ];

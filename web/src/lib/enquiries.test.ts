@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { submitEnquiry, validateEnquiry, type EnquiryPayload } from "@/lib/enquiries";
+import * as clientModule from "@/lib/enquiries";
+import { enquiryErrorMessage, submitEnquiry, validateEnquiry, type EnquiryPayload } from "@/lib/enquiries";
+import * as serverOptions from "@/lib/enquiries/options";
 
 function jsonResponse(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), {
@@ -97,5 +99,53 @@ describe("submitEnquiry", () => {
     expect(await submitEnquiry(newsletter, fetcher)).toEqual({ ok: false, error: "invalid_json" });
     expect(await submitEnquiry(newsletter, fetcher)).toEqual({ ok: false, error: "rate_limited" });
     expect(await submitEnquiry(newsletter, fetcher)).toEqual({ ok: false, error: "server_error" });
+  });
+});
+
+describe("shared enquiry type list", () => {
+  it("is one list for the browser helper and the server", () => {
+    expect(clientModule.enquiryTypes).toBe(serverOptions.enquiryTypes);
+    expect([...clientModule.enquiryTypes]).toEqual([
+      "programme-social-media-marketing",
+      "cohort-application",
+      "one-on-one-training",
+      "organisational-training",
+      "partnership",
+      "contact",
+      "newsletter",
+    ]);
+  });
+
+  it("lets the client validate a cohort application", () => {
+    const errors = validateEnquiry({
+      type: "cohort-application",
+      email: "ada@example.com",
+      name: "Ada",
+      message: "Please enrol me.",
+    });
+    expect(errors.type).toBeUndefined();
+  });
+});
+
+describe("submitEnquiry and Turnstile", () => {
+  it("sends the token as turnstileToken only when there is one", async () => {
+    const fetcher = vi.fn().mockResolvedValue(jsonResponse(201, { ok: true }));
+    await submitEnquiry({ ...newsletter, turnstileToken: " tok " }, fetcher);
+    expect(JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body)).turnstileToken).toBe("tok");
+    await submitEnquiry(newsletter, fetcher);
+    expect(JSON.parse(String(fetcher.mock.calls[1]?.[1]?.body))).not.toHaveProperty("turnstileToken");
+  });
+
+  it("maps turnstile_failed to its own error and message; 415 and 503 read as unavailable", async () => {
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse(400, { ok: false, error: "turnstile_failed" }))
+      .mockResolvedValueOnce(jsonResponse(503, { ok: false, error: "turnstile_unavailable" }))
+      .mockResolvedValueOnce(jsonResponse(415, { ok: false, error: "unsupported_media_type" }));
+    const failed = await submitEnquiry(newsletter, fetcher);
+    expect(failed).toEqual({ ok: false, error: "turnstile_failed" });
+    if (!failed.ok) expect(enquiryErrorMessage(failed)).toMatch(/verify/i);
+    expect(await submitEnquiry(newsletter, fetcher)).toEqual({ ok: false, error: "unavailable" });
+    expect(await submitEnquiry(newsletter, fetcher)).toEqual({ ok: false, error: "unavailable" });
   });
 });
