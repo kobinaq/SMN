@@ -38,6 +38,8 @@ export type EnquiryPayload = {
   sourcePage?: string;
   /** Honeypot. Send it, normally empty. */
   website?: string;
+  /** Cloudflare Turnstile token. Omitted when the widget is hidden. */
+  turnstileToken?: string;
 };
 
 export type FieldErrors = Partial<Record<EnquiryField, string[]>>;
@@ -45,7 +47,7 @@ export type FieldErrors = Partial<Record<EnquiryField, string[]>>;
 export type EnquiryResult =
   | { ok: true; id?: string }
   | { ok: false; error: "validation_error"; fieldErrors: FieldErrors }
-  | { ok: false; error: "invalid_json" | "rate_limited" | "server_error" | "unavailable" };
+  | { ok: false; error: "invalid_json" | "turnstile_failed" | "rate_limited" | "server_error" | "unavailable" };
 
 export const enquiryLimits = {
   name: 120,
@@ -58,6 +60,7 @@ export const enquiryLimits = {
 export const enquiryStatusCopy = {
   rateLimited: "Please try again shortly.",
   invalid: "We couldn't send that. Please try again.",
+  turnstileFailed: "Please confirm you're human and try again.",
   server: "Something went wrong. Please try again.",
   unavailable: "We couldn't send that. Please try again.",
 } as const;
@@ -126,6 +129,7 @@ function statusMessage(error: Exclude<EnquiryResult, { ok: true }>["error"]): st
   if (error === "rate_limited") return enquiryStatusCopy.rateLimited;
   if (error === "server_error") return enquiryStatusCopy.server;
   if (error === "invalid_json") return enquiryStatusCopy.invalid;
+  if (error === "turnstile_failed") return enquiryStatusCopy.turnstileFailed;
   return enquiryStatusCopy.unavailable;
 }
 
@@ -153,6 +157,8 @@ function bodyFromPayload(payload: EnquiryPayload): EnquiryPayload {
   if (phone) body.phone = phone;
   if (organisation) body.organisation = organisation;
   if (sourcePage) body.sourcePage = sourcePage;
+  const turnstileToken = payload.turnstileToken?.trim();
+  if (turnstileToken) body.turnstileToken = turnstileToken;
   return body;
 }
 
@@ -192,6 +198,7 @@ export async function submitEnquiry(
       return { ok: false, error: "validation_error", fieldErrors: readFieldErrors(parsed.fieldErrors) };
     }
     if (parsed.error === "invalid_json") return { ok: false, error: "invalid_json" };
+    if (parsed.error === "turnstile_failed") return { ok: false, error: "turnstile_failed" };
   }
 
   if (response.status === 429) return { ok: false, error: "rate_limited" };

@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
-import { submitEnquiry, validateEnquiry, type EnquiryPayload } from "@/lib/enquiries";
+import {
+  enquiryErrorMessage,
+  enquiryStatusCopy,
+  submitEnquiry,
+  validateEnquiry,
+  type EnquiryPayload,
+} from "@/lib/enquiries";
 
 function jsonResponse(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), {
@@ -97,5 +103,31 @@ describe("submitEnquiry", () => {
     expect(await submitEnquiry(newsletter, fetcher)).toEqual({ ok: false, error: "invalid_json" });
     expect(await submitEnquiry(newsletter, fetcher)).toEqual({ ok: false, error: "rate_limited" });
     expect(await submitEnquiry(newsletter, fetcher)).toEqual({ ok: false, error: "server_error" });
+  });
+
+
+  it("includes a Turnstile token in the JSON body when provided", async () => {
+    const fetcher = vi.fn().mockResolvedValue(jsonResponse(201, { ok: true, id: "enq_1" }));
+    await submitEnquiry({ ...newsletter, turnstileToken: "tok_live" }, fetcher);
+    const body = JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body));
+    expect(fetcher.mock.calls[0]?.[1]?.headers).toMatchObject({ "Content-Type": "application/json" });
+    expect(body.turnstileToken).toBe("tok_live");
+  });
+
+  it("omits the Turnstile token when it is blank", async () => {
+    const fetcher = vi.fn().mockResolvedValue(jsonResponse(201, { ok: true }));
+    await submitEnquiry({ ...newsletter, turnstileToken: "  " }, fetcher);
+    const body = JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body));
+    expect(body).not.toHaveProperty("turnstileToken");
+  });
+
+  it("returns turnstile_failed and shows the retry message", async () => {
+    const fetcher = vi.fn().mockResolvedValue(jsonResponse(400, { ok: false, error: "turnstile_failed" }));
+    const result = await submitEnquiry(newsletter, fetcher);
+    expect(result).toEqual({ ok: false, error: "turnstile_failed" });
+    expect(enquiryErrorMessage(result as Extract<typeof result, { ok: false }>)).toBe(
+      enquiryStatusCopy.turnstileFailed,
+    );
+    expect(enquiryStatusCopy.turnstileFailed).toMatch(/human/i);
   });
 });
