@@ -116,6 +116,12 @@ Anything else after the body was accepted, including a failed database write:
 
 A failed notification email or a failed Mailchimp call does not change a successful `201`. The row is already stored.
 
+## Cohort application (`POST /api/forms/cohort-apply`)
+
+The `/apply` form posts here as `application/json` (`JSON.stringify` of the form fields), not as `multipart/form-data`. The same Turnstile contract, honeypot (`website`), trusted client address and shared rate limit apply, in the same order as `/api/enquiries`: rate limit, content type, JSON parse, honeypot, Turnstile, validation, then the database and the emails. A non-JSON content type returns `415`. The token field is `turnstileToken` (or `cf-turnstile-response`); it is never stored or emailed.
+
+This route keeps its existing response shape: `{ "ok": true, "emailed": boolean }` on success, and `{ "error": "<human message>", "code": "<code>" }` for rate limit, content type, invalid JSON and Turnstile failures (`turnstile_failed`, `turnstile_unavailable`). The `/apply` form itself does not yet render a Turnstile widget; that is Frontend work. Until `TURNSTILE_SECRET_KEY` is set, verification is skipped.
+
 ## Rate limit
 
 Fixed window, 8 requests per 15 minutes per client address, shared by every server instance through the Postgres table `rate_limit_hits` (`key_hash`, `window_start`, `hits`, `expires_at`; created by migration `20261207_130000_rate_limit_hits`). One atomic upsert counts each request. About 2% of requests also delete expired windows.
