@@ -60,7 +60,7 @@ export const enquiryLimits = {
 export const enquiryStatusCopy = {
   rateLimited: "Please try again shortly.",
   invalid: "We couldn't send that. Please try again.",
-  turnstileFailed: "Please confirm you're human and try again.",
+  verification: "Please confirm you're human and try again.",
   server: "Something went wrong. Please try again.",
   unavailable: "We couldn't send that. Please try again.",
 } as const;
@@ -129,7 +129,7 @@ function statusMessage(error: Exclude<EnquiryResult, { ok: true }>["error"]): st
   if (error === "rate_limited") return enquiryStatusCopy.rateLimited;
   if (error === "server_error") return enquiryStatusCopy.server;
   if (error === "invalid_json") return enquiryStatusCopy.invalid;
-  if (error === "turnstile_failed") return enquiryStatusCopy.turnstileFailed;
+  if (error === "turnstile_failed") return enquiryStatusCopy.verification;
   return enquiryStatusCopy.unavailable;
 }
 

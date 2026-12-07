@@ -126,8 +126,8 @@ describe("submitEnquiry", () => {
     const result = await submitEnquiry(newsletter, fetcher);
     expect(result).toEqual({ ok: false, error: "turnstile_failed" });
     expect(enquiryErrorMessage(result as Extract<typeof result, { ok: false }>)).toBe(
-      enquiryStatusCopy.turnstileFailed,
+      enquiryStatusCopy.verification,
     );
-    expect(enquiryStatusCopy.turnstileFailed).toMatch(/human/i);
+    expect(enquiryStatusCopy.verification).toMatch(/human/i);
   });
 });

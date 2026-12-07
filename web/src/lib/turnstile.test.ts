@@ -70,7 +70,7 @@ describe("submitEnquiryWithTurnstile", () => {
     expect(result).toEqual({ ok: false, error: "turnstile_failed" });
     expect(result.ok).toBe(false);
     if (result.ok === false) {
-      expect(enquiryErrorMessage(result)).toBe(enquiryStatusCopy.turnstileFailed);
+      expect(enquiryErrorMessage(result)).toBe(enquiryStatusCopy.verification);
     }
     expect(reset).toHaveBeenCalledTimes(1);
   });
