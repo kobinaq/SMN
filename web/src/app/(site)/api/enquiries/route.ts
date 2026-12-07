@@ -3,7 +3,9 @@ import type { EnquiryInput } from "@/lib/enquiries/schema";
 import { confirmEnquiry, notifyEnquiry } from "@/lib/enquiries/send";
 import { subscribeToNewsletter } from "@/lib/newsletter";
 import { getPayloadClient } from "@/lib/payload";
-import { clientKey, rateLimit } from "@/lib/rate-limit";
+import { clientKey } from "@/lib/rate-limit";
+import { rateLimitShared } from "@/lib/rate-limit-store";
+import { verifyTurnstile } from "@/lib/turnstile";
 
 async function findNewsletterDuplicate(email: string) {
   const payload = await getPayloadClient();
@@ -51,7 +53,8 @@ async function subscribe(email: string) {
 
 const deps: EnquiryDeps = {
   clientKey,
-  limit: rateLimit,
+  limit: rateLimitShared,
+  verifyTurnstile,
   findNewsletterDuplicate,
   create: createEnquiry,
   notify: notifyEnquiry,
