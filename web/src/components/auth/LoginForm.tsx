@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { loginFieldErrors, type FieldErrors } from "@/lib/auth/form-validation";
 
 const field =
   "field w-full border border-edge-subtle bg-inset px-4 py-3.5 text-text-1 placeholder:text-text-3 sm:py-3";
@@ -22,13 +23,21 @@ export function LoginForm() {
   const errorId = useId();
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
   const [message, setMessage] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setStatus("loading");
-    setMessage("");
     const form = e.currentTarget;
     const data = Object.fromEntries(new FormData(form).entries());
+    const empty = loginFieldErrors({ email: String(data.email ?? ""), password: String(data.password ?? "") });
+    setFieldErrors(empty);
+    if (Object.keys(empty).length) {
+      setStatus("idle");
+      setMessage("");
+      return;
+    }
+    setStatus("loading");
+    setMessage("");
 
     try {
       const res = await fetch("/api/member-auth/login", {
@@ -60,7 +69,7 @@ export function LoginForm() {
   const invalid = status === "error";
 
   return (
-    <form onSubmit={onSubmit} className="space-y-3 sm:space-y-4">
+    <form onSubmit={onSubmit} noValidate className="space-y-3 sm:space-y-4">
       <label htmlFor="login-email" className="sr-only">
         Email
       </label>
@@ -73,9 +82,12 @@ export function LoginForm() {
         autoComplete="email"
         placeholder="Email"
         inputMode="email"
-        aria-invalid={invalid || undefined}
-        aria-describedby={invalid ? errorId : undefined}
+        aria-invalid={invalid || Boolean(fieldErrors.email) || undefined}
+        aria-describedby={invalid ? errorId : fieldErrors.email ? "login-email-error" : undefined}
       />
+      {fieldErrors.email ? (
+        <p id="login-email-error" className="text-sm text-danger" role="alert">{fieldErrors.email}</p>
+      ) : null}
       <label htmlFor="login-password" className="sr-only">
         Password
       </label>
@@ -87,9 +99,12 @@ export function LoginForm() {
         required
         autoComplete="current-password"
         placeholder="Password"
-        aria-invalid={invalid || undefined}
-        aria-describedby={invalid ? errorId : undefined}
+        aria-invalid={invalid || Boolean(fieldErrors.password) || undefined}
+        aria-describedby={invalid ? errorId : fieldErrors.password ? "login-password-error" : undefined}
       />
+      {fieldErrors.password ? (
+        <p id="login-password-error" className="text-sm text-danger" role="alert">{fieldErrors.password}</p>
+      ) : null}
       <div className="flex justify-end">
         <Link
           href="/forgot-password"

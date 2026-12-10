@@ -19,7 +19,7 @@ export const footerAgencyLink = { label: "Agency", href: "/agency" } as const;
 /** Events is listed only once it is published (NEXT_PUBLIC_EVENTS_ENABLED). */
 export const footerMore: readonly { label: string; href: string }[] = [
   ...(eventsEnabled ? [{ label: "Events", href: "/events" }] : []),
-  { label: "Contact", href: "/partnerships" },
+  { label: "Contact", href: "/contact" },
   { label: "Member sign in", href: "/login" },
 ];
 
