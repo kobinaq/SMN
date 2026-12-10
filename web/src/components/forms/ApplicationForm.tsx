@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { useTurnstile } from "@/components/forms/TurnstileWidget";
 import { Select } from "@/components/ui/Select";
+import { publicFormErrorMessage } from "@/lib/turnstile-client";
 import { cn } from "@/lib/utils";
 import { trackEvent } from "@/lib/analytics";
 import { cta } from "@/lib/cta";
@@ -19,6 +21,7 @@ export function ApplicationForm({
   const [levelError, setLevelError] = useState("");
   const [submittedKey, setSubmittedKey] = useState("");
   const levelErrorId = "apply-level-error";
+  const turnstile = useTurnstile();
 
   useEffect(() => {
     trackEvent("application_start", { location: "apply_page" });
@@ -26,6 +29,7 @@ export function ApplicationForm({
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!turnstile.ready) return;
     setStatus("loading");
     setMessage("");
     setLevelError("");
@@ -45,20 +49,31 @@ export function ApplicationForm({
       return;
     }
 
+    const body: Record<string, string> = {};
+    for (const [key, value] of Object.entries(data)) body[key] = String(value);
+    if (turnstile.token) body.turnstileToken = turnstile.token;
+
     try {
       const res = await fetch("/api/forms/cohort-apply", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify(body),
       });
-      const json = (await res.json()) as { ok?: boolean; error?: string };
-      if (!res.ok) throw new Error(json.error || "Something went wrong");
+      let json: { ok?: boolean; error?: string; code?: string } = {};
+      try {
+        json = (await res.json()) as { ok?: boolean; error?: string; code?: string };
+      } catch {
+        json = {};
+      }
+      turnstile.reset();
+      if (!res.ok) throw new Error(publicFormErrorMessage(json, "Something went wrong"));
       setStatus("success");
       setSubmittedKey(dedupeKey);
       setMessage("");
       trackEvent("application_complete", { location: "apply_page" });
       form.reset();
     } catch (err) {
+      turnstile.reset();
       setStatus("error");
       setMessage(err instanceof Error ? err.message : "Unable to submit. Try again.");
       trackEvent("application_error", { location: "apply_page" });
@@ -265,7 +280,8 @@ export function ApplicationForm({
           placeholder="How did you hear about Think Social Academy?"
         />
       </div>
-      <Button type="submit" disabled={status === "loading"} className="w-full md:w-auto">
+      {turnstile.widget}
+      <Button type="submit" disabled={status === "loading" || !turnstile.ready} className="w-full md:w-auto">
         {status === "loading" ? "Submitting…" : cta.submitApplication.label}
       </Button>
       {message ? (

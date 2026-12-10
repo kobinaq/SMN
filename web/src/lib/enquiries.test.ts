@@ -1,6 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 import * as clientModule from "@/lib/enquiries";
-import { enquiryErrorMessage, submitEnquiry, validateEnquiry, type EnquiryPayload } from "@/lib/enquiries";
+import {
+  enquiryErrorMessage,
+  enquiryStatusCopy,
+  submitEnquiry,
+  validateEnquiry,
+  type EnquiryPayload,
+} from "@/lib/enquiries";
 import * as serverOptions from "@/lib/enquiries/options";
 
 function jsonResponse(status: number, body: unknown): Response {
@@ -131,12 +137,16 @@ describe("submitEnquiry and Turnstile", () => {
   it("sends the token as turnstileToken only when there is one", async () => {
     const fetcher = vi.fn().mockResolvedValue(jsonResponse(201, { ok: true }));
     await submitEnquiry({ ...newsletter, turnstileToken: " tok " }, fetcher);
-    expect(JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body)).turnstileToken).toBe("tok");
-    await submitEnquiry(newsletter, fetcher);
+    const first = JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body));
+    expect(fetcher.mock.calls[0]?.[1]?.headers).toMatchObject({ "Content-Type": "application/json" });
+    expect(first.turnstileToken).toBe("tok");
+    await submitEnquiry({ ...newsletter, turnstileToken: "  " }, fetcher);
     expect(JSON.parse(String(fetcher.mock.calls[1]?.[1]?.body))).not.toHaveProperty("turnstileToken");
+    await submitEnquiry(newsletter, fetcher);
+    expect(JSON.parse(String(fetcher.mock.calls[2]?.[1]?.body))).not.toHaveProperty("turnstileToken");
   });
 
-  it("maps turnstile_failed to its own error and message; 415 and 503 read as unavailable", async () => {
+  it("maps turnstile_failed and turnstile_unavailable to their messages; 415 is unavailable", async () => {
     const fetcher = vi
       .fn()
       .mockResolvedValueOnce(jsonResponse(400, { ok: false, error: "turnstile_failed" }))
@@ -144,8 +154,15 @@ describe("submitEnquiry and Turnstile", () => {
       .mockResolvedValueOnce(jsonResponse(415, { ok: false, error: "unsupported_media_type" }));
     const failed = await submitEnquiry(newsletter, fetcher);
     expect(failed).toEqual({ ok: false, error: "turnstile_failed" });
-    if (!failed.ok) expect(enquiryErrorMessage(failed)).toMatch(/verify/i);
-    expect(await submitEnquiry(newsletter, fetcher)).toEqual({ ok: false, error: "unavailable" });
+    if (!failed.ok) expect(enquiryErrorMessage(failed)).toBe(enquiryStatusCopy.verification);
+    const unavailable = await submitEnquiry(newsletter, fetcher);
+    expect(unavailable).toEqual({ ok: false, error: "turnstile_unavailable" });
+    if (!unavailable.ok) {
+      expect(enquiryErrorMessage(unavailable)).toBe(enquiryStatusCopy.turnstileUnavailable);
+    }
+    expect(enquiryStatusCopy.turnstileUnavailable).toBe(
+      "Verification is temporarily unavailable, please try again shortly.",
+    );
     expect(await submitEnquiry(newsletter, fetcher)).toEqual({ ok: false, error: "unavailable" });
   });
 });

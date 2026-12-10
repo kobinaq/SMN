@@ -42,7 +42,13 @@ export type EnquiryResult =
   | { ok: false; error: "validation_error"; fieldErrors: FieldErrors }
   | {
       ok: false;
-      error: "invalid_json" | "rate_limited" | "server_error" | "unavailable" | "turnstile_failed";
+      error:
+        | "invalid_json"
+        | "rate_limited"
+        | "server_error"
+        | "unavailable"
+        | "turnstile_failed"
+        | "turnstile_unavailable";
     };
 
 export const enquiryLimits = {
@@ -56,7 +62,8 @@ export const enquiryLimits = {
 export const enquiryStatusCopy = {
   rateLimited: "Please try again shortly.",
   invalid: "We couldn't send that. Please try again.",
-  verification: "We couldn't verify you're human. Please try again.",
+  verification: "Please confirm you're human and try again.",
+  turnstileUnavailable: "Verification is temporarily unavailable, please try again shortly.",
   server: "Something went wrong. Please try again.",
   unavailable: "We couldn't send that. Please try again.",
 } as const;
@@ -126,6 +133,7 @@ function statusMessage(error: Exclude<EnquiryResult, { ok: true }>["error"]): st
   if (error === "server_error") return enquiryStatusCopy.server;
   if (error === "invalid_json") return enquiryStatusCopy.invalid;
   if (error === "turnstile_failed") return enquiryStatusCopy.verification;
+  if (error === "turnstile_unavailable") return enquiryStatusCopy.turnstileUnavailable;
   return enquiryStatusCopy.unavailable;
 }
 
@@ -195,6 +203,14 @@ export async function submitEnquiry(
     }
     if (parsed.error === "invalid_json") return { ok: false, error: "invalid_json" };
     if (parsed.error === "turnstile_failed") return { ok: false, error: "turnstile_failed" };
+  }
+
+  if (
+    response.status === 503 &&
+    isRecord(parsed) &&
+    (parsed.error === "turnstile_unavailable" || parsed.code === "turnstile_unavailable")
+  ) {
+    return { ok: false, error: "turnstile_unavailable" };
   }
 
   if (response.status === 429) return { ok: false, error: "rate_limited" };

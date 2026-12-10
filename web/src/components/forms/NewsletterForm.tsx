@@ -4,7 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/Button";
-import { enquiryErrorMessage, submitEnquiry, type FieldErrors } from "@/lib/enquiries";
+import { enquiryErrorMessage, type FieldErrors } from "@/lib/enquiries";
+import { useTurnstile } from "@/components/forms/TurnstileWidget";
 import { subscribePrivacy } from "@/lib/pages/chrome";
 import { cn } from "@/lib/utils";
 
@@ -28,15 +29,17 @@ export function NewsletterForm({
   const loading = status === "loading";
   const emailError = fieldErrors.email?.[0];
   const emailErrorId = emailError ? `${id}-error` : undefined;
+  const turnstile = useTurnstile({ size: "flexible", className: "w-full basis-full" });
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!turnstile.ready) return;
     setStatus("loading");
     setStatusMessage("");
     setFieldErrors({});
     const form = event.currentTarget;
     const data = Object.fromEntries(new FormData(form).entries());
-    const result = await submitEnquiry({
+    const result = await turnstile.submit({
       type: "newsletter",
       email: String(data.email ?? ""),
       sourcePage: pathname,
@@ -56,29 +59,32 @@ export function NewsletterForm({
   return (
     <form
       onSubmit={onSubmit}
-      className={cn("flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center", className)}
+      className={cn("flex flex-col gap-3", className)}
       aria-busy={loading}
       noValidate
     >
       <input type="text" name="website" className="sr-only" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-      <label htmlFor={id} className="sr-only">
-        Email address
-      </label>
-      <input
-        id={id}
-        name="email"
-        type="email"
-        required
-        disabled={loading}
-        autoComplete="email"
-        placeholder="Email address"
-        aria-invalid={emailError ? true : undefined}
-        aria-describedby={emailErrorId}
-        className="field w-full rounded-full border border-edge-subtle bg-inset px-5 py-3 text-text-1 placeholder:text-text-3 sm:min-w-64 sm:flex-1"
-      />
-      <Button type="submit" disabled={loading} className="w-full shrink-0 sm:w-auto">
-        {loading ? "Sending…" : buttonLabel}
-      </Button>
+      <div className="flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+        <label htmlFor={id} className="sr-only">
+          Email address
+        </label>
+        <input
+          id={id}
+          name="email"
+          type="email"
+          required
+          disabled={loading}
+          autoComplete="email"
+          placeholder="Email address"
+          aria-invalid={emailError ? true : undefined}
+          aria-describedby={emailErrorId}
+          className="field w-full rounded-full border border-edge-subtle bg-inset px-5 py-3 text-text-1 placeholder:text-text-3 sm:min-w-64 sm:flex-1"
+        />
+        <Button type="submit" disabled={loading || !turnstile.ready} className="w-full shrink-0 sm:w-auto">
+          {loading ? "Sending…" : buttonLabel}
+        </Button>
+      </div>
+      {turnstile.widget}
       {privacy ? (
         <p className="w-full text-xs leading-relaxed text-text-3">
           {subscribePrivacy}{" "}
