@@ -22,9 +22,24 @@ describe("priceCta", () => {
     expect(priceCta({ product: "course", price: null }).price).toBeNull();
   });
 
-  it("one-on-one pay is disabled with the coming soon note", () => {
+  it("one-on-one enquires, with the price shown", () => {
     const cta = priceCta({ product: "one-on-one", price: 500000, hasOpenCohort: true });
-    expect(cta).toMatchObject({ label: "Pay", href: null, disabled: true, note: "Online payment is coming soon", price: 500000 });
+    expect(cta).toMatchObject({ label: "Enquire", href: "/contact?type=one-on-one-training", disabled: false, note: null, price: 500000 });
+  });
+
+  it("never returns a pay action, whatever the product, price or cohort", () => {
+    for (const product of ["course", "one-on-one", "workshops"] as const) {
+      for (const price of [null, 0, 250000]) {
+        for (const hasOpenCohort of [true, false]) {
+          const cta = priceCta({ product, price, hasOpenCohort });
+          expect(cta.label, `${product} ${price} ${hasOpenCohort}`).not.toMatch(/\b(pay|buy|checkout|purchase|enroll)/i);
+          expect(cta.note ?? "").not.toMatch(/pay|checkout|purchase/i);
+          expect(cta.disabled).toBe(false);
+          expect(cta.href).not.toBeNull();
+          expect(cta.href ?? "").not.toMatch(/pay|checkout|paystack/i);
+        }
+      }
+    }
   });
 
   it("workshops always contact sales, never a price", () => {

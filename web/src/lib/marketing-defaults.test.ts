@@ -38,18 +38,18 @@ describe("marketing defaults", () => {
   });
 
   it("keeps apply / learn / connect CTAs distinct", () => {
-    expect(cta.applyCohort.href).toBe("/programs/social-media-marketing");
-    expect(cta.buyCourse.label).toMatch(/Enroll/i);
+    expect(cta.applyCohort.href).toBe("/programs/cohorts/social-media-marketing");
+    expect(cta).not.toHaveProperty("buyCourse");
     expect(cta.memberSignIn.href).toBe("/login");
     expect(cta.joinTsa.href).toBe("/signup");
-    expect(cta.joinCommunity.href).toBe("/connect");
+    expect(cta.joinCommunity.href).toBe("/resources#subscribe");
     expect(cta.joinCommunity.label).toBe("Join the community");
-    expect(cta.hireTalent.href).toBe("/connect");
+    expect(cta).not.toHaveProperty("hireTalent");
     expect(cta.viewMentors.href).toBe("/about");
     expect(cta.contact.href).toBe("/partnerships");
     expect(cta.explorePrograms.label).toBe("Explore our programs");
     expect(cta.explorePrograms.href).toBe("/programs");
-    expect(cta.viewCohort.href).toBe("/programs/social-media-marketing");
+    expect(cta.viewCohort.href).toBe("/programs/cohorts/social-media-marketing");
   });
 
   it("uses the website document home CTAs and withholds cohort dates", () => {
@@ -81,9 +81,9 @@ describe("marketing defaults", () => {
   it("points homepage offerings at the three program pages", () => {
     expect(homepageHeadlineLines(site.homepage.headline)[0]).toContain("opportunity-ready");
     expect(homepageOfferings.items.map((item) => item.href)).toEqual([
-      "/programs/social-media-marketing",
-      "/programs/one-on-one-training",
-      "/programs/organisational-training",
+      "/programs/cohorts/social-media-marketing",
+      "/programs/one-on-one",
+      "/programs/specialized-marketing-workshops",
     ]);
   });
 });

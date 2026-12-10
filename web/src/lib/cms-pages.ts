@@ -5,7 +5,7 @@
  */
 import { cache } from "react";
 import type { Metadata } from "next";
-import { agencyEnabled } from "@/lib/features";
+import { agencyEnabled, eventsEnabled } from "@/lib/features";
 import { isPageEditorEnabled } from "@/lib/page-editor";
 import { filterBySections, type SectionToggles } from "@/lib/page-blocks/section-visibility";
 import { validateHref } from "@/lib/page-blocks/link-validation";
@@ -95,7 +95,7 @@ const usable = (link: Link): link is { label: string; href: string } =>
   Boolean(link.label?.trim()) && Boolean(link.href) && validateHref(link.href) === true;
 
 /** Today's code defaults when no published Header supplies the toggles. */
-const defaultSections = (): SectionToggles => ({ showAgency: agencyEnabled, showEvents: true });
+const defaultSections = (): SectionToggles => ({ showAgency: agencyEnabled, showEvents: eventsEnabled });
 
 export type ChromeProps = {
   navItems?: NavItem[];

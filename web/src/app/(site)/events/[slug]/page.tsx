@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CalendarDays, Clock, MapPin, Ticket } from "@/components/ui/icons";
+import { eventsEnabled } from "@/lib/features";
 import { EventCard } from "@/components/events/EventCard";
 import { EventRegisterButton } from "@/components/events/EventRegisterButton";
 import { Reveal } from "@/components/motion/Reveal";
@@ -38,6 +39,7 @@ export async function generateMetadata(
   parent: ResolvingMetadata,
 ): Promise<Metadata> {
   const { slug } = await params;
+  if (!eventsEnabled) return { robots: { index: false, follow: false } };
   const event = await getEventBySlug(slug);
   // Call notFound before any streamed shell so the response status is 404.
   // Soft "Marketing event" metadata previously masked missing slugs as 200.
@@ -72,6 +74,7 @@ export async function generateMetadata(
 
 export default async function EventDetailPage({ params }: Props) {
   const { slug } = await params;
+  if (!eventsEnabled) notFound();
   // Existence check runs before any Suspense/streamed child work so unknown
   // slugs keep a real HTTP 404 (parent (site)/loading.tsx was removed for this).
   const event = await getEventBySlug(slug);

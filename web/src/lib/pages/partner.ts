@@ -84,7 +84,7 @@ export const agency = {
 export const partnerTeamTraining = {
   title: "Looking for team training?",
   body: "Tailored training for teams, organizations and groups is part of the Academy's Team & Organization Programs.",
-  href: "/programs/organisational-training",
+  href: "/programs/specialized-marketing-workshops",
   ctaLabel: "Inquire about team training",
 } as const;
 

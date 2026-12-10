@@ -3,8 +3,8 @@
  *
  * Source: Tab 4 "05 Resources", adjusted to the Tab 5 brand rules where they
  * conflict (Tab 5 wins). Categories map onto what already exists: the CMS
- * resource library (/grow?type=...), Insights articles (/insights) and
- * events (/events). Nothing is invented: empty sections keep their existing
+ * resource library (/grow?type=...) and Insights articles (/insights). The
+ * Events tile returns when Events is published. Nothing is invented: empty sections keep their existing
  * empty states.
  */
 
@@ -42,11 +42,6 @@ export const resourceCategories: ResourceCategory[] = [
     title: "Case Studies",
     body: "How marketing challenges were approached, what was decided and what was learned.",
     href: "/insights?category=Case%20Studies",
-  },
-  {
-    title: "Webinars & Insights",
-    body: "TSA webinars, events and industry conversations as they are scheduled.",
-    href: "/events",
   },
 ];
 
@@ -90,7 +85,7 @@ export const insightsHero = {
 export const insightsLinks = [
   { label: "Explore our programs", href: "/programs" },
   { label: "Free resources", href: "/resources" },
-  { label: "Join the community", href: "/connect" },
+  { label: "Join the community", href: "/resources#subscribe" },
 ] as const;
 
 export const insightsNewsletter = {

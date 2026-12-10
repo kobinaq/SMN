@@ -4,7 +4,7 @@
  * caller owns every safety guard; this module only reads and writes through
  * the Payload Local API it is given, always with overrideAccess.
  */
-import { agencyEnabled } from "@/lib/features";
+import { agencyEnabled, eventsEnabled } from "@/lib/features";
 import { buildFooterGlobal, buildHeaderGlobal } from "./chrome-import";
 import {
   FOOTER_FIELDS,
@@ -29,7 +29,7 @@ export type ImportPayload = {
   updateGlobal(args: Record<string, unknown>): Promise<Doc>;
 };
 
-export type RunOptions = { flags: ImportFlags; log?: (line: string) => void; agencyEnabled?: boolean };
+export type RunOptions = { flags: ImportFlags; log?: (line: string) => void; agencyEnabled?: boolean; eventsEnabled?: boolean };
 
 function writeData(data: Doc, publish: boolean): Doc {
   return publish ? { ...data, _status: "published" } : data;
@@ -39,6 +39,7 @@ export async function runImport(payload: ImportPayload, options: RunOptions): Pr
   const { flags } = options;
   const log = options.log ?? (() => {});
   const agency = options.agencyEnabled ?? agencyEnabled;
+  const events = options.eventsEnabled ?? eventsEnabled;
   const counts = emptyCounts();
   const prefix = flags.dryRun ? "[dry-run] " : "";
 
@@ -74,7 +75,7 @@ export async function runImport(payload: ImportPayload, options: RunOptions): Pr
   }
 
   const globals = [
-    { slug: "header", data: buildHeaderGlobal({ agencyEnabled: agency }) as Doc, comparable: headerComparable, fields: HEADER_FIELDS },
+    { slug: "header", data: buildHeaderGlobal({ agencyEnabled: agency, eventsEnabled: events }) as Doc, comparable: headerComparable, fields: HEADER_FIELDS },
     { slug: "footer", data: buildFooterGlobal({ agencyEnabled: agency }) as Doc, comparable: footerComparable, fields: FOOTER_FIELDS },
   ] as const;
 

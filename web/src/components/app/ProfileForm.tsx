@@ -151,11 +151,6 @@ export function ProfileForm({ initial }: { initial: ProfileValues }) {
         <Button type="submit" disabled={status === "loading"} aria-busy={status === "loading"}>
           {status === "loading" ? "Saving…" : "Save profile"}
         </Button>
-        {initial.handle ? (
-          <Button href={`/u/${initial.handle}`} variant="secondary">
-            Public preview
-          </Button>
-        ) : null}
         {message ? (
           <p className={`text-sm ${status === "error" ? "text-danger" : "text-ai"}`} role="status" aria-live="polite">
             {message}

@@ -15,14 +15,13 @@ describe("Resources and Insights copy (T9)", () => {
     expect(findCopyViolations(resources)).toEqual([]);
   });
 
-  it("lists the six Tab 4 categories", () => {
+  it("lists the Tab 4 categories, without the Events tile while Events is hidden", () => {
     expect(resources.resourceCategories.map((category) => category.title)).toEqual([
       "Articles",
       "Guides",
       "Templates",
       "Tools",
       "Case Studies",
-      "Webinars & Insights",
     ]);
   });
 

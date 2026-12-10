@@ -2,11 +2,12 @@ import Link from "next/link";
 import { SiteDocument } from "@/components/layout/SiteDocument";
 import { Button } from "@/components/ui/Button";
 import { cta } from "@/lib/cta";
+import { eventsEnabled } from "@/lib/features";
 import { seoTitle } from "@/lib/brand";
 
 const quickLinks = [
   { href: "/programs", label: "Programs" },
-  { href: "/events", label: "Events" },
+  ...(eventsEnabled ? [{ href: "/events", label: "Events" }] : []),
   { href: "/partnerships", label: "Contact" },
 ];
 

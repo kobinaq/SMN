@@ -98,7 +98,7 @@ export function ApplicationForm({
           <li>If you do not hear back after five business days, contact us.</li>
         </ul>
         <div className="btn-row-mobile mt-6">
-          <Button href="/programs/social-media-marketing" variant="secondary">
+          <Button href="/programs/cohorts/social-media-marketing" variant="secondary">
             Review program details
           </Button>
           <Button href="/partnerships" variant="ghost">

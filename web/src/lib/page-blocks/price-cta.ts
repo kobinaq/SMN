@@ -1,6 +1,7 @@
 /**
  * CTA rules for the price-panel block. Pure: callers pass catalog facts in.
  * Prices are always staff-set; the panel never invents one.
+ * No rule returns a payment action (Pay, Buy, Checkout): online payment is not live.
  */
 export type PriceProduct = "course" | "one-on-one" | "workshops";
 
@@ -26,8 +27,8 @@ export type PriceCta = {
 };
 
 export const DEFAULT_APPLY_LINK = "/apply";
-export const ONE_ON_ONE_NOTE = "Online payment is coming soon";
 export const REGISTER_INTEREST_HREF = "/contact?type=programme-social-media-marketing";
+export const ONE_ON_ONE_HREF = "/contact?type=one-on-one-training";
 export const WORKSHOPS_HREF = "/contact?type=organisational-training";
 
 export function priceCta(input: PriceCtaInput): PriceCta {
@@ -37,7 +38,8 @@ export function priceCta(input: PriceCtaInput): PriceCta {
       // Never a price or checkout.
       return { label: "Contact sales", href: WORKSHOPS_HREF, disabled: false, note: null, price: null, currency: null };
     case "one-on-one":
-      return { label: "Pay", href: null, disabled: true, note: ONE_ON_ONE_NOTE, price: input.price, currency };
+      // No payment action anywhere on the public site until online payment launches.
+      return { label: "Enquire", href: ONE_ON_ONE_HREF, disabled: false, note: null, price: input.price, currency };
     case "course":
     default:
       return input.hasOpenCohort

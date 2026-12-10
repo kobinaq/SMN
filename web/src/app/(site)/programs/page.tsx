@@ -5,6 +5,7 @@ import { Band, Checklist, CtaBand, Masthead } from "@/components/site/kit";
 import { Button } from "@/components/ui/Button";
 import {
   programFaqs,
+  cohortsHubHref,
   programs,
   programsClose,
   programsHero,
@@ -37,7 +38,11 @@ export default function ProgramsPage() {
 
       <div id="programs">
         {programs.map((program) => (
-          <ProgramSections key={program.id} program={program} />
+          <ProgramSections
+            key={program.id}
+            program={program}
+            {...(program.kind === "cohort" ? { href: cohortsHubHref, ctaLabel: "View cohorts" } : {})}
+          />
         ))}
       </div>
 
