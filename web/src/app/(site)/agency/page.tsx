@@ -31,7 +31,6 @@ export default function AgencyPage() {
   return (
     <>
       <Masthead
-        kicker={agencyHero.kicker}
         title={agencyHero.title}
         lede={agencyHero.lede}
         actions={<Button href={agencyHero.ctaHref}>{agencyHero.ctaLabel}</Button>}

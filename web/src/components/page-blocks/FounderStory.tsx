@@ -4,6 +4,7 @@ import { RichTextBody } from "./RichTextBody";
 import type { LinkData, MediaRef, RichTextData } from "./types";
 
 type Props = {
+  /** Kept in the schema; not shown, since the site has no eyebrow labels. */
   eyebrow?: string;
   heading?: string;
   name?: string;
@@ -15,7 +16,7 @@ type Props = {
   cta?: LinkData;
 };
 
-export function FounderStoryBlock({ eyebrow, heading, name, role, story, image, imagePreset, quote, cta }: Props) {
+export function FounderStoryBlock({ heading, name, role, story, image, imagePreset, quote, cta }: Props) {
   if (!heading && !name && !story && !quote) return null;
   return (
     <Band>
@@ -26,7 +27,6 @@ export function FounderStoryBlock({ eyebrow, heading, name, role, story, image, 
           {role ? <p className="text-sm text-text-3">{role}</p> : null}
         </div>
         <div>
-          {eyebrow ? <p className="eyebrow mb-4 text-accent">{eyebrow}</p> : null}
           {heading ? <h2 className="font-display display-3 mb-6 text-text-1">{heading}</h2> : null}
           <RichTextBody data={story} />
           {quote ? (

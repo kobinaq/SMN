@@ -105,7 +105,6 @@ export default async function EventsPage({ searchParams }: Props) {
       <Masthead
         image={img.eventsGathering}
         alt="Circle discussion during a TSA workshop"
-        kicker="Events"
         title="Come learn with us."
         lede="From free webinars and workshops to community events and industry conversations, TSA creates spaces where marketers can learn, connect, and exchange ideas."
         actions={
@@ -230,7 +229,7 @@ export default async function EventsPage({ searchParams }: Props) {
             {expect.map((item, i) => (
               <div
                 key={item.title}
-                className="flex gap-4 border border-edge-subtle bg-raised p-5 sm:p-6"
+                className="flex gap-4 border border-edge-subtle bg-canvas p-5 sm:p-6"
               >
                 <span className="font-display text-sm text-accent">
                   {String(i + 1).padStart(2, "0")}

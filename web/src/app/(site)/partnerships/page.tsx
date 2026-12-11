@@ -29,7 +29,6 @@ export default function PartnershipsPage() {
   return (
     <>
       <Masthead
-        kicker="Partnerships"
         title={partnershipsHero.title}
         lede={partnershipsHero.lede}
         actions={<Button href={partnershipsHero.ctaHref}>{partnershipsHero.ctaLabel}</Button>}

@@ -121,9 +121,12 @@ describe("block renderers", () => {
     expect(await html([{ blockType: "card-grid", heading: "Empty", cards: [] }])).toBe("");
   });
 
-  it("founder-story renders name, role, story and cta", async () => {
-    const out = await html([{ blockType: "founder-story", heading: "Story", name: "Ada", role: "Founder", story: para("Once upon"), cta: { label: "Read", href: "/about" } }]);
+  it("founder-story renders name, role, story and cta, and hides the eyebrow", async () => {
+    const out = await html([
+      { blockType: "founder-story", eyebrow: "Our founder", heading: "Story", name: "Ada", role: "Founder", story: para("Once upon"), cta: { label: "Read", href: "/about" } },
+    ]);
     for (const text of ["Story", "Ada", "Founder", "Once upon", "Read"]) expect(out).toContain(text);
+    expect(out).not.toContain("Our founder");
   });
 
   it("steps renders numbered items", async () => {
