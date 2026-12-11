@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { trackEvent } from "@/lib/analytics";
 import { shouldShowPayButton, startPayment, type PayTarget } from "@/lib/payments/pay-client";
@@ -21,17 +21,22 @@ export function PayButton({
 }: PayTarget & { label?: string; className?: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // State updates are async, so a fast second click can slip in before `busy`
+  // renders. The ref flips at once and closes that gap.
+  const inFlight = useRef(false);
 
   if (!shouldShowPayButton(amount)) return null;
 
   async function pay() {
-    if (busy) return;
+    if (inFlight.current) return;
+    inFlight.current = true;
     setBusy(true);
     setError(null);
     trackEvent("payment_start", { kind: itemType });
     const outcome = await startPayment({ itemType, itemId }, window.location.pathname);
     if (outcome.action === "error") {
       setError(outcome.message);
+      inFlight.current = false;
       setBusy(false);
       return;
     }

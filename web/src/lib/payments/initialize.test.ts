@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { parseCheckoutRequest, startCheckout, type CheckoutDeps } from "@/lib/payments/initialize";
+import { parseCheckoutRequest, PENDING_CHECKOUT_REUSE_MS, startCheckout, type CheckoutDeps } from "@/lib/payments/initialize";
+import type { CheckoutLockStore } from "@/lib/payments/checkout-lock";
 
 type Doc = Record<string, unknown>;
 
@@ -145,5 +146,117 @@ describe("startCheckout", () => {
   it("returns 404 for a missing item", async () => {
     const { d } = deps({});
     expect((await startCheckout({ itemType: "cohort", itemId: 404 }, d)).status).toBe(404);
+  });
+});
+
+/** In-process stand-in for the Postgres advisory lock: one holder per key at a time. */
+function fakeLock(): CheckoutLockStore {
+  const tails = new Map<string, Promise<void>>();
+  const releases = new Map<string, () => void>();
+  const keys = new Map<string, string>();
+  let next = 0;
+  return {
+    begin: async () => String(++next),
+    lock: async (txId, key) => {
+      const previous = tails.get(key) ?? Promise.resolve();
+      let release!: () => void;
+      tails.set(key, new Promise<void>((resolve) => (release = resolve)));
+      keys.set(txId, key);
+      releases.set(txId, release);
+      await previous;
+    },
+    commit: async (txId) => releases.get(txId)?.(),
+    rollback: async (txId) => releases.get(txId)?.(),
+  };
+}
+
+describe("startCheckout idempotency", () => {
+  const NOW = Date.parse("2026-12-11T10:00:00.000Z");
+  const slowDeps = (over: Partial<CheckoutDeps> = {}) => {
+    const made = deps({ cohorts: [openCohort], courses: [course] }, { now: () => NOW, lock: fakeLock(), ...over });
+    // The new row is stamped like Payload does, and Paystack takes a moment to answer.
+    const create = made.d.db.create;
+    made.d.db.create = vi.fn(async (args) => {
+      const row = await create(args);
+      if (args.collection === "payments") (row as Doc).createdAt = new Date(NOW).toISOString();
+      return row;
+    });
+    let refs = 0;
+    made.d.newReference = (prefix) => `${prefix}_${++refs}`;
+    made.d.paystackInitialize = vi.fn(async (args: { reference: string }) => {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      return { authorizationUrl: `https://checkout.paystack.test/${args.reference}`, accessCode: `ac_${args.reference}`, reference: args.reference };
+    });
+    return made;
+  };
+  const item = { itemType: "cohort", itemId: 3 } as const;
+
+  it("returns the same Paystack link and reference for a repeat request", async () => {
+    const { d, tables } = slowDeps();
+    const first = await startCheckout(item, d);
+    const second = await startCheckout(item, d);
+    expect(second.body.reference).toBe(first.body.reference);
+    expect(second.body.authorizationUrl).toBe(first.body.authorizationUrl);
+    expect(d.paystackInitialize).toHaveBeenCalledTimes(1);
+    expect(tables.payments).toHaveLength(1);
+  });
+
+  it("creates one payment when two requests arrive at the same time", async () => {
+    const { d, tables } = slowDeps();
+    const results = await Promise.all([startCheckout(item, d), startCheckout(item, d), startCheckout(item, d)]);
+    expect(new Set(results.map((r) => r.body.reference)).size).toBe(1);
+    expect(d.paystackInitialize).toHaveBeenCalledTimes(1);
+    expect(tables.payments).toHaveLength(1);
+  });
+
+  it("does not share a checkout between members or between items", async () => {
+    const { d, tables } = slowDeps();
+    await startCheckout(item, d);
+    await startCheckout(item, { ...d, member: { id: 8, email: "other@example.com" } });
+    await startCheckout({ itemType: "one-on-one" }, { ...d, db: { ...d.db, findGlobal: async () => ({ price: 90000, currency: "GHS" }) } });
+    expect(tables.payments).toHaveLength(3);
+  });
+
+  it("starts a fresh checkout once the earlier one is abandoned", async () => {
+    const { d, tables } = slowDeps();
+    const first = await startCheckout(item, d);
+    const later = await startCheckout(item, { ...d, now: () => NOW + PENDING_CHECKOUT_REUSE_MS + 1000 });
+    expect(later.body.reference).not.toBe(first.body.reference);
+    expect(tables.payments).toHaveLength(2);
+  });
+
+  it("does not reuse a checkout that is no longer pending, or one at an old price", async () => {
+    const { d, tables } = slowDeps();
+    await startCheckout(item, d);
+    tables.payments[0].status = "success";
+    await startCheckout(item, d);
+    expect(tables.payments).toHaveLength(2);
+
+    const priced = slowDeps();
+    await startCheckout(item, priced.d);
+    priced.tables.cohorts[0].price = 175000;
+    await startCheckout(item, priced.d);
+    expect(priced.tables.payments).toHaveLength(2);
+    expect(priced.tables.payments[1]).toMatchObject({ amount: 175000 });
+  });
+
+  it("rebuilds the link from the access code for a payment saved before links were stored", async () => {
+    const { d, tables } = slowDeps();
+    await startCheckout(item, d);
+    tables.payments[0].metadata = { callbackUrl: "x" };
+    const again = await startCheckout(item, d);
+    expect(again.body.authorizationUrl).toBe("https://checkout.paystack.com/ac_coh_1");
+  });
+
+  it("reuses an event's pending registration instead of creating a second one", async () => {
+    const event = { id: 5, status: "published", pricing: "paid", amount: 5000, currency: "GHS" };
+    const { d, tables } = slowDeps();
+    d.eventsOn = true;
+    tables.events.push(event);
+    const first = await startCheckout({ itemType: "event", itemId: 5 }, d);
+    expect(first.status).toBe(200);
+    await startCheckout({ itemType: "event", itemId: 5 }, d);
+    expect(tables["event-registrations"]).toHaveLength(1);
+    expect(tables.payments).toHaveLength(1);
   });
 });
