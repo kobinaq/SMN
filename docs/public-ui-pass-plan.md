@@ -266,8 +266,11 @@ Integration (branch `feat/public-ui-pass`, from origin/dev, worktree `/workspace
 
 ## Progress
 
+Updated Fri Dec 11, 15:08 (Ghana time).
+
 - Plan written (this doc).
-- Group branches `feat/polish-about-partnerships`, `feat/polish-programs`, `feat/polish-resources-events`: worktrees created at `/workspace/smn-fe-p2a`, `/workspace/smn-fe-p2b`, `/workspace/smn-fe-p2c` from origin/dev. Runs were started, then paused for usage limits. No commits yet.
-- Integration branch `feat/public-ui-pass`: holds only this plan.
-- Left: everything in the execution plan (group implementation, merges, checks, screenshots, the single PR into dev).
-- Prompts used are in `/workspace/tsa-polish/` (`prompt-p2a.md`, `prompt-p2b.md`, `prompt-p2c.md`, `prompt-int.md`).
+- Group branches `feat/polish-about-partnerships`, `feat/polish-programs`, `feat/polish-resources-events`: worktrees exist at `/workspace/smn-fe-p2a`, `/workspace/smn-fe-p2b`, `/workspace/smn-fe-p2c` (from origin/dev). **No code written, no commits, no branches pushed.**
+- The Claude Code run was started at 15:07 and all three runs exited at once with "You've hit your 5-hour limit, resets 5:20pm (Africa/Accra)". Nothing was built.
+- Integration branch `feat/public-ui-pass`: holds only this plan. No PR is open.
+- Left: everything in the execution plan.
+- To resume after 17:20 Ghana time: run `/workspace/tsa-polish/run.sh` (setsid), wait for `/workspace/tsa-polish/status.log` to show ALL_DONE, then run `/workspace/tsa-polish/prompt-int.md` in `/workspace/smn-fe-uipass`. Prompts are in `/workspace/tsa-polish/` (`prompt-p2a.md`, `prompt-p2b.md`, `prompt-p2c.md`, `prompt-int.md`).
