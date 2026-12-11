@@ -1,6 +1,8 @@
 import { Band } from "@/components/site/kit";
+import { PayButton } from "@/components/payments/PayButton";
 import { Button } from "@/components/ui/Button";
 import { getProgramsCatalogue } from "@/lib/programs/catalogue";
+import { programPayTarget } from "@/lib/payments/pay-client";
 import { priceCta, type PriceProduct } from "@/lib/page-blocks/price-cta";
 import { safeHref } from "./helpers";
 import { formatMinor } from "./CourseList";
@@ -31,6 +33,8 @@ export async function PricePanelBlock({ heading, product = "course", course, app
 
   const cta = priceCta({ product, price, currency, hasOpenCohort, applyLink: safeHref(applyLink) });
   const shown = formatMinor(cta.price);
+  const pay =
+    cta.payable && catalogue ? programPayTarget({ kind: "one-on-one", oneOnOne: catalogue.oneOnOne }) : null;
 
   return (
     <Band>
@@ -38,7 +42,9 @@ export async function PricePanelBlock({ heading, product = "course", course, app
         {heading ? <h2 className="font-display text-2xl text-text-1">{heading}</h2> : null}
         {shown ? <p className="mt-3 text-3xl font-semibold text-text-1">{shown}</p> : null}
         <div className="mt-6">
-          {cta.href && !cta.disabled ? (
+          {pay ? (
+            <PayButton {...pay} label="Pay and book" className="" />
+          ) : cta.href && !cta.disabled ? (
             <Button href={cta.href}>{cta.label}</Button>
           ) : (
             <Button disabled aria-disabled="true">{cta.label}</Button>
