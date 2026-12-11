@@ -178,7 +178,7 @@ export default async function LearningPage({ searchParams }: Props) {
 
       <p className="text-sm text-text-3">
         {cohortStartSentence(settings.cohort.startDate)}{" "}
-        <Link href="/programs/cohorts/social-media-marketing" className="font-medium text-deep-blue underline underline-offset-2 hover:text-text-1">
+        <Link href="/programs/cohorts/social-media-marketing" className="font-medium text-accent underline underline-offset-2 hover:text-text-1">
           Apply
         </Link>
       </p>

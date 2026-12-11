@@ -66,7 +66,7 @@ const sections = [
     body: (
       <p className="mt-4">
         Questions:{" "}
-        <a className="font-medium text-deep-blue underline underline-offset-2 hover:text-text-1" href={`mailto:${site.email}`}>
+        <a className="font-medium text-accent underline underline-offset-2 hover:text-text-1" href={`mailto:${site.email}`}>
           {site.email}
         </a>
       </p>
@@ -97,10 +97,10 @@ export default function TermsPage() {
             Website, application, and program terms at a high level.
           </p>
           <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm">
-            <Link href="/privacy" className="font-medium text-deep-blue underline underline-offset-2 hover:text-text-1">
+            <Link href="/privacy" className="font-medium text-accent underline underline-offset-2 hover:text-text-1">
               Privacy policy
             </Link>
-            <Link href="/partnerships" className="font-medium text-deep-blue underline underline-offset-2 hover:text-text-1">
+            <Link href="/partnerships" className="font-medium text-accent underline underline-offset-2 hover:text-text-1">
               Contact
             </Link>
           </div>
@@ -116,7 +116,7 @@ export default function TermsPage() {
                 <li key={section.id}>
                   <a
                     href={`#${section.id}`}
-                    className="block text-sm font-medium text-deep-blue underline underline-offset-2 hover:text-text-1"
+                    className="block text-sm font-medium text-accent underline underline-offset-2 hover:text-text-1"
                   >
                     {section.title}
                   </a>

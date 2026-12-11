@@ -67,8 +67,8 @@ export default async function ResourceOrArticlePage({ params }: Props) {
               <ArrowLeft className="h-4 w-4" />
               All resources
             </Link>
-            <p className="mt-8 eyebrow text-accent">{post.category}</p>
-            <h1 className="mt-4 max-w-3xl font-display text-4xl text-text-1 sm:text-5xl">{post.title}</h1>
+            <h1 className="mt-8 max-w-3xl font-display text-4xl text-text-1 sm:text-5xl">{post.title}</h1>
+            {post.category ? <p className="mt-3 text-sm text-text-3">{post.category}</p> : null}
             {post.excerpt ? (
               <p className="mt-5 max-w-2xl text-base leading-relaxed text-text-2">{post.excerpt}</p>
             ) : null}
@@ -112,8 +112,8 @@ export default async function ResourceOrArticlePage({ params }: Props) {
               <ArrowLeft className="h-4 w-4" />
               All resources
             </Link>
-            <p className="mt-8 eyebrow text-accent">{resource.type}</p>
-            <h1 className="mt-4 font-display text-4xl text-text-1 sm:text-5xl">{resource.title}</h1>
+            <h1 className="mt-8 font-display text-4xl text-text-1 sm:text-5xl">{resource.title}</h1>
+            {resource.type ? <p className="mt-3 text-sm text-text-3">{resource.type}</p> : null}
             <p className="mt-5 text-base leading-relaxed text-text-2">{resource.description}</p>
             <p className="mt-4 text-sm text-text-3">{resource.format}</p>
           </div>

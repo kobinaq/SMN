@@ -8,8 +8,8 @@ import { cn } from "@/lib/utils";
  * - `full`: the stacked THINK / SOCIAL / ACADEMY lockup (558x320).
  * - `mark`: the THINK wordmark (566x192), for tight spaces.
  *
- * `tone="white"` is only for the dark Home hero. `tone="blue"` is the color
- * lockup for off-white and white grounds (header, footer, mobile menu).
+ * `tone="white"` is for dark and deep-blue grounds (every public header and
+ * footer state). `tone="blue"` is for light grounds.
  *
  * Intrinsic width/height are the real file sizes so the box is reserved
  * before the image loads (no layout shift); the rendered size comes from a
@@ -37,7 +37,7 @@ export type BrandLogoTone = "white" | "blue";
 export function BrandLogo({
   className,
   variant = "full",
-  tone = "blue",
+  tone = "white",
   priority = false,
 }: {
   className?: string;

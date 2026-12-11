@@ -136,7 +136,7 @@ export default async function ApplyPage() {
                 <p className="mt-2 text-xs leading-relaxed text-text-3">{site.cohort.priceNote}</p>
                 <p className="mt-5 text-xs leading-relaxed text-text-3">
                   Questions? Email{" "}
-                  <a className="font-medium text-deep-blue underline underline-offset-2 hover:text-text-1" href={`mailto:${site.email}`}>
+                  <a className="font-medium text-accent underline underline-offset-2 hover:text-text-1" href={`mailto:${site.email}`}>
                     {site.email}
                   </a>{" "}
                   or use the contact page.

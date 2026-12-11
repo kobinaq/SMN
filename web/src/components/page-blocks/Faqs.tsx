@@ -7,7 +7,7 @@ export function FaqsBlock({ heading, items }: Props) {
   return (
     <Band>
       <div className="max-w-3xl">
-        {heading ? <h2 className="font-display display-3 mb-6 text-text-1">{heading}</h2> : null}
+        {heading ? <h2 className="font-display display-2 mb-8 text-text-1">{heading}</h2> : null}
         <div className="divide-y divide-edge-subtle border-y border-edge-subtle">
           {items.map((item, i) => (
             <details key={i} className="group py-1">

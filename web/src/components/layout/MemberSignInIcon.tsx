@@ -4,14 +4,13 @@ import Link from "next/link";
 import { useState } from "react";
 import { UserCircle } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
-import type { HeaderTone } from "@/lib/header-chrome";
 
 const LABEL = "Member sign in";
 
 /**
  * Icon-only account link with a real tooltip (hover, keyboard focus; Escape
- * dismisses). Tooltip colors follow the header tone so the tip stays legible
- * over the dark home hero and over light pages. Desktop pins the tip to the
+ * dismisses). The tip is an overlay panel on the dark tokens, legible in
+ * every header state. Desktop pins the tip to the
  * end of the control so it is not clipped at the right viewport edge.
  */
 export function MemberSignInIcon({
@@ -20,14 +19,12 @@ export function MemberSignInIcon({
   className,
   tooltipSide = "bottom",
   tooltipAlign = "center",
-  tone = "ink",
 }: {
   href: string;
   onClick?: () => void;
   className?: string;
   tooltipSide?: "bottom" | "top";
   tooltipAlign?: "center" | "end";
-  tone?: HeaderTone;
 }) {
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -68,9 +65,7 @@ export function MemberSignInIcon({
         role="tooltip"
         className={cn(
           "pointer-events-none absolute z-[70] whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs font-medium shadow-lg transition-opacity duration-150",
-          tone === "light"
-            ? "border border-[#202938]/15 bg-[#f7f9fc] text-[#202938]"
-            : "border border-[#202938]/20 bg-[#202938] text-[#f7f9fc]",
+          "border border-edge-subtle bg-overlay text-text-1",
           tooltipSide === "bottom" ? "top-full mt-2" : "bottom-full mb-2",
           tooltipAlign === "end" ? "right-0" : "left-1/2 -translate-x-1/2",
           visible ? "visible opacity-100" : "invisible opacity-0",
