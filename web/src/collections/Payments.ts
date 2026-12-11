@@ -1,8 +1,15 @@
 import { APIError, type CollectionBeforeValidateHook, type CollectionConfig } from "payload";
 import { validatePaymentLinks } from "@/lib/payments/links";
+import { canStaff } from "@/lib/staff-permissions";
 
 const staffOnly = ({ req }: { req: { user?: { collection?: string } | null } }) =>
   req.user?.collection === "users";
+
+// Only support and super-admin record that a refund was handled.
+const handledAccess = {
+  create: ({ req }: { req: { user?: unknown } }) => canStaff(req.user as never, "support"),
+  update: ({ req }: { req: { user?: unknown } }) => canStaff(req.user as never, "support"),
+};
 
 const checkLinks: CollectionBeforeValidateHook = ({ data, originalDoc }) => {
   if (!data) return data;
@@ -69,5 +76,13 @@ export const Payments: CollectionConfig = {
     { name: "enrollment", type: "relationship", relationTo: "enrollments", maxDepth: 0 },
     { name: "eventRegistration", type: "relationship", relationTo: "event-registrations" as "events", maxDepth: 0 },
     { name: "metadata", type: "json" },
+    {
+      name: "handledAt",
+      type: "date",
+      access: handledAccess,
+      admin: { description: "When staff marked this needs_refund payment handled. Not a refund." },
+    },
+    { name: "handledBy", type: "relationship", relationTo: "users", maxDepth: 0, access: handledAccess },
+    { name: "handledNote", type: "textarea", access: handledAccess },
   ],
 };

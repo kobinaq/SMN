@@ -1,4 +1,4 @@
-import type { Payload } from "payload";
+import { Forbidden, type Payload } from "payload";
 import { isAIFeatureEnabled } from "@/lib/ai/config";
 import { canStaff, staffRole, type StaffRole } from "@/lib/staff-permissions";
 import { evaluateCourseReadiness } from "@/lib/lms-readiness";
@@ -25,6 +25,42 @@ export type WorkspaceBadge = {
 
 type Access = { overrideAccess: false; user: unknown };
 
+const EMPTY_FIND = {
+  docs: [],
+  totalDocs: 0,
+  limit: 0,
+  totalPages: 0,
+  page: 1,
+  pagingCounter: 0,
+  hasPrevPage: false,
+  hasNextPage: false,
+  prevPage: null,
+  nextPage: null,
+};
+
+/**
+ * The Today page counts many collections, but each staff role may read only
+ * some of them (see admin-permission-config.ts). A collection the role cannot
+ * read counts as empty instead of failing the whole page with a 500. Any other
+ * error still throws. Only the collection name is logged.
+ */
+export function guardPayload(payload: Payload): Payload {
+  return new Proxy(payload, {
+    get(target, prop) {
+      if (prop !== "count" && prop !== "find") return Reflect.get(target, prop, target);
+      return async (args: { collection: string }) => {
+        try {
+          return await (target[prop] as (a: unknown) => Promise<unknown>).call(target, args);
+        } catch (error) {
+          if (!(error instanceof Forbidden)) throw error;
+          console.warn("[staff-dashboard] not permitted to read", args.collection);
+          return prop === "count" ? { totalDocs: 0 } : EMPTY_FIND;
+        }
+      };
+    },
+  });
+}
+
 function daysWaiting(iso?: string | null) {
   if (!iso) return undefined;
   return Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 86_400_000));
@@ -37,7 +73,8 @@ function ageLabel(days?: number) {
   return `Oldest waiting ${days} days`;
 }
 
-export async function getAdminWorkspaceBadges(payload: Payload, user: unknown) {
+export async function getAdminWorkspaceBadges(rawPayload: Payload, user: unknown) {
+  const payload = guardPayload(rawPayload);
   const access = { overrideAccess: false, user } as Access;
   const now = new Date().toISOString();
   const soon = new Date(Date.now() + 14 * 86_400_000).toISOString();
@@ -100,7 +137,8 @@ export async function getAdminWorkspaceBadges(payload: Payload, user: unknown) {
   return workspaces;
 }
 
-export async function getAdminOpsSnapshot(payload: Payload, user: unknown) {
+export async function getAdminOpsSnapshot(rawPayload: Payload, user: unknown) {
+  const payload = guardPayload(rawPayload);
   const access = { overrideAccess: false, user } as Access;
   const now = new Date().toISOString();
   const soon = new Date(Date.now() + 14 * 86_400_000).toISOString();

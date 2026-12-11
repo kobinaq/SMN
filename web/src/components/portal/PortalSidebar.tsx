@@ -169,7 +169,7 @@ export function PortalSidebar({
   onNavigate?: () => void;
   className?: string;
 }) {
-  const exactRoots = variant === "member" ? ["/app"] : ["/staff"];
+  const exactRoots = variant === "member" ? ["/app"] : ["/staff", "/staff/payments"];
   const initial = identity.name.trim().slice(0, 1).toUpperCase();
   const portalLabel = variant === "member" ? "Member" : "Staff";
   const navLabel = variant === "member" ? "Member" : "Staff";
