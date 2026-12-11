@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { ContactForm } from "@/components/forms/ContactForm";
-import { JobPostingForm } from "@/components/site/JobPostingForm";
 import { Segmented } from "@/components/ui/Segmented";
 import { Checklist } from "@/components/site/kit";
 
@@ -39,18 +38,6 @@ const REQUESTS = {
       "A defined scope: internships fail when the brief is “help with social”",
     ],
   },
-  job: {
-    label: "Post a job",
-    type: "Job posting",
-    blurb:
-      "Share openings with marketers who train for strategy, campaigns, and proof of work. Staff review every listing before it appears on the public careers board.",
-    needs: [
-      "What the role actually involves day to day",
-      "What success looks like in the first 30 to 90 days",
-      "Who it is a fit for: skills, level, and mindset",
-      "Anything that makes it worth a strong marketer's time",
-    ],
-  },
   training: {
     label: "Train a team",
     type: "Training request",
@@ -67,7 +54,7 @@ const REQUESTS = {
 
 export type RequestKind = keyof typeof REQUESTS;
 
-/** Public partner form: hire / job / intern entry points are retired (T3). */
+/** Public partner form: hire and intern entry points are retired (T3). */
 const PUBLIC_REQUEST_KINDS = ["training"] as const satisfies readonly RequestKind[];
 
 function publicInitial(initial: RequestKind): RequestKind {
@@ -104,15 +91,9 @@ export function PartnerRequestForm({ initial = "training" }: { initial?: Request
         <p className="mt-2 text-sm text-text-2">
           We follow up if we need more detail before going further.
         </p>
-        {/* Remounting on `kind` resets the form fields. Job posting intake stays
-            in the codebase for later tickets; it is not offered on the public
-            partner form. */}
+        {/* Remounting on `kind` resets the form fields. */}
         <div className="mt-6">
-          {kind === "job" ? (
-            <JobPostingForm key={kind} />
-          ) : (
-            <ContactForm key={kind} defaultType={request.type} />
-          )}
+          <ContactForm key={kind} defaultType={request.type} />
         </div>
       </div>
     </div>

@@ -21,7 +21,7 @@ describe("evaluateCourseReadiness", () => {
     expect(result.missing).toEqual([]);
   });
 
-  it("requires a Classroom invite, start date, and session for cohorts", () => {
+  it("requires a start date and a session for cohorts", () => {
     const result = evaluateCourseReadiness(
       { ...completeCourse, delivery: "cohort" },
       [{ id: 1 }],
@@ -29,22 +29,23 @@ describe("evaluateCourseReadiness", () => {
     );
     expect(result.ready).toBe(false);
     expect(result.missing).toEqual(
-      expect.arrayContaining(["Google Classroom invite", "Public start date", "At least one live session"]),
+      expect.arrayContaining(["Public start date", "At least one live session"]),
     );
+    expect(result.missing).not.toContain("Google Classroom invite");
   });
 
-  it("publishes a cohort with an invite, date, and a legacy classroom lesson", () => {
+  it("publishes a cohort with a date and a legacy live-class lesson", () => {
     const result = evaluateCourseReadiness(
-      { ...completeCourse, delivery: "cohort", classroomUrl: "https://classroom.google.com/c/demo", startDate: "September 2026" },
+      { ...completeCourse, delivery: "cohort", startDate: "September 2026" },
       [{ id: 1 }],
       [{ module: 1, status: "published", lessonType: "classroom" }],
     );
     expect(result.ready).toBe(true);
   });
 
-  it("publishes a cohort with an invite, date, and a published live session — no modules required", () => {
+  it("publishes a cohort with a date and a published live session, no modules required", () => {
     const result = evaluateCourseReadiness(
-      { ...completeCourse, delivery: "cohort", classroomUrl: "https://classroom.google.com/c/demo", startDate: "September 2026" },
+      { ...completeCourse, delivery: "cohort", startDate: "September 2026" },
       [],
       [],
       [{ status: "published" }],
@@ -55,7 +56,7 @@ describe("evaluateCourseReadiness", () => {
 
   it("does not publish a cohort whose only session is a draft", () => {
     const result = evaluateCourseReadiness(
-      { ...completeCourse, delivery: "cohort", classroomUrl: "https://classroom.google.com/c/demo", startDate: "September 2026" },
+      { ...completeCourse, delivery: "cohort", startDate: "September 2026" },
       [],
       [],
       [{ status: "draft" }],

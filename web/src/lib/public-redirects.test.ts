@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { publicRedirects, redirectPath } from "@/lib/public-redirects";
+import { publicRedirects, redirectPath, retiredAppRedirects } from "@/lib/public-redirects";
 
 const sources = new Set<string>(publicRedirects.map((rule) => rule.source));
 
@@ -91,5 +91,18 @@ describe("public redirects", () => {
         permanent: true,
       });
     }
+  });
+
+  it("sends removed member and staff screens to their home screens", () => {
+    const retired = new Set<string>(retiredAppRedirects.map((rule) => rule.source));
+    for (const rule of retiredAppRedirects) {
+      expect(retired.has(redirectPath(rule.destination)), rule.source).toBe(false);
+      expect(sources.has(rule.source), rule.source).toBe(false);
+    }
+    expect(retiredAppRedirects.find((rule) => rule.source === "/app/career-coach")?.destination).toBe("/app");
+    expect(retiredAppRedirects.find((rule) => rule.source === "/staff/opportunities")?.destination).toBe("/staff");
+    expect(retiredAppRedirects.find((rule) => rule.source === "/staff/website/courses/:path*")?.destination).toBe(
+      "/staff/learning",
+    );
   });
 });

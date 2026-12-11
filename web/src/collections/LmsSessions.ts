@@ -35,7 +35,7 @@ export const LmsSessions: CollectionConfig = {
     {
       name: "joinUrl",
       type: "text",
-      admin: { description: "Live meeting link (Google Meet, Zoom, or Classroom) members open to join." },
+      admin: { description: "Live meeting link (Google Meet or Zoom) members open to join." },
     },
     {
       name: "recordingUrl",

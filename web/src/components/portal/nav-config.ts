@@ -2,41 +2,26 @@ import {
   Activity,
   Award,
   BookOpen,
-  Briefcase,
   Calendar,
   FileText,
   FolderOpen,
-  Handshake,
   Image,
   LayoutDashboard,
   ScrollText,
   Settings,
   Shield,
-  Sparkles,
   UserRound,
   Users,
 } from "@/components/ui/icons";
 import type { PortalNavGroup, PortalNavItem } from "./types";
 
-export type MemberNavOptions = {
-  /** Career Coach is flag-gated; linking to it while disabled is a dead end. */
-  careerCoachEnabled?: boolean;
-};
-
-export function buildMemberNavGroups({
-  careerCoachEnabled = false,
-}: MemberNavOptions = {}): PortalNavGroup[] {
+export function buildMemberNavGroups(): PortalNavGroup[] {
   return [
     {
       items: [
         { href: "/app", label: "My programs", icon: LayoutDashboard },
         { href: "/app/learning", label: "Learning", icon: BookOpen },
         { href: "/app/events", label: "Events", icon: Calendar },
-        { href: "/app/mentors", label: "Mentors", icon: Handshake },
-        { href: "/app/opportunities", label: "Opportunities", icon: Briefcase },
-        ...(careerCoachEnabled
-          ? [{ href: "/app/career-coach", label: "Career Coach", icon: Sparkles }]
-          : []),
       ],
     },
     {
@@ -59,8 +44,6 @@ const staffIconByHref: Record<string, PortalNavItem["icon"]> = {
   "/staff/learning/self-paced": BookOpen,
   "/staff/learning/cohorts": Users,
   "/staff/members": Users,
-  "/staff/mentorship": Handshake,
-  "/staff/opportunities": Briefcase,
   "/staff/certificates": Award,
   "/staff/events": Calendar,
   "/staff/applications": FileText,
@@ -78,8 +61,6 @@ const workHrefs = new Set([
   "/staff",
   "/staff/learning",
   "/staff/members",
-  "/staff/mentorship",
-  "/staff/opportunities",
   "/staff/certificates",
   "/staff/events",
   "/staff/applications",

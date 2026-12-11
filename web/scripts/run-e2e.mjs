@@ -20,8 +20,6 @@ const e2eEnv = {
   E2E_STAFF_PASSWORD: process.env.E2E_STAFF_PASSWORD || process.env.DEMO_SEED_STAFF_PASSWORD || genPassword(),
   E2E_MEMBER_EMAIL: process.env.E2E_MEMBER_EMAIL || process.env.DEMO_SEED_MEMBER_EMAIL || localEmail("member.e2e@example.com"),
   E2E_MEMBER_PASSWORD: process.env.E2E_MEMBER_PASSWORD || process.env.DEMO_SEED_MEMBER_PASSWORD || genPassword(),
-  DEMO_SEED_MENTOR_EMAIL: process.env.DEMO_SEED_MENTOR_EMAIL || localEmail("mentor.e2e@example.com"),
-  CRON_SECRET: process.env.CRON_SECRET || "e2e-cron-secret",
   DATABASE_URL: process.env.PLAYWRIGHT_DATABASE_URL || `file:./payload.e2e-${process.pid}.db`,
   SITE_URL: baseURL,
   NEXT_PUBLIC_SITE_URL: baseURL,
@@ -32,7 +30,6 @@ const e2eEnv = {
   AI_PROVIDER: "mock",
   AI_TUTOR_ENABLED: "true",
   AI_CONTENT_STUDIO_ENABLED: "true",
-  AI_CAREER_COACH_ENABLED: "true",
   PLAYWRIGHT_BASE_URL: baseURL,
   USE_SEED_CONTENT: "true",
 };

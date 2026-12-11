@@ -4,21 +4,14 @@ import { canStaff, type StaffRole } from "./staff-permissions";
 type Domain = { read: StaffRole[]; write: StaffRole[] };
 /**
  * Who may read and write each collection. Read access must cover every
- * collection a role's /staff pages query: the nav shows Learning and Jobs to
- * support, so support must read lms-courses, lms-modules, lms-lessons and
- * opportunity-sources. Without that, Payload throws Forbidden and /staff
- * returned a 500 for the support role.
+ * collection a role's /staff pages query: the nav shows Learning to support,
+ * so support must read lms-courses, lms-modules and lms-lessons. Without that,
+ * Payload throws Forbidden and /staff returned a 500 for the support role.
  */
 export const domains: Record<string, Domain> = {
   members: { read: ["support", "learning", "mentorship", "analyst"], write: ["support"] },
   "member-notes": { read: ["support", "analyst"], write: ["support"] },
   portfolios: { read: ["support", "analyst"], write: ["support"] },
-  mentors: { read: ["mentorship", "support", "analyst"], write: ["mentorship"] },
-  "mentorship-requests": { read: ["mentorship", "support", "analyst"], write: ["mentorship"] },
-  "mentorship-relationships": { read: ["mentorship", "support", "analyst"], write: ["mentorship"] },
-  opportunities: { read: ["opportunity", "support", "analyst"], write: ["opportunity"] },
-  "opportunity-sources": { read: ["opportunity", "support", "analyst"], write: ["opportunity"] },
-  "opportunity-applications": { read: ["opportunity", "support", "analyst"], write: ["opportunity", "support"] },
   "cohort-applications": { read: ["content", "support", "analyst", "learning"], write: ["content", "support", "learning"] },
   enrollments: { read: ["learning", "support", "analyst"], write: ["learning", "support"] },
   "lms-courses": { read: ["learning", "support", "analyst"], write: ["learning"] },
@@ -46,7 +39,6 @@ export const domains: Record<string, Domain> = {
   "ai-feedback": { read: ["learning", "support", "analyst"], write: [] },
   "ai-knowledge-sources": { read: ["learning", "analyst"], write: ["learning"] },
   "ai-drafts": { read: ["learning", "analyst"], write: ["learning"] },
-  "ai-career-states": { read: ["support", "analyst"], write: ["support"] },
 };
 
 function restrict(rule: Access | undefined, roles: StaffRole[], fallback: boolean): Access {

@@ -59,7 +59,7 @@ export const LmsCourses: CollectionConfig = {
         { label: "Cohort", value: "cohort" },
       ],
       admin: {
-        description: "Self-paced lessons live in TSA. Cohort sessions use the Google Classroom invite. Assessments stay in TSA for both.",
+        description: "Self-paced lessons live in TSA. Cohort sessions use a Meet or Zoom link on each session. Assessments stay in TSA for both.",
       },
     },
     {
@@ -162,14 +162,6 @@ export const LmsCourses: CollectionConfig = {
     },
     { name: "cover", type: "upload", relationTo: "media" },
     { name: "estimatedHours", type: "number", min: 0 },
-    {
-      name: "classroomUrl",
-      type: "text",
-      admin: {
-        description: "Google Classroom invite for this cohort. Copied onto enrollments and Classroom lessons.",
-        condition: (_, siblingData) => siblingData?.delivery === "cohort",
-      },
-    },
     { name: "enrollmentOpen", type: "checkbox", defaultValue: true, admin: { position: "sidebar" } },
     { name: "certificateEnabled", type: "checkbox", defaultValue: false, admin: { position: "sidebar" } },
     { name: "previewEnabled", type: "checkbox", defaultValue: false, admin: { position: "sidebar" } },

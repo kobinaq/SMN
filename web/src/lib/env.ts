@@ -49,9 +49,6 @@ export function validateProductionEnv() {
   if (missing("RESEND_API_KEY") || missing("RESEND_FROM")) {
     warn("RESEND_API_KEY/RESEND_FROM incomplete — transactional email (password reset) will be skipped.");
   }
-  if (missing("CRON_SECRET") || String(process.env.CRON_SECRET || "").length < 16) {
-    warn("CRON_SECRET missing or shorter than 16 characters — opportunity import cron is not hardened.");
-  }
   if (missing("PAYSTACK_SECRET_KEY") || missing("PAYSTACK_PUBLIC_KEY")) {
     warn("PAYSTACK_SECRET_KEY/PAYSTACK_PUBLIC_KEY incomplete — course and event checkout will return 503.");
   }

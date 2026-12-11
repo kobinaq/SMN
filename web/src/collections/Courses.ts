@@ -58,13 +58,8 @@ export const Courses: CollectionConfig = {
       defaultValue: "self-paced",
       options: [
         { label: "Self-paced (LMS)", value: "self-paced" },
-        { label: "Live (Classroom)", value: "live" },
+        { label: "Live", value: "live" },
       ],
-    },
-    {
-      name: "classroomUrl",
-      type: "text",
-      admin: { description: "Default Google Classroom link for live programs." },
     },
     {
       name: "lmsCourse",

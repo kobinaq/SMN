@@ -26,7 +26,6 @@ export default async function StaffHomePage({
       health={snapshot.health}
       activities={snapshot.activities}
       quickActions={snapshot.quickActions}
-      inline={snapshot.inline}
     />
   );
 }

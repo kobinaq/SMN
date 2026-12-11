@@ -16,20 +16,20 @@ const queried = Array.from(
 
 describe("staff role matrix for the Today page", () => {
   it("covers a real list of queried collections", () => {
-    expect(queried).toEqual(expect.arrayContaining(["members", "lms-courses", "opportunity-sources", "audit-events"]));
+    expect(queried).toEqual(expect.arrayContaining(["members", "lms-courses", "audit-events"]));
   });
 
-  it("lets support read every collection behind the Learning and Jobs nav it is shown", () => {
+  it("lets support read every collection behind the Learning nav it is shown", () => {
     for (const slug of queried) {
       if (!domains[slug]) continue;
-      // Support sees Today, Learning, People, Mentorship, Jobs and Certificates (layout.tsx).
+      // Support sees Today, Learning, People and Certificates (layout.tsx).
       expect(domains[slug].read, slug).toContain("support");
     }
   });
 
   it("evaluates support read access as allowed through the real access wrapper", async () => {
     const collections = enforceStaffPermissions(
-      ["lms-courses", "lms-modules", "lms-lessons", "opportunity-sources"].map((slug) => ({
+      ["lms-courses", "lms-modules", "lms-lessons"].map((slug) => ({
         slug,
         fields: [],
         access: { read: ({ req }: { req: { user?: { collection?: string } | null } }) => req.user?.collection === "users" },

@@ -70,12 +70,6 @@ export interface Config {
   collections: {
     users: User;
     members: Member;
-    mentors: Mentor;
-    'mentorship-requests': MentorshipRequest;
-    'mentorship-relationships': MentorshipRelationship;
-    'opportunity-sources': OpportunitySource;
-    opportunities: Opportunity;
-    'opportunity-applications': OpportunityApplication;
     'cohort-applications': CohortApplication;
     enrollments: Enrollment;
     'lms-courses': LmsCourse;
@@ -98,7 +92,6 @@ export interface Config {
     'ai-feedback': AiFeedback;
     'ai-knowledge-sources': AiKnowledgeSource;
     'ai-drafts': AiDraft;
-    'ai-career-states': AiCareerState;
     media: Media;
     posts: Post;
     courses: Course;
@@ -116,12 +109,6 @@ export interface Config {
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
     members: MembersSelect<false> | MembersSelect<true>;
-    mentors: MentorsSelect<false> | MentorsSelect<true>;
-    'mentorship-requests': MentorshipRequestsSelect<false> | MentorshipRequestsSelect<true>;
-    'mentorship-relationships': MentorshipRelationshipsSelect<false> | MentorshipRelationshipsSelect<true>;
-    'opportunity-sources': OpportunitySourcesSelect<false> | OpportunitySourcesSelect<true>;
-    opportunities: OpportunitiesSelect<false> | OpportunitiesSelect<true>;
-    'opportunity-applications': OpportunityApplicationsSelect<false> | OpportunityApplicationsSelect<true>;
     'cohort-applications': CohortApplicationsSelect<false> | CohortApplicationsSelect<true>;
     enrollments: EnrollmentsSelect<false> | EnrollmentsSelect<true>;
     'lms-courses': LmsCoursesSelect<false> | LmsCoursesSelect<true>;
@@ -144,7 +131,6 @@ export interface Config {
     'ai-feedback': AiFeedbackSelect<false> | AiFeedbackSelect<true>;
     'ai-knowledge-sources': AiKnowledgeSourcesSelect<false> | AiKnowledgeSourcesSelect<true>;
     'ai-drafts': AiDraftsSelect<false> | AiDraftsSelect<true>;
-    'ai-career-states': AiCareerStatesSelect<false> | AiCareerStatesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
     courses: CoursesSelect<false> | CoursesSelect<true>;
@@ -262,25 +248,11 @@ export interface User {
 export interface Member {
   id: number;
   name: string;
-  /**
-   * Public profile slug, e.g. ada-okonkwo
-   */
-  handle?: string | null;
   headline?: string | null;
   bio?: string | null;
   skills?:
     | {
         skill: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Member-authored goals; only used by Career Coach when enabled.
-   */
-  careerGoals?: string | null;
-  careerInterests?:
-    | {
-        interest: string;
         id?: string | null;
       }[]
     | null;
@@ -293,7 +265,6 @@ export interface Member {
    * Set by staff after applications / cohort intake.
    */
   cohortStatus?: ('none' | 'applicant' | 'active' | 'completed') | null;
-  visibility?: ('private' | 'members' | 'public') | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -354,162 +325,6 @@ export interface Media {
   };
 }
 /**
- * Mentor profiles. Only approved profiles appear in the member directory.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "mentors".
- */
-export interface Mentor {
-  id: number;
-  member: number | Member;
-  title: string;
-  bio: string;
-  topics: (
-    | 'Brand strategy'
-    | 'Content strategy'
-    | 'Social media'
-    | 'AI workflows'
-    | 'B2B marketing'
-    | 'Growth marketing'
-    | 'Portfolio reviews'
-    | 'Career development'
-  )[];
-  seniority: 'Mid-level' | 'Senior' | 'Lead / Head' | 'Founder / Executive';
-  availability: 'Available' | 'Limited' | 'Unavailable';
-  /**
-   * Introductions are blocked when this capacity is reached.
-   */
-  maxActiveMentees: number;
-  bookingUrl?: string | null;
-  status: 'draft' | 'approved' | 'paused' | 'rejected';
-  featured?: boolean | null;
-  approvedAt?: string | null;
-  approvedBy?: (number | null) | User;
-  rejectionReason?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "mentorship-requests".
- */
-export interface MentorshipRequest {
-  id: number;
-  requester: number | Member;
-  mentor: number | Mentor;
-  topic:
-    | 'Brand strategy'
-    | 'Content strategy'
-    | 'Social media'
-    | 'AI workflows'
-    | 'B2B marketing'
-    | 'Growth marketing'
-    | 'Portfolio reviews'
-    | 'Career development';
-  goal: string;
-  message: string;
-  preferredFormat: 'Video call' | 'Portfolio review' | 'Async feedback' | 'Group office hours';
-  status: 'new' | 'reviewing' | 'introduced' | 'completed' | 'declined';
-  staffNotes?: string | null;
-  decisionReason?: string | null;
-  mentorResponse?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "mentorship-relationships".
- */
-export interface MentorshipRelationship {
-  id: number;
-  request: number | MentorshipRequest;
-  mentor: number | Mentor;
-  mentee: number | Member;
-  status: 'proposed' | 'active' | 'completed' | 'cancelled';
-  startedAt?: string | null;
-  endedAt?: string | null;
-  mentorResponse?: string | null;
-  menteeFeedback?: string | null;
-  mentorFeedback?: string | null;
-  staffNotes?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "opportunity-sources".
- */
-export interface OpportunitySource {
-  id: number;
-  name: string;
-  type: 'greenhouse' | 'lever' | 'ashby';
-  /**
-   * The public board/site identifier from the ATS careers URL.
-   */
-  boardToken: string;
-  enabled?: boolean | null;
-  /**
-   * Only enable after the source has proven consistently relevant.
-   */
-  autoPublish?: boolean | null;
-  minimumScore?: number | null;
-  defaultLocation?: string | null;
-  lastSyncedAt?: string | null;
-  lastError?: string | null;
-  consecutiveFailures?: number | null;
-  lastFetchedCount?: number | null;
-  lastCreatedCount?: number | null;
-  lastUpdatedCount?: number | null;
-  lastSkippedCount?: number | null;
-  lastDurationMs?: number | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "opportunities".
- */
-export interface Opportunity {
-  id: number;
-  title: string;
-  slug: string;
-  company: string;
-  summary: string;
-  description?: string | null;
-  type: 'Full-time' | 'Part-time' | 'Contract' | 'Freelance' | 'Internship' | 'Volunteer';
-  workMode: 'Remote' | 'Hybrid' | 'On-site' | 'Unspecified';
-  experienceLevel: 'Entry level' | 'Mid-level' | 'Senior' | 'Lead / Head' | 'Any level';
-  location: string;
-  salary?: string | null;
-  applicationUrl: string;
-  source?: (number | null) | OpportunitySource;
-  externalId?: string | null;
-  fingerprint?: string | null;
-  sourceLabel: 'manual' | 'partner' | 'imported';
-  relevanceScore?: number | null;
-  status: 'pending' | 'published' | 'closed' | 'archived';
-  publishedAt?: string | null;
-  expiresAt?: string | null;
-  lastSeenAt?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "opportunity-applications".
- */
-export interface OpportunityApplication {
-  id: number;
-  member: number | Member;
-  opportunity: number | Opportunity;
-  status: 'started' | 'applied' | 'interviewing' | 'offered' | 'declined' | 'withdrawn';
-  appliedAt?: string | null;
-  memberNotes?: string | null;
-  staffNotes?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
  * Public flagship cohort applications from /apply.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -563,7 +378,7 @@ export interface LmsCourse {
     | null;
   programKey: string;
   /**
-   * Self-paced lessons live in TSA. Cohort sessions use the Google Classroom invite. Assessments stay in TSA for both.
+   * Self-paced lessons live in TSA. Cohort sessions use a Meet or Zoom link on each session. Assessments stay in TSA for both.
    */
   delivery: 'self-paced' | 'cohort';
   /**
@@ -604,10 +419,6 @@ export interface LmsCourse {
   level?: ('foundation' | 'intermediate' | 'advanced') | null;
   cover?: (number | null) | Media;
   estimatedHours?: number | null;
-  /**
-   * Google Classroom invite for this cohort. Copied onto enrollments and Classroom lessons.
-   */
-  classroomUrl?: string | null;
   enrollmentOpen?: boolean | null;
   certificateEnabled?: boolean | null;
   previewEnabled?: boolean | null;
@@ -669,10 +480,6 @@ export interface Enrollment {
    */
   externalReference?: string | null;
   status: 'active' | 'completed' | 'paused' | 'cancelled';
-  /**
-   * Google Classroom / live class link.
-   */
-  classroomUrl?: string | null;
   /**
    * Optional external learning URL.
    */
@@ -750,10 +557,6 @@ export interface Course {
    */
   programKey?: string | null;
   delivery?: ('self-paced' | 'live') | null;
-  /**
-   * Default Google Classroom link for live programs.
-   */
-  classroomUrl?: string | null;
   /**
    * The LMS course that holds this course's modules and lessons.
    */
@@ -833,7 +636,7 @@ export interface Event {
   venue?: string | null;
   address?: string | null;
   /**
-   * Meet / Classroom / Zoom link shown after registration.
+   * Meet or Zoom link shown after registration.
    */
   onlineUrl?: string | null;
   startsAt: string;
@@ -942,10 +745,6 @@ export interface LmsLesson {
   summary: string;
   lessonType: 'video' | 'reading' | 'download' | 'assignment' | 'classroom';
   /**
-   * Optional Classroom link for this session. Blank uses the cohort invite on the course.
-   */
-  classroomUrl?: string | null;
-  /**
    * When this live session starts.
    */
   sessionAt?: string | null;
@@ -1017,7 +816,7 @@ export interface LmsSession {
   sessionAt: string;
   durationMinutes?: number | null;
   /**
-   * Live meeting link (Google Meet, Zoom, or Classroom) members open to join.
+   * Live meeting link (Google Meet or Zoom) members open to join.
    */
   joinUrl?: string | null;
   /**
@@ -1411,46 +1210,6 @@ export interface AiDraft {
     | number
     | boolean
     | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ai-career-states".
- */
-export interface AiCareerState {
-  id: number;
-  member: number | Member;
-  goalSummary?: string | null;
-  confirmedPlan?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  savedOpportunityIds?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  savedCourseIds?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  conversationSummary?: string | null;
-  retentionConsentAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1960,7 +1719,6 @@ export interface UsersSelect<T extends boolean = true> {
  */
 export interface MembersSelect<T extends boolean = true> {
   name?: T;
-  handle?: T;
   headline?: T;
   bio?: T;
   skills?:
@@ -1969,20 +1727,12 @@ export interface MembersSelect<T extends boolean = true> {
         skill?: T;
         id?: T;
       };
-  careerGoals?: T;
-  careerInterests?:
-    | T
-    | {
-        interest?: T;
-        id?: T;
-      };
   location?: T;
   linkedin?: T;
   portfolioUrl?: T;
   avatar?: T;
   roles?: T;
   cohortStatus?: T;
-  visibility?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -2000,128 +1750,6 @@ export interface MembersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "mentors_select".
- */
-export interface MentorsSelect<T extends boolean = true> {
-  member?: T;
-  title?: T;
-  bio?: T;
-  topics?: T;
-  seniority?: T;
-  availability?: T;
-  maxActiveMentees?: T;
-  bookingUrl?: T;
-  status?: T;
-  featured?: T;
-  approvedAt?: T;
-  approvedBy?: T;
-  rejectionReason?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "mentorship-requests_select".
- */
-export interface MentorshipRequestsSelect<T extends boolean = true> {
-  requester?: T;
-  mentor?: T;
-  topic?: T;
-  goal?: T;
-  message?: T;
-  preferredFormat?: T;
-  status?: T;
-  staffNotes?: T;
-  decisionReason?: T;
-  mentorResponse?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "mentorship-relationships_select".
- */
-export interface MentorshipRelationshipsSelect<T extends boolean = true> {
-  request?: T;
-  mentor?: T;
-  mentee?: T;
-  status?: T;
-  startedAt?: T;
-  endedAt?: T;
-  mentorResponse?: T;
-  menteeFeedback?: T;
-  mentorFeedback?: T;
-  staffNotes?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "opportunity-sources_select".
- */
-export interface OpportunitySourcesSelect<T extends boolean = true> {
-  name?: T;
-  type?: T;
-  boardToken?: T;
-  enabled?: T;
-  autoPublish?: T;
-  minimumScore?: T;
-  defaultLocation?: T;
-  lastSyncedAt?: T;
-  lastError?: T;
-  consecutiveFailures?: T;
-  lastFetchedCount?: T;
-  lastCreatedCount?: T;
-  lastUpdatedCount?: T;
-  lastSkippedCount?: T;
-  lastDurationMs?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "opportunities_select".
- */
-export interface OpportunitiesSelect<T extends boolean = true> {
-  title?: T;
-  slug?: T;
-  company?: T;
-  summary?: T;
-  description?: T;
-  type?: T;
-  workMode?: T;
-  experienceLevel?: T;
-  location?: T;
-  salary?: T;
-  applicationUrl?: T;
-  source?: T;
-  externalId?: T;
-  fingerprint?: T;
-  sourceLabel?: T;
-  relevanceScore?: T;
-  status?: T;
-  publishedAt?: T;
-  expiresAt?: T;
-  lastSeenAt?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "opportunity-applications_select".
- */
-export interface OpportunityApplicationsSelect<T extends boolean = true> {
-  member?: T;
-  opportunity?: T;
-  status?: T;
-  appliedAt?: T;
-  memberNotes?: T;
-  staffNotes?: T;
-  updatedAt?: T;
-  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2164,7 +1792,6 @@ export interface EnrollmentsSelect<T extends boolean = true> {
   source?: T;
   externalReference?: T;
   status?: T;
-  classroomUrl?: T;
   courseUrl?: T;
   startsAt?: T;
   endsAt?: T;
@@ -2215,7 +1842,6 @@ export interface LmsCoursesSelect<T extends boolean = true> {
   level?: T;
   cover?: T;
   estimatedHours?: T;
-  classroomUrl?: T;
   enrollmentOpen?: T;
   certificateEnabled?: T;
   previewEnabled?: T;
@@ -2252,7 +1878,6 @@ export interface LmsLessonsSelect<T extends boolean = true> {
   slug?: T;
   summary?: T;
   lessonType?: T;
-  classroomUrl?: T;
   sessionAt?: T;
   youtubeUrl?: T;
   durationMinutes?: T;
@@ -2651,21 +2276,6 @@ export interface AiDraftsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ai-career-states_select".
- */
-export interface AiCareerStatesSelect<T extends boolean = true> {
-  member?: T;
-  goalSummary?: T;
-  confirmedPlan?: T;
-  savedOpportunityIds?: T;
-  savedCourseIds?: T;
-  conversationSummary?: T;
-  retentionConsentAt?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
@@ -2754,7 +2364,6 @@ export interface CoursesSelect<T extends boolean = true> {
   currency?: T;
   programKey?: T;
   delivery?: T;
-  classroomUrl?: T;
   lmsCourse?: T;
   selarUrl?: T;
   badge?: T;

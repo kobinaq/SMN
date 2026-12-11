@@ -8,7 +8,6 @@ type CourseLike = {
   programKey?: string | null;
   slug?: string | null;
   delivery?: string | null;
-  classroomUrl?: string | null;
 };
 
 function relationId(value: unknown): string {
@@ -43,13 +42,11 @@ export async function grantCourseEnrollment(
     course: CourseLike;
     source: EnrollmentSource;
     externalReference?: string;
-    classroomUrl?: string;
   },
 ) {
   const memberId = numericRel(args.memberId);
   const courseId = numericRel(args.course.id);
   const programKey = String(args.course.programKey || args.course.slug || args.course.id);
-  const classroomUrl = args.classroomUrl || args.course.classroomUrl || "";
   const prior = await payload.find({
     collection: "enrollments",
     limit: 1,
@@ -75,7 +72,6 @@ export async function grantCourseEnrollment(
     source: args.source,
     status: "active" as const,
     course: courseId,
-    classroomUrl: classroomUrl || undefined,
     externalReference: args.externalReference,
     startedAt: new Date().toISOString(),
   };
@@ -90,7 +86,6 @@ export async function grantCourseEnrollment(
           status: "active",
           source: args.source,
           course: courseId,
-          classroomUrl: classroomUrl || existing.classroomUrl || undefined,
           externalReference: args.externalReference || existing.externalReference || undefined,
         },
       })

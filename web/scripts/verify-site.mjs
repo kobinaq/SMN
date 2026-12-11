@@ -98,9 +98,7 @@ const primary = page.getByRole("navigation", { name: "Primary" });
 check("header shows Learn", await primary.getByRole("link", { name: "Learn", exact: true }).isVisible());
 check("header shows Grow", await primary.getByRole("link", { name: "Grow", exact: true }).isVisible());
 check("header shows Partner With Us", await primary.getByRole("link", { name: "Partner With Us" }).isVisible());
-await page.getByRole("button", { name: "Connect" }).first().click();
-await page.waitForTimeout(300);
-check("Connect dropdown lists Mentors", await page.getByRole("menuitem", { name: "Mentors" }).isVisible());
+check("header has no Mentors link", (await primary.getByRole("link", { name: "Mentors", exact: true }).count()) === 0);
 
 // mobile menu
 await page.setViewportSize({ width: 390, height: 844 });
@@ -108,7 +106,7 @@ await page.goto(`${base}/`, { waitUntil: "networkidle" });
 await page.getByRole("button", { name: "Open menu" }).click();
 await page.waitForTimeout(400);
 check("mobile menu opens", await page.getByRole("link", { name: "Partner With Us" }).first().isVisible());
-check("mobile menu lists Mentors", await page.getByRole("link", { name: "Mentors" }).first().isVisible());
+check("mobile menu has no Mentors link", (await page.getByRole("link", { name: "Mentors", exact: true }).count()) === 0);
 
 console.log(`\n${results.filter(Boolean).length}/${results.length} checks passed`);
 console.log(`console errors: ${errors.length}`);

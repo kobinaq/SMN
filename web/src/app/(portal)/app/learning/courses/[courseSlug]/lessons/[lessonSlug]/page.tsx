@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, ExternalLink, FileText, PlayCircle, ScrollText } from "@/components/ui/icons";
+import { ArrowLeft, ArrowRight, FileText, PlayCircle, ScrollText } from "@/components/ui/icons";
 import { CourseCompletionBanner } from "@/components/app/CourseCompletionBanner";
 import { LmsProgressButton } from "@/components/app/LmsProgressButton";
 import { AITutor } from "@/components/app/AITutor";
@@ -112,9 +112,9 @@ export default async function LmsLessonPage(
 
       {lesson.lessonType === "classroom" ? (
         <Card className="border-ai/25 bg-ai-bg">
-          <h2 className="font-display text-xl text-text-1">This lesson runs in Google Classroom</h2>
+          <h2 className="font-display text-xl text-text-1">This lesson is a live class</h2>
           <p className="mt-2 text-sm text-text-2">
-            Join with the invite for your cohort, then mark the lesson complete here when you are done.
+            Join from your program page with the link for the session, then mark the lesson complete here when you are done.
           </p>
           {lesson.sessionAt ? (
             <p className="tnum mt-3 text-sm text-text-2">
@@ -122,13 +122,9 @@ export default async function LmsLessonPage(
               {new Date(lesson.sessionAt).toLocaleString("en-GH", { dateStyle: "medium", timeStyle: "short" })}
             </p>
           ) : null}
-          {lesson.classroomUrl ? (
-            <Button href={lesson.classroomUrl} target="_blank" rel="noreferrer" variant="ai" className="mt-5">
-              Open Classroom <ExternalLink className="h-3.5 w-3.5" />
-            </Button>
-          ) : (
-            <p className="mt-4 text-sm text-text-3">Staff have not added a Classroom invite for this cohort yet.</p>
-          )}
+          <Button href={lesson.course.href} variant="ai" className="mt-5">
+            Go to your program page
+          </Button>
         </Card>
       ) : null}
 

@@ -746,12 +746,6 @@ export default async function StaffCourseWorkspacePage({
               ...(isCohort
                 ? ([
                     {
-                      name: "classroomUrl",
-                      label: "Google Classroom invite",
-                      type: "url",
-                      placeholder: "Paste invite link for this cohort",
-                    },
-                    {
                       name: "featured",
                       label: "Next intake on the marketing site",
                       type: "checkbox",
@@ -837,7 +831,6 @@ export default async function StaffCourseWorkspacePage({
               currency: (selected as { currency?: string | null }).currency || "GHS",
               price: (selected as { price?: string | null }).price || "",
               badge: (selected as { badge?: string | null }).badge || "",
-              classroomUrl: (selected as { classroomUrl?: string | null }).classroomUrl || "",
               featured: Boolean((selected as { featured?: boolean | null }).featured),
               startDate: (selected as { startDate?: string | null }).startDate || "",
               applicationDeadline: (selected as { applicationDeadline?: string | null }).applicationDeadline || "",
