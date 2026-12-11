@@ -89,7 +89,7 @@ export async function getMyPrograms(member: MemberUser, now = new Date()): Promi
       ? payload.find({
           collection: "lms-sessions",
           depth: 1,
-          limit: 500,
+          pagination: false,
           sort: "sessionAt",
           overrideAccess: true,
           where: { and: [{ course: { in: courseIds } }, { status: { equals: "published" } }] },
@@ -99,7 +99,7 @@ export async function getMyPrograms(member: MemberUser, now = new Date()): Promi
       ? payload.find({
           collection: "lms-attendance",
           depth: 0,
-          limit: 1000,
+          pagination: false,
           overrideAccess: true,
           where: { and: [{ member: { equals: member.id } }, { course: { in: courseIds } }] },
         })

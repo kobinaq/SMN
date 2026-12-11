@@ -24,6 +24,12 @@ export function ProfileForm({ initial }: { initial: ProfileValues }) {
     setStatus("loading");
     setMessage("");
     const data = new FormData(e.currentTarget);
+    const name = String(data.get("name") || "").trim();
+    if (name.length < 2) {
+      setStatus("error");
+      setMessage("Enter your full name, at least 2 letters.");
+      return;
+    }
 
     try {
       const res = await fetch("/api/member-auth/profile", {
@@ -31,7 +37,7 @@ export function ProfileForm({ initial }: { initial: ProfileValues }) {
         credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: String(data.get("name") || ""),
+          name,
           location: String(data.get("location") || ""),
           linkedin: String(data.get("linkedin") || ""),
         }),

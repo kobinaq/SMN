@@ -47,8 +47,14 @@ export default async function CertificatesPage() {
                   <Award className="h-5 w-5" />
                 </div>
                 <span className="print:hidden">
-                  <Chip tone={statusTone(certificate.status)}>
-                    {certificate.status === "valid" ? "Valid" : certificate.status === "revoked" ? "Revoked" : certificate.status}
+                  <Chip tone={certificate.expired ? "neutral" : statusTone(certificate.status)}>
+                    {certificate.expired
+                      ? "Expired"
+                      : certificate.status === "valid"
+                        ? "Valid"
+                        : certificate.status === "revoked"
+                          ? "Revoked"
+                          : certificate.status}
                   </Chip>
                 </span>
               </div>
@@ -85,7 +91,7 @@ export default async function CertificatesPage() {
                 </div>
               ) : null}
               <div className="btn-row-mobile mt-6 print:hidden">
-                {certificate.pdfUrl ? (
+                {certificate.pdfUrl && certificate.status !== "revoked" ? (
                   <Button href={certificate.pdfUrl} target="_blank" rel="noreferrer" className="min-h-11 px-4 text-xs">
                     Download PDF
                     <Download className="h-3.5 w-3.5" />

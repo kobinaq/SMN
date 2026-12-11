@@ -35,6 +35,8 @@ export default async function VerifyCertificatePage(props: { params: Promise<{ c
   if (!certificate) notFound();
 
   const revoked = certificate.status === "revoked";
+  const expired = !revoked && certificate.expired;
+  const warn = revoked || expired;
 
   return (
     <div className="bg-canvas pt-[calc(5.5rem+env(safe-area-inset-top))] sm:pt-28">
@@ -44,21 +46,23 @@ export default async function VerifyCertificatePage(props: { params: Promise<{ c
         </Link>
 
         <article className="relative mx-auto mt-8 max-w-2xl overflow-hidden border border-edge-subtle bg-raised">
-          <div className={`absolute inset-x-0 top-0 h-1 ${revoked ? "bg-danger" : "bg-ai"}`} />
+          <div className={`absolute inset-x-0 top-0 h-1 ${warn ? "bg-danger" : "bg-ai"}`} />
           <div className="px-6 py-10 sm:px-12 sm:py-14">
             <div
               role="status"
               className={`flex flex-wrap items-center gap-3 rounded-[var(--radius-md)] border px-4 py-3 text-sm ${
-                revoked ? "border-danger/30 bg-danger-bg text-danger" : "border-ai/30 bg-ai/10 text-ai"
+                warn ? "border-danger/30 bg-danger-bg text-danger" : "border-ai/30 bg-ai/10 text-ai"
               }`}
             >
-              <span className="font-display text-base">{revoked ? "Revoked" : "Valid"}</span>
+              <span className="font-display text-base">{revoked ? "Revoked" : expired ? "Expired" : "Valid"}</span>
               <span className="text-text-2">
                 {revoked
                   ? `${certificate.issuer} revoked this certificate${
                       certificate.revokedAt ? ` on ${formatDate(certificate.revokedAt)}` : ""
                     }. It is no longer valid.`
-                  : `${certificate.issuer} issued this certificate and it is valid.`}
+                  : expired
+                    ? `${certificate.issuer} issued this certificate. It expired on ${formatDate(certificate.expiresAt)}.`
+                    : `${certificate.issuer} issued this certificate and it is valid.`}
               </span>
             </div>
 

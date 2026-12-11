@@ -27,6 +27,9 @@ async function removeOldPhoto(payload: Payload, id: string | number | null) {
   try {
     const media = await payload.findByID({ collection: "media", id, depth: 0, overrideAccess: true });
     if ((media as { alt?: string | null }).alt !== PHOTO_ALT) return;
+    // Never remove a file that any member still uses as their photo.
+    const stillUsed = await payload.count({ collection: "members", overrideAccess: true, where: { avatar: { equals: id } } });
+    if (stillUsed.totalDocs > 0) return;
     await payload.delete({ collection: "media", id, overrideAccess: true });
   } catch (error) {
     console.error("[member-photo] old photo not removed", error);

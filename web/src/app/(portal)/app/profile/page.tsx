@@ -16,7 +16,7 @@ export default async function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <PageHeader title="Your profile" description="Only you and the Think Social Academy team can see these details." />
+      <PageHeader title="Your profile" description="Keep your name right: it is the name printed on your certificates." />
 
       <Card>
         <h2 className="font-display text-xl text-text-1">Photo</h2>

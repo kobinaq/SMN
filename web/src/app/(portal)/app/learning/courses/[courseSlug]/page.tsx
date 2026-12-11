@@ -170,6 +170,10 @@ export default async function LmsCoursePage(props: { params: Promise<{ courseSlu
           <section key={module.id}>
             <div className="mb-3">
               <h2 className="font-display text-xl text-text-1">{module.title}</h2>
+              <p className="tnum mt-1 text-sm text-text-3">
+                {module.lessons.filter((lesson) => lesson.status === "completed").length} of {module.lessons.length}{" "}
+                lessons complete
+              </p>
               {module.summary ? <p className="mt-1 text-sm text-text-3">{module.summary}</p> : null}
             </div>
             <div className="space-y-2">

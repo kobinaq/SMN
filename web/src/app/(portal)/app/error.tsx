@@ -25,7 +25,7 @@ export default function PortalError({
             Try again
           </Button>
           <Button href="/app" variant="secondary">
-            Member home
+            My programs
           </Button>
         </div>
       }

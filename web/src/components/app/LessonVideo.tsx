@@ -45,7 +45,11 @@ export function LessonVideo({
           type="button"
           role="switch"
           aria-checked={saver}
-          onClick={() => writeDataSaverChoice(saver ? "off" : "on")}
+          onClick={() => {
+            // Turning the saver back on stops a video that was loaded by hand.
+            if (!saver) setLoaded(false);
+            writeDataSaverChoice(saver ? "off" : "on");
+          }}
           className="inline-flex min-h-11 items-center gap-3 rounded-full border border-edge bg-inset px-4 text-sm text-text-1 transition-colors hover:border-edge-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <span
@@ -87,7 +91,11 @@ export function LessonVideo({
               Load video
             </Button>
             {hasTranscript ? (
-              <Button href="#transcript" variant="secondary">
+              <Button
+                href="#transcript"
+                variant="secondary"
+                onClick={() => document.getElementById("transcript")?.setAttribute("open", "")}
+              >
                 Read the transcript
               </Button>
             ) : null}

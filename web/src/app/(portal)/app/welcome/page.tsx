@@ -29,7 +29,7 @@ function ProgramWelcome({ program, whatsapp }: { program: MyProgram; whatsapp: s
       key: "program",
       title: programWelcomeCopy.programStepTitle(program.name),
       body: program.nextSession
-        ? `Your first session is ${formatSessionTime(program.nextSession.sessionAt)}. ${programWelcomeCopy.programStepBody}`
+        ? `Your next session is ${formatSessionTime(program.nextSession.sessionAt)}. ${programWelcomeCopy.programStepBody}`
         : programWelcomeCopy.programStepBody,
       action: <Button href="/app">{programWelcomeCopy.homeLabel}</Button>,
     },

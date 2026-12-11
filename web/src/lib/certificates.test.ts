@@ -52,6 +52,25 @@ describe("getVerifiedCertificate", () => {
     expect(JSON.stringify(result)).not.toMatch(/ama@example\.com|"handle"/);
   });
 
+  it("marks a valid certificate past its expiry date as expired", async () => {
+    find.mockResolvedValueOnce({
+      docs: [
+        {
+          id: 2,
+          title: "Completion",
+          programName: "Cohort",
+          credentialCode: "SMN-2",
+          status: "valid",
+          visibility: "public",
+          expiresAt: "2020-01-01T00:00:00.000Z",
+          member: { id: 9, name: "Ama" },
+        },
+      ],
+    });
+    const result = await getVerifiedCertificate("smn-2");
+    expect(result?.expired).toBe(true);
+  });
+
   it("returns null for blank input without querying", async () => {
     await expect(getVerifiedCertificate("   ")).resolves.toBeNull();
     expect(find).not.toHaveBeenCalled();

@@ -134,6 +134,8 @@ function Announcements({ program }: { program: MyProgram }) {
 
 export function ProgramCard({ program }: { program: MyProgram }) {
   const showCoursePage = program.courseHref && program.courseHref !== program.continueHref;
+  // A live program that has not got going yet: point to the setup steps.
+  const showSetup = program.kind !== "course" && program.status === "active" && program.progress.percent === 0;
   return (
     <Card as="article" className="space-y-4" padded>
       <div>
@@ -160,6 +162,11 @@ export function ProgramCard({ program }: { program: MyProgram }) {
         {showCoursePage ? (
           <Button href={program.courseHref} variant="secondary" className="min-h-11">
             Program page
+          </Button>
+        ) : null}
+        {showSetup ? (
+          <Button href="/app/welcome" variant="ghost" className="min-h-11">
+            Get set up
           </Button>
         ) : null}
       </div>

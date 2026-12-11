@@ -14,13 +14,14 @@ export function profileUpdateData(input: ProfileInput): Record<string, string | 
   return data;
 }
 
-export const PROFILE_PHOTO_MAX_BYTES = 5 * 1024 * 1024;
+/** Under the hosting limit on request bodies (4.5 MB), so a valid photo never fails on upload. */
+export const PROFILE_PHOTO_MAX_BYTES = 4 * 1024 * 1024;
 const PHOTO_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 /** Error message for a photo that cannot be used, or null when it is fine. SVG is refused on purpose. */
 export function profilePhotoProblem(file: { type: string; size: number }): string | null {
   if (!PHOTO_TYPES.has(file.type)) return "Use a JPG, PNG or WebP photo.";
   if (file.size <= 0) return "That file is empty.";
-  if (file.size > PROFILE_PHOTO_MAX_BYTES) return "Use a photo smaller than 5 MB.";
+  if (file.size > PROFILE_PHOTO_MAX_BYTES) return "Use a photo smaller than 4 MB.";
   return null;
 }

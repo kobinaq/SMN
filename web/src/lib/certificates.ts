@@ -35,6 +35,8 @@ export type CertificateCard = {
   /** The public check page. Empty when the certificate is private, so there is nothing to share. */
   verifyUrl: string;
   shareable: boolean;
+  /** Valid, but its expiry date has passed. */
+  expired: boolean;
 };
 
 /** What the public check page shows. Name, program and dates only: no email, handle or contact. */
@@ -56,7 +58,7 @@ function getMemberName(member: CertificateDoc["member"]) {
   return member.name?.trim() || "Think Social Academy learner";
 }
 
-function toCertificateCard(doc: CertificateDoc): CertificateCard {
+function toCertificateCard(doc: CertificateDoc, now: Date = new Date()): CertificateCard {
   const code = doc.credentialCode.trim();
   const shareable = doc.visibility === "public" && (doc.status === "valid" || doc.status === "revoked");
   return {
@@ -72,6 +74,8 @@ function toCertificateCard(doc: CertificateDoc): CertificateCard {
     status: doc.status,
     verifyUrl: shareable ? `/verify/${encodeURIComponent(code)}` : "",
     shareable,
+    expired:
+      doc.status === "valid" && Boolean(doc.expiresAt) && new Date(doc.expiresAt as string).getTime() < now.getTime(),
   };
 }
 

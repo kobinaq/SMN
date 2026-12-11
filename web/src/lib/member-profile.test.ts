@@ -13,7 +13,7 @@ describe("profileUpdateData", () => {
 });
 
 describe("profilePhotoProblem", () => {
-  it("accepts common photo types under 5 MB", () => {
+  it("accepts common photo types under 4 MB", () => {
     expect(profilePhotoProblem({ type: "image/jpeg", size: 200_000 })).toBeNull();
     expect(profilePhotoProblem({ type: "image/webp", size: PROFILE_PHOTO_MAX_BYTES })).toBeNull();
   });
@@ -22,6 +22,6 @@ describe("profilePhotoProblem", () => {
     expect(profilePhotoProblem({ type: "image/svg+xml", size: 100 })).toMatch(/JPG/);
     expect(profilePhotoProblem({ type: "application/pdf", size: 100 })).toMatch(/JPG/);
     expect(profilePhotoProblem({ type: "image/png", size: 0 })).toMatch(/empty/);
-    expect(profilePhotoProblem({ type: "image/png", size: PROFILE_PHOTO_MAX_BYTES + 1 })).toMatch(/5 MB/);
+    expect(profilePhotoProblem({ type: "image/png", size: PROFILE_PHOTO_MAX_BYTES + 1 })).toMatch(/4 MB/);
   });
 });

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { profilePhotoProblem } from "@/lib/member-profile";
 
-/** Upload, replace or remove the learner's photo. JPG, PNG or WebP under 5 MB. */
+/** Upload, replace or remove the learner's photo. JPG, PNG or WebP under 4 MB. */
 export function ProfilePhoto({ photoUrl, name }: { photoUrl: string; name: string }) {
   const router = useRouter();
   const toast = useToast();
@@ -85,7 +85,7 @@ export function ProfilePhoto({ photoUrl, name }: { photoUrl: string; name: strin
             </Button>
           ) : null}
         </div>
-        <p className="text-xs text-text-3">JPG, PNG or WebP, under 5 MB.</p>
+        <p className="text-xs text-text-3">JPG, PNG or WebP, under 4 MB.</p>
         {message ? (
           <p className="text-sm text-text-2" role="status" aria-live="polite">
             {message}
