@@ -91,11 +91,11 @@ test.describe("CMS-rendered home keeps the coded hero", () => {
     const body = await found.json();
     expect(found.ok(), JSON.stringify(body)).toBeTruthy();
     const doc = body.docs[0] as { id: number | string; layout: Array<Record<string, unknown>> };
-    const original = doc.layout[0].eyebrow as string;
+    const original = doc.layout[0].text as string;
     const marker = "E2E PARITY EDIT";
 
-    const save = (eyebrow: string) =>
-      patchHeroEyebrow(api, headers, doc.id, doc.layout.map((b, i) => (i === 0 ? { ...b, eyebrow } : b)));
+    const save = (text: string) =>
+      patchHome(api, headers, doc.id, doc.layout.map((b, i) => (i === 0 ? { ...b, text } : b)));
     try {
       await save(marker);
       await expect
@@ -110,7 +110,7 @@ test.describe("CMS-rendered home keeps the coded hero", () => {
   });
 });
 
-async function patchHeroEyebrow(api: APIRequestContext, headers: Record<string, string>, id: number | string, layout: unknown[]) {
+async function patchHome(api: APIRequestContext, headers: Record<string, string>, id: number | string, layout: unknown[]) {
   const res = await api.patch(`/api/pages/${id}`, { data: { layout, _status: "published" }, headers });
   expect(res.ok(), await res.text()).toBeTruthy();
 }
