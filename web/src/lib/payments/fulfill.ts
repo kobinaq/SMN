@@ -2,7 +2,8 @@ import type { Payload } from "payload";
 import { sendEmail } from "@/lib/email";
 import { grantCourseEnrollment } from "@/lib/lms-enroll";
 import { paymentStatusAfterFailedDelivery, relationId } from "@/lib/payments/checkout";
-import { formatMinorAmount, newTicketCode, paystackRefund } from "@/lib/payments/paystack";
+import { sendPaymentReceiptEmail } from "@/lib/payments/emails";
+import { formatMinorAmount, newTicketCode, paystackRefund, paystackVerify } from "@/lib/payments/paystack";
 import { getServerURL } from "@/lib/server-url";
 
 /** Loose Payload surface until generate:types includes payments / event-registrations. */
@@ -111,8 +112,99 @@ async function notifyCourseReceipt(
   });
 }
 
-/** Idempotent success handler for event or course payments. */
-export async function fulfillSuccessfulPayment(payload: Payload, reference: string) {
+/** What Paystack says was paid, from a verify call or a signed webhook. */
+export type PaidAmount = { amount: number; currency?: string | null };
+
+type Queryable = { query: (text: string, values?: unknown[]) => Promise<{ rows: Array<Record<string, unknown>> }> };
+
+function pgPool(payload: Payload): Queryable | null {
+  const pool = (payload as unknown as { db?: { pool?: Queryable } }).db?.pool;
+  return pool && typeof pool.query === "function" ? pool : null;
+}
+
+/**
+ * Move an initialized payment to success in one conditional UPDATE, so only
+ * one caller (verify, callback page or webhook) ever delivers it. Returns
+ * false when another caller already claimed it.
+ */
+async function claimPayment(payload: Payload, paymentId: unknown): Promise<boolean> {
+  const pool = pgPool(payload);
+  if (pool) {
+    const result = await pool.query(
+      `UPDATE "payments" SET "status" = 'success', "updated_at" = now()
+       WHERE "id" = $1 AND "status" = 'initialized' RETURNING "id"`,
+      [paymentId],
+    );
+    return result.rows.length === 1;
+  }
+  // No Postgres pool (unit tests): fall back to a read-then-write status check.
+  const p = db(payload);
+  const fresh = await p.findByID({ collection: "payments", id: paymentId, depth: 0, overrideAccess: true });
+  if (fresh.status !== "initialized") return false;
+  await p.update({ collection: "payments", id: paymentId, data: { status: "success" }, overrideAccess: true });
+  return true;
+}
+
+/** Undo a claim when delivery threw, so a Paystack webhook retry can deliver it. */
+async function releaseClaim(payload: Payload, paymentId: unknown) {
+  try {
+    const pool = pgPool(payload);
+    if (pool) {
+      await pool.query(
+        `UPDATE "payments" SET "status" = 'initialized', "updated_at" = now() WHERE "id" = $1 AND "status" = 'success'`,
+        [paymentId],
+      );
+    } else {
+      await db(payload).update({ collection: "payments", id: paymentId, data: { status: "initialized" }, overrideAccess: true });
+    }
+  } catch (error) {
+    console.error("[payments-release-claim]", error instanceof Error ? error.message : "failed");
+  }
+}
+
+/** True when Paystack's amount and currency match what the server charged. */
+export function paidAmountMatches(payment: { amount?: unknown; currency?: unknown }, paid: PaidAmount): boolean {
+  const expectedCurrency = String(payment.currency || "GHS").toUpperCase();
+  const paidCurrency = String(paid.currency || expectedCurrency).toUpperCase();
+  return Number(paid.amount) === Number(payment.amount) && paidCurrency === expectedCurrency;
+}
+
+async function sendReceipt(
+  payload: Payload,
+  memberId: string,
+  description: string,
+  reference: string,
+  amount: number,
+  currency: string,
+) {
+  try {
+    const member = await memberEmail(payload, memberId);
+    if (!member.email) return;
+    await sendPaymentReceiptEmail({
+      to: member.email,
+      name: member.name,
+      description,
+      reference,
+      amount,
+      currency,
+      nextStepUrl: `${getServerURL()}/app/learning`,
+    });
+  } catch (error) {
+    // A failed email never undoes a delivered payment.
+    console.error("[payments-receipt-email]", error instanceof Error ? error.message : "failed");
+  }
+}
+
+/**
+ * Idempotent success handler for every payment kind. Pass `paid` (from
+ * Paystack verify or a signed webhook) to reject an amount or currency that
+ * differs from the stored payment.
+ */
+export async function fulfillSuccessfulPayment(
+  payload: Payload,
+  reference: string,
+  opts: { paid?: PaidAmount } = {},
+) {
   const p = db(payload);
   const existing = await p.find({
     collection: "payments",
@@ -124,13 +216,129 @@ export async function fulfillSuccessfulPayment(payload: Payload, reference: stri
   const payment = existing.docs[0];
   if (!payment) return { ok: false as const, reason: "payment_not_found" as const };
   if (payment.status === "success") return { ok: true as const, already: true as const, payment };
+  if (payment.status !== "initialized") return { ok: false as const, reason: "not_pending" as const };
 
+  if (opts.paid && !paidAmountMatches(payment, opts.paid)) {
+    await p.update({
+      collection: "payments",
+      id: payment.id,
+      data: {
+        status: "needs_refund",
+        metadata: {
+          ...paymentMeta(payment),
+          amountMismatch: { paidAmount: Number(opts.paid.amount), paidCurrency: opts.paid.currency ?? null },
+        },
+      },
+      overrideAccess: true,
+    });
+    return { ok: false as const, reason: "amount_mismatch" as const };
+  }
+
+  if (!(await claimPayment(payload, payment.id))) {
+    return { ok: true as const, already: true as const, payment };
+  }
+
+  try {
+    return await deliverPayment(payload, payment, reference);
+  } catch (error) {
+    await releaseClaim(payload, payment.id);
+    throw error;
+  }
+}
+
+async function deliverPayment(payload: Payload, payment: Record<string, unknown>, reference: string) {
+  const p = db(payload);
   const kind = String(payment.kind);
   const memberId = relId(payment.member);
 
-  // Cohort and One-on-One checkout and fulfillment arrive in Phase 3 (H-I).
-  if (kind === "cohort" || kind === "one-on-one") {
-    return { ok: false as const, reason: "kind_not_fulfilled_yet" as const };
+  if (kind === "cohort") {
+    const cohortId = relId(payment.cohort);
+    const cohort = await p.findByID({ collection: "cohorts", id: cohortId, depth: 0, overrideAccess: true });
+    const prior = await p.find({
+      collection: "enrollments",
+      limit: 1,
+      depth: 0,
+      where: {
+        and: [
+          { member: { equals: memberId } },
+          { cohort: { equals: cohortId } },
+          { status: { in: ["active", "paused"] } },
+        ],
+      },
+      overrideAccess: true,
+    });
+    const enrollment =
+      prior.docs[0] ??
+      (await p.create({
+        collection: "enrollments",
+        data: {
+          member: Number(memberId),
+          offering: "cohort",
+          cohort: Number(cohortId),
+          payment: payment.id,
+          source: "paystack",
+          externalReference: reference,
+          status: "active",
+          startsAt: cohort.startsAt ?? undefined,
+          endsAt: cohort.endsAt ?? undefined,
+          classroomUrl: typeof cohort.meetingUrl === "string" && cohort.meetingUrl ? cohort.meetingUrl : undefined,
+        },
+        overrideAccess: true,
+      }));
+    await p.update({
+      collection: "payments",
+      id: payment.id,
+      data: { status: "success", enrollment: enrollment.id },
+      overrideAccess: true,
+    });
+    await sendReceipt(
+      payload,
+      memberId,
+      String(cohort.name || "your cohort"),
+      reference,
+      Number(payment.amount || 0),
+      String(payment.currency || "GHS"),
+    );
+    return { ok: true as const, kind: "cohort" as const, enrollment, payment };
+  }
+
+  if (kind === "one-on-one") {
+    const prior = await p.find({
+      collection: "enrollments",
+      limit: 1,
+      depth: 0,
+      where: { and: [{ member: { equals: memberId } }, { externalReference: { equals: reference } }] },
+      overrideAccess: true,
+    });
+    const enrollment =
+      prior.docs[0] ??
+      (await p.create({
+        collection: "enrollments",
+        data: {
+          member: Number(memberId),
+          offering: "one-on-one",
+          payment: payment.id,
+          source: "paystack",
+          externalReference: reference,
+          status: "active",
+        },
+        overrideAccess: true,
+      }));
+    await p.update({
+      collection: "payments",
+      id: payment.id,
+      data: { status: "success", enrollment: enrollment.id },
+      overrideAccess: true,
+    });
+    await sendReceipt(
+      payload,
+      memberId,
+      "One-on-One training",
+      reference,
+      Number(payment.amount || 0),
+      String(payment.currency || "GHS"),
+    );
+    return { ok: true as const, kind: "one-on-one" as const, enrollment, payment };
   }
 
   if (kind === "event") {
@@ -290,6 +498,21 @@ export async function fulfillSuccessfulPayment(payload: Payload, reference: stri
     overrideAccess: true,
   });
   return { ok: false as const, reason: "unknown_kind" as const };
+}
+
+/**
+ * Ask Paystack for the outcome of a reference, then deliver it when it
+ * succeeded and the amount matches. Used by /api/payments/verify and the
+ * pages Paystack redirects back to.
+ */
+export async function confirmPaystackReference(payload: Payload, reference: string) {
+  const verified = await paystackVerify(reference);
+  if (verified.status !== "success") {
+    return { ok: false as const, reason: "not_successful" as const, status: verified.status || "failed" };
+  }
+  return fulfillSuccessfulPayment(payload, reference, {
+    paid: { amount: Number(verified.amount), currency: verified.currency },
+  });
 }
 
 export async function countConfirmedRegistrations(

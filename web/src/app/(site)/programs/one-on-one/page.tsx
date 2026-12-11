@@ -1,5 +1,7 @@
 import type { Metadata, ResolvingMetadata } from "next";
+import { PayButton } from "@/components/payments/PayButton";
 import { ProgramDetail, ProgramFacts, type ProgramFact } from "@/components/programs/ProgramBlocks";
+import { programPayTarget } from "@/lib/payments/pay-client";
 import { seoTitle } from "@/lib/brand";
 import { oneOnOneProgram } from "@/lib/pages/programs";
 import { priceLabel } from "@/lib/programs/display";
@@ -31,5 +33,13 @@ export default async function OneOnOnePage() {
     if (data.included.length) facts.push({ label: "Included", value: data.included.join(", ") });
   }
 
-  return <ProgramDetail program={oneOnOneProgram} facts={<ProgramFacts facts={facts} />} />;
+  // Priced: pay online. Unpriced: the enquiry form below stays the only CTA.
+  const pay = programPayTarget({ kind: "one-on-one", oneOnOne: data });
+
+  return (
+    <ProgramDetail
+      program={oneOnOneProgram}
+      facts={<ProgramFacts facts={facts}>{pay ? <PayButton {...pay} label="Pay and book" /> : null}</ProgramFacts>}
+    />
+  );
 }
