@@ -9,6 +9,8 @@ import { RenderBlocks } from "@/components/page-blocks/RenderBlocks";
 import { chooseSource, cmsMetadata, getCachedPublishedPage } from "@/lib/cms-pages";
 import { aboutApproach, aboutAudience, aboutClose, aboutFounder, aboutHero, aboutSeo } from "@/lib/pages/about";
 
+export const revalidate = 60;
+
 export async function generateMetadata(_props: unknown, parent: ResolvingMetadata): Promise<Metadata> {
   const cms = await getCachedPublishedPage("about");
   return withDefaultShareImages(chooseSource(cms) === "cms" ? cmsMetadata(cms, metadata) : metadata, parent);
