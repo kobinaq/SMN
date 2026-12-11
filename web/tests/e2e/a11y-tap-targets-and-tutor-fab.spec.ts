@@ -182,8 +182,9 @@ test("listed controls keep at least 44px tap height", async ({ page }) => {
 
   await page.setViewportSize({ width: 390, height: 844 });
   await loginStaff(page);
+  // The toggle starts open when nothing is waiting, so it may read Hide.
   await expectMinTapHeight(
-    page.getByRole("button", { name: /Show more today/i }),
+    page.getByRole("button", { name: /(Show|Hide) more today/i }),
     "Show more today",
   );
 });
