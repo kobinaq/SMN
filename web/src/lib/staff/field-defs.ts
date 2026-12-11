@@ -110,7 +110,7 @@ export const eventFields: StaffField[] = [
   { name: "host", label: "Host", type: "text" },
   { name: "venue", label: "Venue", type: "text" },
   { name: "address", label: "Address", type: "textarea" },
-  { name: "onlineUrl", label: "Online / Classroom link", type: "url" },
+  { name: "onlineUrl", label: "Online link", type: "url" },
   { name: "summary", label: "Summary", type: "textarea", required: true },
   { name: "body", label: "Details", type: "textarea" },
   { name: "image", label: "Image", type: "media" },

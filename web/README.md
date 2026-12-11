@@ -46,6 +46,8 @@ Production requires PostgreSQL. Normal startup never pushes schema.
 
 Existing production predates the baseline. Never replay the baseline over existing tables.
 
+The tables and columns for the retired mentors, jobs board, Career Coach, public profile and Classroom features are still in the database but no longer in the Payload config. Until they are dropped on purpose, a generated migration will also try to drop them, so take those drops out before committing one. Do not use `PAYLOAD_DB_PUSH=true` against a shared database for the same reason. A member who still has a row in one of those tables cannot be deleted until the tables are dropped.
+
 Current migrations are listed in `src/migrations/index.ts`. Apply new ones with `npm run db:migrate` after deploy. `20260825_locked_documents_missing_rels` adds lock-table columns for collections created after the baseline.
 
 ## Quality

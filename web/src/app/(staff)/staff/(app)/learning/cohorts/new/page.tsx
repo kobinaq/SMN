@@ -13,7 +13,7 @@ export default async function StaffNewCohortPage() {
       <StaffPageHeader
         eyebrow="Cohorts"
         title="New cohort"
-        description="Enter what the public site needs to market this intake. Session plan, Classroom link and curriculum come later from the workspace."
+        description="Enter what the public site needs to market this intake. Session plan, session links and curriculum come later from the workspace."
         action={{ href: "/staff/learning/cohorts", label: "All cohorts" }}
       />
       <StaffPanel className="max-w-2xl">

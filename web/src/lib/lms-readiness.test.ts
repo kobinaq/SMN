@@ -29,7 +29,7 @@ describe("evaluateCourseReadiness", () => {
     );
     expect(result.ready).toBe(false);
     expect(result.missing).toEqual(
-      expect.arrayContaining(["Public start date", "At least one live session"]),
+      expect.arrayContaining(["Public start date", "At least one live session with a join link"]),
     );
     expect(result.missing).not.toContain("Google Classroom invite");
   });
@@ -48,7 +48,7 @@ describe("evaluateCourseReadiness", () => {
       { ...completeCourse, delivery: "cohort", startDate: "September 2026" },
       [],
       [],
-      [{ status: "published" }],
+      [{ status: "published", joinUrl: "https://meet.google.com/abc-defg-hij" }],
     );
     expect(result.ready).toBe(true);
     expect(result.missing).toEqual([]);
@@ -62,7 +62,7 @@ describe("evaluateCourseReadiness", () => {
       [{ status: "draft" }],
     );
     expect(result.ready).toBe(false);
-    expect(result.missing).toContain("At least one live session");
+    expect(result.missing).toContain("At least one live session with a join link");
   });
 
   it("requires a hosted lesson for self-paced courses", () => {
@@ -79,5 +79,16 @@ describe("evaluateCourseReadiness", () => {
     const result = evaluateCourseReadiness({ ...completeCourse, instructor: "", learningOutcomes: [] }, [{ id: 1 }, { id: 2 }], [{ module: 1, status: "draft" }]);
     expect(result.ready).toBe(false);
     expect(result.missing).toEqual(expect.arrayContaining(["Instructor", "At least one learning outcome", "Every module has a lesson", "All lessons published"]));
+  });
+
+  it("does not publish a cohort whose published session has no join link", () => {
+    const result = evaluateCourseReadiness(
+      { ...completeCourse, delivery: "cohort", startDate: "September 2026" },
+      [],
+      [],
+      [{ status: "published", joinUrl: "  " }],
+    );
+    expect(result.ready).toBe(false);
+    expect(result.missing).toContain("At least one live session with a join link");
   });
 });

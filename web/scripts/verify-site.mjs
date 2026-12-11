@@ -7,38 +7,39 @@
  *
  * Walks every public page at desktop and mobile widths (status, a single
  * <html>, no horizontal overflow, a real <h1>), checks that every retired URL
- * from the consolidation still resolves, and drives the interactive pieces:
- * the partner request form, the resource type filter, and both navigation
- * menus. Collects console errors throughout.
+ * from the consolidation still resolves, and checks that both navigation
+ * menus no longer offer the retired mentor and jobs links. Collects console
+ * errors throughout.
  */
 import { chromium } from "playwright";
 const base = process.env.BASE_URL || "http://localhost:3000";
 const paths = [
-  "/", "/about", "/learn", "/learn/social-media-marketing-ai-programme", "/learn/courses",
-  "/apply", "/connect", "/connect/mentors", "/events", "/insights", "/grow",
-  "/grow?type=Template", "/grow?type=Guide", "/partner",
-  "/contact", "/privacy", "/terms",
+  "/", "/about", "/programs", "/programs/cohorts", "/programs/one-on-one",
+  "/programs/specialized-marketing-workshops", "/resources", "/partnerships", "/agency",
+  "/apply", "/events", "/contact", "/privacy", "/terms",
   "/login", "/signup", "/this-page-does-not-exist",
 ];
 const redirects = [
-  ["/programs", "/learn"],
-  ["/academy", "/learn"],
-  ["/resources", "/grow"],
-  ["/community", "/connect"],
-  ["/employers", "/partner"],
-  ["/employers/post-a-job", "/connect"],
-  ["/employers/request-intern", "/connect"],
-  ["/experience", "/learn"],
-  ["/simulations", "/learn"],
-  ["/careers", "/connect"],
-  ["/careers/jobs", "/connect"],
-  ["/careers/internships", "/connect"],
-  ["/mentorship", "/connect/mentors"],
-  ["/mentorship/become-a-mentor", "/connect/mentors"],
-  ["/stories", "/connect"],
-  ["/learn/cohort", "/learn/social-media-marketing-ai-programme"],
-  ["/grow/templates", "/grow?type=Template"],
-  ["/grow/guides", "/grow?type=Guide"],
+  ["/learn", "/programs"],
+  ["/academy", "/programs"],
+  ["/grow", "/resources"],
+  ["/insights", "/resources"],
+  ["/community", "/resources"],
+  ["/partner", "/partnerships"],
+  ["/employers", "/partnerships"],
+  ["/employers/post-a-job", "/partnerships"],
+  ["/experience", "/programs"],
+  ["/simulations", "/programs"],
+  ["/careers", "/about"],
+  ["/careers/jobs", "/about"],
+  ["/connect", "/about"],
+  ["/connect/mentors", "/about"],
+  ["/mentors", "/about"],
+  ["/mentorship", "/about"],
+  ["/mentorship/become-a-mentor", "/about"],
+  ["/u/some-member", "/about"],
+  ["/stories", "/about"],
+  ["/learn/cohort", "/programs/cohorts/social-media-marketing"],
 ];
 const browser = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium" });
 const results = [];
@@ -82,30 +83,17 @@ for (const [from, expected] of redirects) {
 
 console.log("\n== INTERACTIONS ==");
 await page.setViewportSize({ width: 1440, height: 900 });
-// partner form defaults to training (hire/job/intern public entry points are retired)
-await page.goto(`${base}/partner`, { waitUntil: "networkidle" });
-check("partner form shows training", (await page.locator('h3:has-text("Train a team")').count()) > 0);
-check("partner has no hire talent CTA", (await page.getByRole("link", { name: /hire tsa talent/i }).count()) === 0);
-
-// Grow library filter
-await page.goto(`${base}/grow`, { waitUntil: "networkidle" });
-const navLinks = await page.locator('nav[aria-label="Resource types"] a').count();
-check("resource type filter renders", navLinks > 0, `${navLinks} types`);
-
-// header nav labels (Learn / Grow / Connect IA)
+// header nav: retired mentor and jobs links stay gone
 await page.goto(`${base}/`, { waitUntil: "networkidle" });
 const primary = page.getByRole("navigation", { name: "Primary" });
-check("header shows Learn", await primary.getByRole("link", { name: "Learn", exact: true }).isVisible());
-check("header shows Grow", await primary.getByRole("link", { name: "Grow", exact: true }).isVisible());
-check("header shows Partner With Us", await primary.getByRole("link", { name: "Partner With Us" }).isVisible());
 check("header has no Mentors link", (await primary.getByRole("link", { name: "Mentors", exact: true }).count()) === 0);
+check("header has no Jobs link", (await primary.getByRole("link", { name: "Jobs", exact: true }).count()) === 0);
 
 // mobile menu
 await page.setViewportSize({ width: 390, height: 844 });
 await page.goto(`${base}/`, { waitUntil: "networkidle" });
 await page.getByRole("button", { name: "Open menu" }).click();
 await page.waitForTimeout(400);
-check("mobile menu opens", await page.getByRole("link", { name: "Partner With Us" }).first().isVisible());
 check("mobile menu has no Mentors link", (await page.getByRole("link", { name: "Mentors", exact: true }).count()) === 0);
 
 console.log(`\n${results.filter(Boolean).length}/${results.length} checks passed`);

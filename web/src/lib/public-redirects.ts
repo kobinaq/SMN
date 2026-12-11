@@ -73,6 +73,7 @@ export const retiredAppRedirects = [
   { source: "/staff/opportunities", destination: "/staff", permanent: true },
   { source: "/staff/opportunities/:path*", destination: "/staff", permanent: true },
   { source: "/staff/website/courses", destination: "/staff/learning", permanent: true },
+  { source: "/staff/website/courses/new", destination: "/staff/learning/courses/new", permanent: true },
   { source: "/staff/website/courses/:path*", destination: "/staff/learning", permanent: true },
 ] as const;
 

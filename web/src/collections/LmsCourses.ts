@@ -1,5 +1,5 @@
 import { APIError, type CollectionBeforeChangeHook, type CollectionConfig, type Where } from "payload";
-import { evaluateCourseReadiness, type CurriculumLesson } from "@/lib/lms-readiness";
+import { evaluateCourseReadiness, type CurriculumLesson, type CurriculumSession } from "@/lib/lms-readiness";
 
 const staffOnly = ({ req }: { req: { user?: { collection?: string } | null } }) =>
   req.user?.collection === "users";
@@ -14,7 +14,7 @@ const enforcePublicationReadiness: CollectionBeforeChangeHook = async ({ data, o
     { ...originalDoc, ...data },
     modules.docs,
     lessons.docs as unknown as CurriculumLesson[],
-    sessions.docs as unknown as { status?: unknown }[],
+    sessions.docs as unknown as CurriculumSession[],
   );
   if (!readiness.ready) throw new APIError(`Course cannot be published yet. Missing: ${readiness.missing.join(", ")}.`, 400, { missing: readiness.missing, operation }, true);
   return data;

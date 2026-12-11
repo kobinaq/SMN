@@ -15,7 +15,7 @@ export type CurriculumLesson = {
   status?: unknown;
   lessonType?: unknown;
 };
-export type CurriculumSession = { status?: unknown };
+export type CurriculumSession = { status?: unknown; joinUrl?: unknown };
 
 function present(value: unknown) {
   return typeof value === "string" ? value.trim().length > 0 : Boolean(value);
@@ -60,9 +60,9 @@ export function evaluateCourseReadiness(
       { key: "startDate", label: "Public start date", ready: present(course.startDate) },
       {
         key: "liveSessions",
-        label: "At least one live session",
+        label: "At least one live session with a join link",
         ready:
-          sessions.some((session) => session.status === "published") ||
+          sessions.some((session) => session.status === "published" && present(session.joinUrl)) ||
           lessons.some((lesson) => lesson.lessonType === "classroom"),
       },
     );
