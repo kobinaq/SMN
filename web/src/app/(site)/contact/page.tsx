@@ -67,7 +67,6 @@ export default async function ContactPage({
       <Masthead
         image={img.contactTalk}
         alt="Two people talking in the TSA space"
-        kicker="Think Social Academy"
         title="Let’s talk."
         lede="Partnerships, training, speaking, or a quick question. Send a message and we will get back to you."
         actions={
@@ -92,8 +91,7 @@ export default async function ContactPage({
       >
         <div className="container-wide grid gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:gap-14 xl:gap-20">
           <aside>
-            <p className="eyebrow text-ai">Reach us</p>
-            <h2 className="mt-3 font-display display-3 text-text-1">
+            <h2 className="font-display display-3 text-text-1">
               Pick a channel that fits.
             </h2>
             <p className="mt-3 max-w-md text-sm leading-relaxed text-text-2">
@@ -113,13 +111,11 @@ export default async function ContactPage({
                       <item.icon className="h-4 w-4" strokeWidth={1.75} />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block eyebrow text-text-3">
-                        {item.label}
-                      </span>
-                      <span className="mt-1 flex items-center gap-1.5 font-display text-lg text-text-1 transition group-hover:text-accent">
+                      <span className="flex items-center gap-1.5 font-display text-lg text-text-1 transition group-hover:text-accent">
                         {item.title}
                         <ArrowUpRight className="h-4 w-4 opacity-0 transition group-hover:opacity-100" />
                       </span>
+                      <span className="mt-1 block text-sm text-text-2">{item.label}</span>
                       <span className="mt-1 block text-sm text-text-3">{item.body}</span>
                     </span>
                   </a>

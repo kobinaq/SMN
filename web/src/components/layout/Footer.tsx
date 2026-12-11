@@ -30,8 +30,8 @@ export function Footer({ site, blurb, columns = codeColumns }: { site: SiteConfi
   return (
     <footer className="border-t border-edge-subtle bg-raised pb-[env(safe-area-inset-bottom)]">
       <div className="container-wide py-12 sm:py-16 md:py-20">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
-          <div className="sm:col-span-2 lg:col-span-1">
+        <div className="grid gap-10 sm:grid-cols-2 md:grid-cols-[1.6fr_1fr_1fr_1fr] md:gap-8">
+          <div className="sm:col-span-2 md:col-span-1">
             <Link href="/" className="inline-flex min-h-11 items-center">
               <BrandLogo className="h-16 sm:h-20" />
             </Link>
@@ -40,9 +40,7 @@ export function Footer({ site, blurb, columns = codeColumns }: { site: SiteConfi
 
           {columns.map((column) => (
             <div key={column.heading}>
-              <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-text-3 sm:text-xs">
-                {column.heading}
-              </p>
+              <p className="text-sm font-semibold text-text-1">{column.heading}</p>
               <ul className="mt-3 space-y-1 sm:mt-4">
                 {column.links.map((link) => (
                   <li key={`${link.href}-${link.label}`}>

@@ -46,10 +46,10 @@ export function LearningOfferings({ offerings = defaultHomeContent().offerings }
                 /> : null}
               </div>
               <div className="flex flex-1 flex-col p-7 sm:p-8">
-                {item.meta ? <p className="eyebrow text-accent">{item.meta}</p> : null}
-                <h3 className="mt-3 font-display text-2xl text-text-1 transition-colors group-hover:text-accent">
+                <h3 className="font-display text-2xl text-text-1 transition-colors group-hover:text-accent">
                   {item.title}
                 </h3>
+                {item.meta ? <p className="mt-2 text-sm text-text-3">{item.meta}</p> : null}
                 <p className="mt-4 flex-1 text-sm leading-relaxed text-text-2 sm:text-base">{item.body}</p>
                 {item.audience ? (
                   <p className="mt-4 text-xs leading-relaxed text-text-3">{item.audience}</p>
