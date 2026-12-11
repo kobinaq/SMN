@@ -82,13 +82,13 @@ describe("block registry", () => {
 });
 
 describe("block renderers", () => {
-  it("hero renders headline, eyebrow, text and at most two valid buttons", async () => {
+  it("hero renders headline, text and at most two valid buttons, and hides the eyebrow", async () => {
     const out = await html([{
       blockType: "hero", eyebrow: "Kicker", headline: "Big idea", text: "Supporting",
       buttons: [{ label: "One", href: "/a" }, { label: "Two", href: "/b" }, { label: "Three", href: "/c" }, { label: "Bad", href: "javascript:alert(1)" }],
     }]);
     expect(out).toContain("Big idea");
-    expect(out).toContain("Kicker");
+    expect(out).not.toContain("Kicker");
     expect(out).toContain("Supporting");
     expect(out).toContain('href="/a"');
     expect(out).not.toContain("Three");

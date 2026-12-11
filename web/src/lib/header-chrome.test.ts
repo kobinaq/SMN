@@ -1,16 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { headerTone, logoTone, pathMatches } from "./header-chrome";
+import { headerTone, pathMatches } from "./header-chrome";
 
 describe("headerTone", () => {
   it("is light on the home hero before scroll and before the menu opens", () => {
     expect(headerTone("/", false, false)).toBe("light");
-    expect(logoTone("light")).toBe("white");
   });
 
   it("is ink once the home page has scrolled or the menu is open", () => {
     expect(headerTone("/", true, false)).toBe("ink");
     expect(headerTone("/", false, true)).toBe("ink");
-    expect(logoTone("ink")).toBe("blue");
   });
 
   it("is ink on every other path, including before hydration has a scroll position", () => {

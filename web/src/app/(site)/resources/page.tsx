@@ -51,7 +51,7 @@ export default async function ResourcesPage() {
         {posts.length > 0 ? (
           <ul className="mt-12 grid gap-px overflow-hidden border border-edge-subtle bg-edge-subtle md:grid-cols-2">
             {posts.map((post) => (
-              <li key={post.slug} className="bg-canvas">
+              <li key={post.slug} className="bg-canvas transition-colors hover:bg-raised">
                 <Link href={`/resources/${post.slug}`} className="group flex h-full flex-col">
                   {post.cover ? (
                     <div className="relative aspect-[16/10] overflow-hidden bg-inset">
@@ -59,14 +59,14 @@ export default async function ResourcesPage() {
                         src={post.cover}
                         alt=""
                         fill
-                        className="object-cover"
+                        className="object-cover transition duration-700 ease-out group-hover:scale-[1.03]"
                         sizes="(min-width: 768px) 50vw, 100vw"
                       />
                     </div>
                   ) : null}
-                  <div className="flex flex-1 flex-col p-6">
-                    <p className="eyebrow text-accent">{post.category}</p>
-                    <h3 className="mt-3 font-display text-xl text-text-1">{post.title}</h3>
+                  <div className="flex flex-1 flex-col p-7 sm:p-8">
+                    <h3 className="font-display text-2xl text-text-1 transition-colors group-hover:text-accent">{post.title}</h3>
+                    {post.category ? <p className="mt-2 text-sm text-text-3">{post.category}</p> : null}
                     {post.excerpt ? (
                       <p className="mt-3 text-sm leading-relaxed text-text-2">{post.excerpt}</p>
                     ) : null}
@@ -99,9 +99,9 @@ export default async function ResourcesPage() {
         {tools.length > 0 ? (
           <ul className="mt-12 grid gap-px overflow-hidden border border-edge-subtle bg-edge-subtle md:grid-cols-2">
             {tools.map((item) => (
-              <li key={item.slug} className="bg-raised p-6">
-                <p className="eyebrow text-accent">{item.type}</p>
-                <h3 className="mt-3 font-display text-xl text-text-1">{item.title}</h3>
+              <li key={item.slug} className="bg-canvas p-7 transition-colors hover:bg-raised sm:p-8">
+                <h3 className="font-display text-2xl text-text-1">{item.title}</h3>
+                {item.type ? <p className="mt-2 text-sm text-text-3">{item.type}</p> : null}
                 {item.description ? (
                   <p className="mt-3 text-sm leading-relaxed text-text-2">{item.description}</p>
                 ) : null}
@@ -129,7 +129,7 @@ export default async function ResourcesPage() {
 
       <Band id="subscribe" tone="raised">
         <div className="max-w-xl">
-          <h2 className="font-display display-3 text-text-1">{resourcesSubscribe.heading}</h2>
+          <h2 className="font-display display-2 text-text-1">{resourcesSubscribe.heading}</h2>
           <p className="mt-4 text-base leading-relaxed text-text-2">{resourcesSubscribe.body}</p>
           <NewsletterForm
             id="resources-newsletter-email"

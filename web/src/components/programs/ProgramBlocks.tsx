@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { EnquiryForm, type EnquiryField } from "@/components/forms/EnquiryForm";
-import { Band, Checklist, Kicker } from "@/components/site/kit";
+import { Band, Checklist } from "@/components/site/kit";
 import { Button } from "@/components/ui/Button";
 import type { EnquiryType } from "@/lib/enquiries";
 import type { ProgramCopy } from "@/lib/pages/programs";
@@ -37,8 +37,8 @@ function ProgramBody({
   const Title = titleTag;
   return (
     <>
-      <Kicker>{program.descriptor}</Kicker>
-      <Title className="mt-5 font-display display-2 text-text-1">{program.title}</Title>
+      <Title className="font-display display-2 text-text-1">{program.title}</Title>
+      <p className="mt-3 text-sm text-text-3">{program.descriptor}</p>
       <div className="mt-6 max-w-3xl space-y-4 text-base leading-relaxed text-text-2">
         {program.paragraphs.map((paragraph) => (
           <p key={paragraph.slice(0, 48)}>{paragraph}</p>
@@ -66,13 +66,16 @@ export function ProgramSections({
   program,
   href = program.href,
   ctaLabel = program.ctaLabel,
+  tone = "canvas",
 }: {
   program: ProgramCopy;
   href?: string;
   ctaLabel?: string;
+  /** The hub alternates canvas and raised so stacked programs read as separate sections. */
+  tone?: "canvas" | "raised";
 }) {
   return (
-    <Band id={program.id}>
+    <Band id={program.id} tone={tone}>
       <ProgramBody program={program} />
       <div className="mt-10">
         <Button href={href}>{ctaLabel}</Button>

@@ -13,7 +13,7 @@ import { MemberSignInIcon } from "@/components/layout/MemberSignInIcon";
 import { cn } from "@/lib/utils";
 import { trackEvent } from "@/lib/analytics";
 import { getFocusableElements, trapTabKey } from "@/lib/focus-trap";
-import { headerTone, logoTone, pathMatches } from "@/lib/header-chrome";
+import { headerTone, pathMatches } from "@/lib/header-chrome";
 
 /** Same pattern as ConfirmDialog: settle on the first client render without setState-in-effect. */
 const noopSubscribe = () => () => {};
@@ -213,7 +213,6 @@ export function Header({ items, darkHomeHero = true }: HeaderProps = {}) {
         className={cn(
           "fixed inset-x-0 top-0 z-50 transition duration-300",
           "pt-[env(safe-area-inset-top)]",
-          tone === "light" && "header-on-dark",
           scrolled || open
             ? "border-b border-edge-subtle bg-canvas/90 backdrop-blur-xl"
             : // Match the hero fill so contrast tools see light nav on navy, not the page canvas.
@@ -229,11 +228,7 @@ export function Header({ items, darkHomeHero = true }: HeaderProps = {}) {
         ) : null}
         <div className="container-wide flex h-14 items-center justify-between gap-3 sm:h-16 md:h-20">
           <Link href="/" className="relative z-10 flex min-h-11 min-w-0 shrink items-center gap-3">
-            <BrandLogo
-              className="h-10 sm:h-11 md:h-14"
-              priority
-              tone={logoTone(tone)}
-            />
+            <BrandLogo className="h-10 sm:h-11 md:h-14" priority />
           </Link>
 
           <nav

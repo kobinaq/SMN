@@ -13,7 +13,7 @@ export function EnquiryFormBlock({ heading, text, enquiryType }: { heading?: str
     <Band>
       <div className="grid gap-8 lg:grid-cols-2">
         <div>
-          {heading ? <h2 className="font-display display-3 text-text-1">{heading}</h2> : null}
+          {heading ? <h2 className="font-display display-2 text-text-1">{heading}</h2> : null}
           {text ? <p className="mt-4 max-w-xl text-base leading-relaxed text-text-2">{text}</p> : null}
         </div>
         <EnquiryForm

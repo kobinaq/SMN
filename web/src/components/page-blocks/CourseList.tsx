@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Band } from "@/components/site/kit";
+import { Band, SectionHead } from "@/components/site/kit";
 import { getProgramsCatalogue } from "@/lib/programs/catalogue";
 import { coursePrice, nextCohortLine, priceLabel, seatsLeftLine } from "@/lib/programs/display";
 import { priceCta } from "@/lib/page-blocks/price-cta";
@@ -10,10 +10,10 @@ export async function CourseListBlock({ heading, intro }: { heading?: string; in
   const rows = catalogue?.courses ?? [];
   return (
     <Band>
-      {heading ? <h2 className="font-display display-3 text-text-1">{heading}</h2> : null}
-      {intro ? <p className="mt-4 max-w-2xl text-base leading-relaxed text-text-2">{intro}</p> : null}
+      {heading ? <SectionHead title={heading} lede={intro} /> : null}
+      {!heading && intro ? <p className="max-w-2xl text-base leading-relaxed text-text-2">{intro}</p> : null}
       {rows.length ? (
-        <ul className="mt-8 grid gap-4 sm:grid-cols-2">
+        <ul className="mt-12 grid gap-px overflow-hidden border border-edge-subtle bg-edge-subtle sm:grid-cols-2">
           {rows.map((row) => {
             const { course, nextCohort } = row;
             const { price, currency } = coursePrice(row);
@@ -21,8 +21,8 @@ export async function CourseListBlock({ heading, intro }: { heading?: string; in
             const cta = priceCta({ product: "course", price, currency, hasOpenCohort: Boolean(nextCohort) });
             const seats = seatsLeftLine(nextCohort);
             return (
-              <li key={course.id} className="flex flex-col rounded-2xl border border-edge-subtle bg-raised p-5">
-                <h3 className="font-display text-lg text-text-1">
+              <li key={course.id} className="flex flex-col bg-canvas p-7 transition-colors hover:bg-raised sm:p-8">
+                <h3 className="font-display text-2xl text-text-1 hover:text-accent">
                   <Link href={`/programs/cohorts/${course.slug}`}>{course.title}</Link>
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-text-2">{course.summary}</p>
@@ -44,7 +44,7 @@ export async function CourseListBlock({ heading, intro }: { heading?: string; in
           })}
         </ul>
       ) : (
-        <p className="mt-8 text-sm text-text-3">No courses to show yet.</p>
+        <p className="mt-12 text-sm text-text-3">No courses to show yet.</p>
       )}
     </Band>
   );

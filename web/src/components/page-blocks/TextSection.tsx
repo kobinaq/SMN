@@ -7,7 +7,7 @@ export function TextSectionBlock({ heading, body }: { heading?: string; body?: R
   return (
     <Band>
       <div className="max-w-3xl">
-        {heading ? <h2 className="font-display display-3 mb-6 text-text-1">{heading}</h2> : null}
+        {heading ? <h2 className="font-display display-2 mb-8 text-text-1">{heading}</h2> : null}
         <RichTextBody data={body} />
       </div>
     </Band>
