@@ -6,6 +6,8 @@
   --mint: #6fcfb0;
   --grey: #6b7280;
   --near-black: #0b0d12;
+  /* Home hero keeps the dark grey it has on dev (Kobina's choice, Dec 11). */
+  --hero-ground: #202938;
   --ink: #12151c;
   --surface: #141820;
   --surface-2: #1a1f2b;
@@ -267,6 +269,14 @@ h4,
     opacity: 1;
     transform: translateX(0);
   }
+}
+
+/* The home hero and the header that sits over it use the hero ground in
+   place of near-black, so the hero stays dark grey while the rest of the
+   site uses the Nov 2 near-black. Hero markup is unchanged. */
+[data-hero],
+header[data-tone="light"] {
+  --near-black: var(--hero-ground);
 }
 
 .grain {
