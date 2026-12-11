@@ -16,7 +16,6 @@ export function PortalShell({
   variant,
   identity,
   staffLinks,
-  careerCoachEnabled = false,
   children,
   maxWidth = "6xl",
 }: {
@@ -24,7 +23,6 @@ export function PortalShell({
   identity: PortalIdentity;
   /** Serializable staff nav links; icons are mapped on the client. */
   staffLinks?: StaffLinkInput[];
-  careerCoachEnabled?: boolean;
   children: React.ReactNode;
   maxWidth?: "6xl" | "7xl";
 }) {
@@ -46,8 +44,8 @@ export function PortalShell({
     () =>
       variant === "staff"
         ? buildStaffNavGroups(staffLinks ?? [])
-        : buildMemberNavGroups({ careerCoachEnabled }),
-    [variant, staffLinks, careerCoachEnabled],
+        : buildMemberNavGroups(),
+    [variant, staffLinks],
   );
 
   const homeHref = variant === "member" ? "/app" : "/staff";

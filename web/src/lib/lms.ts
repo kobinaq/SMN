@@ -3,6 +3,7 @@ import { memberHasEnrollment } from "@/lib/lms-enroll";
 import { calculateCohortCompletion, isAttended, pickNextSession } from "@/lib/lms-cohort";
 import { getPayloadClient } from "@/lib/payload";
 import { youtubeEmbedUrl } from "@/lib/youtube";
+import { linkDownload, mediaDownload, type LearnerDownload } from "@/lib/learner-files";
 
 type Relation<T> = T | string | number | null | undefined;
 type Status = "not-started" | "in-progress" | "completed";
@@ -13,7 +14,6 @@ type EnrollmentDoc = {
   programKey: string;
   programType?: string | null;
   status: string;
-  classroomUrl?: string | null;
   courseUrl?: string | null;
   course?: Relation<{ id: string | number }>;
 };
@@ -23,7 +23,6 @@ export type MemberEnrollment = {
   programName: string;
   programType: string;
   status: string;
-  classroomUrl: string;
   courseUrl: string;
 };
 
@@ -34,12 +33,11 @@ export async function getMemberEnrollments(member: MemberUser): Promise<MemberEn
     programName: doc.programName || "Program",
     programType: doc.programType || "",
     status: doc.status,
-    classroomUrl: doc.classroomUrl || "",
     courseUrl: doc.courseUrl || "",
   }));
 }
 
-type MediaDoc = { url?: string | null };
+type MediaDoc = { url?: string | null; filename?: string | null; mimeType?: string | null; filesize?: number | null };
 type LmsCourseDoc = {
   id: string | number;
   title: string;
@@ -48,7 +46,6 @@ type LmsCourseDoc = {
   programKey: string;
   accessRule: "enrolled" | "member" | "cohort";
   delivery?: "cohort" | "self-paced" | null;
-  classroomUrl?: string | null;
   startDate?: string | null;
   duration?: string | null;
   sessions?: string | null;
@@ -83,10 +80,10 @@ type LmsLessonDoc = {
   summary: string;
   lessonType: "video" | "reading" | "download" | "assignment" | "classroom";
   youtubeUrl?: string | null;
-  classroomUrl?: string | null;
   sessionAt?: string | null;
   durationMinutes?: number | null;
   body?: string | null;
+  transcript?: string | null;
   resourceLabel?: string | null;
   resourceUrl?: string | null;
   attachments?: { label?: string | null; file?: Relation<MediaDoc> }[] | null;
@@ -139,7 +136,6 @@ export type LmsCourseCard = {
   prerequisites: string;
   learningOutcomes: string[];
   certificateEnabled: boolean;
-  classroomUrl: string;
   delivery: "cohort" | "self-paced";
   startDate: string;
   duration: string;
@@ -177,7 +173,6 @@ export type CohortAnnouncement = {
 export type CohortRosterMember = {
   id: string | number;
   name: string;
-  handle: string;
 };
 
 export type CohortPost = {
@@ -206,13 +201,15 @@ export type LmsLessonDetail = LmsLessonListItem & {
   moduleTitle: string;
   youtubeEmbedUrl: string;
   body: string;
-  resourceLabel: string;
-  resourceUrl: string;
-  attachments: { label: string; url: string }[];
-  classroomUrl: string;
+  transcript: string;
+  /** Lesson files first, then the external resource link. */
+  downloads: LearnerDownload[];
   sessionAt: string;
   previousHref: string;
   nextHref: string;
+  /** 1-based place of this lesson in the course, for "Lesson 3 of 8". */
+  lessonNumber: number;
+  lessonTotal: number;
 };
 
 function relationId(value: Relation<{ id: string | number }>) {
@@ -282,7 +279,6 @@ function toCourseCard(course: LmsCourseDoc, lessons: LmsLessonDoc[], progress: M
       .map((item) => item?.outcome?.trim() || "")
       .filter(Boolean),
     certificateEnabled: Boolean(course.certificateEnabled),
-    classroomUrl: course.classroomUrl || "",
     delivery: (course.delivery === "cohort" ? "cohort" : "self-paced") as "cohort" | "self-paced",
     startDate: course.startDate?.trim() || "",
     duration: course.duration?.trim() || "",
@@ -381,15 +377,16 @@ export async function getLmsLesson(member: MemberUser, courseSlug: string, lesso
     moduleTitle: currentModule?.title || "",
     youtubeEmbedUrl: youtubeEmbedUrl(lesson.youtubeUrl || ""),
     body: lesson.body || "",
-    resourceLabel: lesson.resourceLabel?.trim() || "Open resource",
-    resourceUrl: lesson.resourceUrl?.trim() || "",
-    attachments: (lesson.attachments || [])
-      .map((item) => ({ label: item.label || "Download", url: mediaUrl(item.file) }))
-      .filter((item) => item.url),
-    classroomUrl: lesson.classroomUrl?.trim() || course.classroomUrl || "",
+    transcript: lesson.transcript?.trim() || "",
+    downloads: [
+      ...(lesson.attachments || []).map((item) => mediaDownload(item.label, item.file)),
+      linkDownload(lesson.resourceLabel, lesson.resourceUrl),
+    ].filter((item): item is LearnerDownload => Boolean(item)),
     sessionAt: lesson.sessionAt || "",
     previousHref: flat[currentIndex - 1]?.href || "",
     nextHref: flat[currentIndex + 1]?.href || "",
+    lessonNumber: currentIndex + 1,
+    lessonTotal: flat.length,
   } satisfies LmsLessonDetail;
 }
 
@@ -412,7 +409,7 @@ type AnnouncementDoc = {
   publishedAt?: string | null;
   author?: Relation<{ name?: string | null }>;
 };
-type RosterEnrollmentDoc = { member?: Relation<{ id: string | number; name?: string | null; handle?: string | null }>; status: string };
+type RosterEnrollmentDoc = { member?: Relation<{ id: string | number; name?: string | null }>; status: string };
 type DiscussionDoc = {
   id: string | number;
   body: string;
@@ -450,7 +447,7 @@ export async function getCohortWorkspace(member: MemberUser, courseSlug: string)
       summary: session.summary?.trim() || "",
       sessionAt: session.sessionAt || "",
       durationMinutes: session.durationMinutes || 0,
-      joinUrl: session.joinUrl?.trim() || course.classroomUrl || "",
+      joinUrl: session.joinUrl?.trim() || "",
       recordingUrl: session.recordingUrl?.trim() || "",
       resources: (session.resources || [])
         .map((item) => ({ label: item.label || "Resource", url: mediaUrl(item.file) }))
@@ -488,7 +485,6 @@ export async function getCohortWorkspace(member: MemberUser, courseSlug: string)
     roster.push({
       id: rosterMember.id,
       name: rosterMember.name?.trim() || "TSA member",
-      handle: rosterMember.handle?.trim() || "",
     });
   }
 

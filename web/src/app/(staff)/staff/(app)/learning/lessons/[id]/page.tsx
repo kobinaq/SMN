@@ -65,7 +65,7 @@ export default async function EditLessonPage({ params }: { params: Promise<{ id:
           <p className="font-medium text-text-1">Learning materials for this lesson</p>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-text-2">
             <li>
-              <b className="text-text-1">Lesson type.</b> Video, reading, and downloads are hosted in TSA. Classroom sessions open the Google Classroom invite. Assignments and quizzes live in Assessments, not as lesson types.
+              <b className="text-text-1">Lesson type.</b> Video, reading, and downloads are hosted in TSA. A live class points learners to the session link on their program page. Assignments and quizzes live in Assessments, not as lesson types.
             </li>
             <li>
               <b className="text-text-1">Lesson text.</b> Paste or write the reading content / instructions.
@@ -92,10 +92,10 @@ export default async function EditLessonPage({ params }: { params: Promise<{ id:
             summary: doc.summary,
             lessonType: doc.lessonType,
             youtubeUrl: doc.youtubeUrl || "",
-            classroomUrl: doc.classroomUrl || "",
             sessionAt: toDateTimeLocal(doc.sessionAt),
             durationMinutes: doc.durationMinutes ?? "",
             body: doc.body || "",
+            transcript: doc.transcript || "",
             resourceLabel: doc.resourceLabel || "",
             resourceUrl: doc.resourceUrl || "",
             status: doc.status || "draft",

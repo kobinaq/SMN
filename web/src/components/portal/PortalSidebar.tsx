@@ -220,7 +220,7 @@ export function PortalSidebar({
         {groups.map((group, idx) => (
           <div key={group.heading ?? idx} className="flex flex-col gap-0.5">
             {group.heading ? (
-              <span className="eyebrow mb-1.5 px-2.5 text-text-3">
+              <span className="mb-1.5 px-2.5 text-xs font-medium text-text-3">
                 {group.heading}
               </span>
             ) : null}

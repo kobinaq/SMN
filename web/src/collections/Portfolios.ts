@@ -7,10 +7,12 @@ export const Portfolios: CollectionConfig = {
   admin: { useAsTitle: "title", defaultColumns: ["title", "member", "status", "visibility", "updatedAt"], group: "Members" },
   access: {
     admin: staffOnly,
+    // Portfolios are private to the learner (public profiles were dropped).
+    // Staff see all; a member sees only their own; nobody else sees any.
     read: ({ req }) => {
       if (req.user?.collection === "users") return true;
-      if (req.user?.collection === "members") return { or: [{ member: { equals: req.user.id } }, { and: [{ status: { equals: "published" } }, { visibility: { in: ["members", "public"] } }] }] } as Where;
-      return { and: [{ status: { equals: "published" } }, { visibility: { equals: "public" } }] } as Where;
+      if (req.user?.collection === "members") return { member: { equals: req.user.id } } as Where;
+      return false;
     },
     create: staffOnly,
     update: staffOnly,

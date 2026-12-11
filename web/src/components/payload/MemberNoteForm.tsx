@@ -37,8 +37,6 @@ export function MemberNoteForm({ memberId }: { memberId: string | number }) {
         <Select name="category" defaultValue="support" className="mt-1">
           <option value="support">Support</option>
           <option value="learning">Learning</option>
-          <option value="mentorship">Mentorship</option>
-          <option value="opportunity">Opportunity</option>
           <option value="conduct">Conduct</option>
           <option value="other">Other</option>
         </Select>

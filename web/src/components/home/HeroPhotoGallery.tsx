@@ -129,15 +129,9 @@ export function HeroPhotoGallery({ hero = defaultHomeContent().hero }: { hero?: 
       className="grain relative flex min-h-[100dvh] flex-col overflow-hidden bg-near-black pt-[calc(5rem+env(safe-area-inset-top))] md:pt-24 lg:h-[100dvh] lg:max-h-[100dvh]"
     >
       <div className="relative z-10 mx-auto w-full max-w-5xl px-4 text-center sm:px-6">
-        <p
-          data-hero-item
-          className="text-[10px] font-medium uppercase tracking-[0.28em] text-baby-blue sm:text-[11px] md:text-xs"
-        >
-          {hero.eyebrow}
-        </p>
         <h1
           data-hero-item
-          className="font-display mx-auto mt-3 text-[1.55rem] leading-[1.15] tracking-tight text-white sm:mt-4 sm:text-4xl md:text-5xl"
+          className="font-display mx-auto text-[1.55rem] leading-[1.15] tracking-tight text-white sm:text-4xl md:text-5xl"
         >
           {headlineLines.map((line) => (
             <span key={line} className="block">

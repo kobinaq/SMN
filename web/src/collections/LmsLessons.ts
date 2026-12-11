@@ -35,14 +35,6 @@ export const LmsLessons: CollectionConfig = {
       options: ["video", "reading", "download", "assignment", "classroom"],
     },
     {
-      name: "classroomUrl",
-      type: "text",
-      admin: {
-        description: "Optional Classroom link for this session. Blank uses the cohort invite on the course.",
-        condition: (_, siblingData) => siblingData?.lessonType === "classroom",
-      },
-    },
-    {
       name: "sessionAt",
       type: "date",
       admin: {
@@ -64,6 +56,14 @@ export const LmsLessons: CollectionConfig = {
       type: "textarea",
       admin: {
         description: "Lesson text, reading content, article notes, prompts, or assignment instructions.",
+      },
+    },
+    {
+      name: "transcript",
+      type: "textarea",
+      admin: {
+        description:
+          "Optional transcript of the lesson video or audio. Learners can read it instead of streaming the video.",
       },
     },
     {

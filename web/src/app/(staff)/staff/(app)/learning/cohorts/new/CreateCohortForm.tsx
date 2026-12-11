@@ -9,7 +9,7 @@ import { FEE_PENDING_LABEL } from "@/lib/currency";
 /**
  * Create a cohort with only what the public site needs to market it.
  *
- * Google Classroom links, curriculum and sessions come later from the cohort's
+ * Session links, curriculum and sessions come later from the cohort's
  * workspace — none of them are needed to put an intake in front of applicants,
  * so this form deliberately does not ask for them.
  */
@@ -161,7 +161,7 @@ export function CreateCohortForm() {
       </label>
 
       <p className="text-xs leading-relaxed text-text-3">
-        Saved as a draft. Add the session plan, Google Classroom invite and any curriculum from the
+        Saved as a draft. Add the session plan, session links and any curriculum from the
         cohort&rsquo;s workspace. It only appears on the marketing site once you publish it.
       </p>
 

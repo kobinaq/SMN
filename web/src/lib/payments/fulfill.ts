@@ -112,16 +112,14 @@ async function notifyCourseReceipt(
   programName: string,
   amount: number,
   currency: string,
-  classroomUrl?: string,
 ) {
   const member = await memberEmail(payload, memberId);
   if (!member.email) return;
   const site = getServerURL();
-  const classLine = classroomUrl ? `\nJoin Classroom: ${classroomUrl}\n` : "\n";
   await sendEmail({
     to: member.email,
     subject: `Payment received: ${programName}`,
-    text: `Hi ${member.name},\n\nWe received your payment of ${formatMinorAmount(amount, currency)} for ${programName}.${classLine}\nOpen learning: ${site}/app/learning\n\nThink Social Academy`,
+    text: `Hi ${member.name},\n\nWe received your payment of ${formatMinorAmount(amount, currency)} for ${programName}.\n\nOpen learning: ${site}/app/learning\n\nThink Social Academy`,
   });
 }
 
@@ -377,7 +375,6 @@ async function deliverPayment(
       status: "active",
       startsAt: cohort.startsAt ?? undefined,
       endsAt: cohort.endsAt ?? undefined,
-      classroomUrl: typeof cohort.meetingUrl === "string" && cohort.meetingUrl ? cohort.meetingUrl : undefined,
     };
     // Seat check and insert under a row lock on the cohort, so two payments
     // finishing together cannot both take the last seat. A member who is
@@ -616,7 +613,6 @@ async function deliverPayment(
         programKey: String(course.programKey || course.slug || ""),
         slug: String(course.slug || ""),
         delivery: typeof course.delivery === "string" ? course.delivery : "self-paced",
-        classroomUrl: typeof course.classroomUrl === "string" ? course.classroomUrl : "",
       },
       source: "paystack",
       externalReference: reference,
@@ -636,7 +632,6 @@ async function deliverPayment(
         String(course.title || "Program"),
         Number(payment.amount || 0),
         String(payment.currency || "GHS"),
-        typeof course.classroomUrl === "string" ? course.classroomUrl : undefined,
       ),
     );
 

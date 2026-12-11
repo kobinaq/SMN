@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { Band, Checklist, CtaBand, DefinitionGrid, Kicker, Masthead } from "@/components/site/kit";
+import { Band, Checklist, CtaBand, DefinitionGrid, Masthead } from "@/components/site/kit";
 import { Button } from "@/components/ui/Button";
 import { instructor } from "@/lib/content";
 import { img } from "@/lib/images";
@@ -13,7 +13,6 @@ export function AboutPage({ content = defaultAboutContent() }: { content?: About
       <Masthead
         image={aboutHero.image?.src ?? img.aboutMission}
         alt={aboutHero.image?.alt ?? "Instructor presenting to a room of learners"}
-        kicker={aboutHero.kicker}
         title={aboutHero.title}
         lede={aboutHero.lede}
         actions={<Button href={aboutHero.cta.href}>{aboutHero.cta.label}</Button>}
@@ -22,8 +21,7 @@ export function AboutPage({ content = defaultAboutContent() }: { content?: About
       <Band id="founder" size="lg">
         <div className="grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-16">
           <div>
-            <Kicker>{aboutFounder.kicker}</Kicker>
-            <h2 className="mt-5 font-display display-2 text-text-1">{aboutFounder.heading}</h2>
+            <h2 className="font-display display-2 text-text-1">{aboutFounder.heading}</h2>
             <p className="mt-4 text-sm text-text-1">
               {aboutFounder.name}
               <span className="mx-2 text-edge-strong">·</span>

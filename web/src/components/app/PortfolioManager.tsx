@@ -21,18 +21,12 @@ const steps = [
   "Problem",
   "Your role & process",
   "Outcome & evidence",
-  "Publish settings",
+  "Finish",
 ] as const;
 
 type Draft = PortfolioItem | null;
 
-export function PortfolioManager({
-  initial,
-  publicPreviewHref,
-}: {
-  initial: PortfolioItem[];
-  publicPreviewHref?: string;
-}) {
+export function PortfolioManager({ initial }: { initial: PortfolioItem[] }) {
   const router = useRouter();
   const toast = useToast();
   const [items, setItems] = useState(initial);
@@ -122,11 +116,6 @@ export function PortfolioManager({
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap justify-end gap-2">
-        {publicPreviewHref ? (
-          <Button href={publicPreviewHref} variant="secondary">
-            Public preview
-          </Button>
-        ) : null}
         <Button
           type="button"
           onClick={() => {
@@ -144,8 +133,7 @@ export function PortfolioManager({
         <Card as="section" className="rise">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="eyebrow text-accent">Guided case study</p>
-              <h2 className="mt-1 font-display text-xl text-text-1">{editing ? "Edit case study" : "New case study"}</h2>
+              <h2 className="font-display text-xl text-text-1">{editing ? "Edit case study" : "New case study"}</h2>
             </div>
             <button
               type="button"
@@ -252,29 +240,13 @@ export function PortfolioManager({
                 <Field label="Status" htmlFor="pf-status">
                   <Select id="pf-status" name="status" defaultValue={defaults.status}>
                     <option value="draft">Draft</option>
-                    <option value="published">Published</option>
-                  </Select>
-                </Field>
-                <Field label="Visibility" htmlFor="pf-visibility">
-                  <Select id="pf-visibility" name="visibility" defaultValue={defaults.visibility}>
-                    <option value="private">Private</option>
-                    <option value="members">Members only</option>
-                    <option value="public">Public</option>
+                    <option value="published">Finished</option>
                   </Select>
                 </Field>
               </div>
               <p className="rounded-[var(--radius-md)] border border-edge-subtle bg-inset px-4 py-3 text-xs text-text-3">
-                Published + public items appear on your public profile preview. Keep drafts private while you refine
-                the story.
-                {publicPreviewHref ? (
-                  <>
-                    {" "}
-                    <a href={publicPreviewHref} className="text-accent hover:underline">
-                      Open public preview
-                    </a>
-                    .
-                  </>
-                ) : null}
+                Your portfolio is private. Only you can see it. Mark a case study finished when the story is ready to
+                copy into a job application.
               </p>
             </div>
 
@@ -313,8 +285,9 @@ export function PortfolioManager({
                   <div>
                     <h2 className="font-display text-xl text-text-1">{item.title}</h2>
                     <div className="mt-2 flex flex-wrap gap-2">
-                      <Chip tone={item.status === "published" ? "ai" : "neutral"}>{item.status}</Chip>
-                      <Chip tone="accent">{item.visibility}</Chip>
+                      <Chip tone={item.status === "published" ? "ai" : "neutral"}>
+                        {item.status === "published" ? "Finished" : "Draft"}
+                      </Chip>
                     </div>
                   </div>
                   <div className="flex gap-2">

@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 import path from "path";
 import { fileURLToPath } from "url";
 import { withPayload } from "@payloadcms/next/withPayload";
-import { publicRedirects } from "./src/lib/public-redirects";
+import { publicRedirects, retiredAppRedirects } from "./src/lib/public-redirects";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -44,6 +44,7 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       ...publicRedirects,
+      ...retiredAppRedirects,
       { source: "/staff/website/events", destination: "/staff/events", permanent: true },
       { source: "/staff/website/events/new", destination: "/staff/events/new", permanent: true },
       { source: "/staff/website/events/:id", destination: "/staff/events/:id", permanent: true },

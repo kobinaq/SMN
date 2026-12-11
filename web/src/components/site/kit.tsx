@@ -69,7 +69,10 @@ export function Band({
   );
 }
 
-/** Small uppercase label with the rule that anchors it to the grid. */
+/**
+ * Small uppercase label with a rule. No longer rendered by the kit: the site
+ * has no eyebrow labels above headings. Kept until no page imports it.
+ */
 export function Kicker({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <p className={cn("eyebrow flex items-center gap-3 text-accent", className)}>
@@ -86,13 +89,13 @@ export function Kicker({ children, className }: { children: ReactNode; className
  * sections.
  */
 export function SectionHead({
-  kicker,
   title,
   lede,
   actions,
   align = "split",
   className,
 }: {
+  /** Ignored: the site shows no eyebrow labels. Kept so existing callers compile. */
   kicker?: string;
   title: ReactNode;
   lede?: ReactNode;
@@ -103,8 +106,7 @@ export function SectionHead({
   if (align === "stacked") {
     return (
       <div className={cn("max-w-2xl", className)}>
-        {kicker ? <Kicker>{kicker}</Kicker> : null}
-        <h2 className="mt-5 font-display display-3 text-text-1">{title}</h2>
+        <h2 className="font-display display-3 text-text-1">{title}</h2>
         {lede ? <p className="mt-4 text-base leading-relaxed text-text-2">{lede}</p> : null}
         {actions ? <div className="mt-7 flex flex-wrap gap-3">{actions}</div> : null}
       </div>
@@ -114,8 +116,7 @@ export function SectionHead({
   return (
     <div className={cn("grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:gap-16", className)}>
       <div>
-        {kicker ? <Kicker>{kicker}</Kicker> : null}
-        <h2 className="mt-5 font-display display-2 text-text-1">{title}</h2>
+        <h2 className="font-display display-2 text-text-1">{title}</h2>
       </div>
       {lede || actions ? (
         <div className="flex flex-col justify-end border-l border-edge-subtle pl-6 lg:pl-8">
@@ -133,7 +134,6 @@ export function SectionHead({
  * baseline so headings land in the same place from page to page.
  */
 export function Masthead({
-  kicker,
   title,
   lede,
   actions,
@@ -142,7 +142,8 @@ export function Masthead({
   alt,
   tone = "canvas",
 }: {
-  kicker: string;
+  /** Ignored: the site shows no eyebrow labels. */
+  kicker?: string;
   title: string;
   lede?: string;
   actions?: ReactNode;
@@ -168,8 +169,7 @@ export function Masthead({
       ) : null}
 
       <div className="container-wide relative z-10">
-        <Kicker>{kicker}</Kicker>
-        <h1 className="mt-6 max-w-[16ch] font-display display-1 text-text-1">{title}</h1>
+        <h1 className="max-w-[16ch] font-display display-1 text-text-1">{title}</h1>
         {lede ? (
           <p className="mt-7 max-w-xl text-base leading-relaxed text-text-2 sm:text-lg">{lede}</p>
         ) : null}
@@ -205,7 +205,7 @@ export function Sequence({
           <div className="max-w-2xl">
             <h3 className="font-display display-3 text-text-1">{item.title}</h3>
             <div className="mt-3 text-sm leading-relaxed text-text-2 sm:text-base">{item.body}</div>
-            {item.meta ? <p className="mt-4 eyebrow text-text-3">{item.meta}</p> : null}
+            {item.meta ? <p className="mt-4 text-sm text-text-3">{item.meta}</p> : null}
           </div>
         </li>
       ))}
@@ -250,8 +250,8 @@ export function EditorialCard({
         </div>
       ) : null}
       <div className={cn("flex flex-1 flex-col p-6", !image && "pt-7")}>
-        {kicker ? <p className="eyebrow text-accent">{kicker}</p> : null}
-        <h3 className="mt-3 font-display text-xl text-text-1">{title}</h3>
+        <h3 className="font-display text-xl text-text-1 transition-colors group-hover:text-accent">{title}</h3>
+        {kicker ? <p className="mt-2 text-sm text-text-3">{kicker}</p> : null}
         {body ? <div className="mt-3 text-sm leading-relaxed text-text-2">{body}</div> : null}
         {meta ? <div className="mt-5 rule pt-4 text-xs text-text-3">{meta}</div> : null}
         {href ? (
@@ -351,7 +351,7 @@ export function StatRow({
     <dl className={cn("grid gap-px overflow-hidden border border-edge-subtle bg-edge-subtle sm:grid-cols-2 lg:grid-cols-4", className)}>
       {stats.map((stat) => (
         <div key={stat.label} className="bg-canvas px-6 py-8">
-          <dt className="eyebrow text-text-3">{stat.label}</dt>
+          <dt className="text-sm text-text-3">{stat.label}</dt>
           <dd className="tnum mt-3 font-display display-3 text-text-1">{stat.value}</dd>
         </div>
       ))}
@@ -361,12 +361,12 @@ export function StatRow({
 
 /** Closing call to action. The one place a page is allowed to shout. */
 export function CtaBand({
-  kicker,
   title,
   lede,
   actions,
   tone = "blue",
 }: {
+  /** Ignored: the site shows no eyebrow labels. */
   kicker?: string;
   title: string;
   lede?: string;
@@ -376,8 +376,7 @@ export function CtaBand({
   return (
     <Band tone={tone} size="lg" bordered={false}>
       <div className="max-w-3xl">
-        {kicker ? <Kicker>{kicker}</Kicker> : null}
-        <h2 className="mt-6 font-display display-2 text-text-1">{title}</h2>
+        <h2 className="font-display display-2 text-text-1">{title}</h2>
         {lede ? <p className="mt-6 max-w-xl text-base leading-relaxed text-text-2 sm:text-lg">{lede}</p> : null}
         <div className="mt-9 flex flex-wrap gap-3">{actions}</div>
       </div>

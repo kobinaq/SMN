@@ -61,7 +61,7 @@ export const accountIncludes = [
   },
   {
     title: "Grow",
-    body: "Build portfolio work, track your progress and get guidance from tutors and mentors.",
+    body: "Build portfolio work, track your progress and get guidance from your tutors.",
   },
   {
     title: "Connect",
@@ -88,20 +88,18 @@ export function confirmationSubtitle(name: string, email: string) {
 export function confirmationSteps(cohort: JoinCohortFacts) {
   return [
     "Take a quick look at what you can do as a TSA member.",
-    "Complete your profile essentials so tutors and mentors know where you are starting from.",
+    "Complete your profile essentials so your tutors know where you are starting from.",
     `When you are ready, apply for the ${cohort.name} (${cohort.duration}).`,
   ];
 }
 
 export const firstRunCopy = {
   metaTitle: "Welcome",
-  eyebrow: "Getting started",
   intro:
     "Here is what you can do now that you are a member. Start anywhere. Your member home keeps track of what is next.",
   areasHeading: "What you can do now",
-  cohortEyebrow: "Program",
   profileHeading: "Start with your profile",
-  profileBody: "A few details help tutors and mentors understand your goals and where you are starting from.",
+  profileBody: "A few details help your tutors understand your goals and where you are starting from.",
   profileLabel: "Complete your profile",
   homeLabel: "Go to member home",
 } as const;
@@ -128,9 +126,9 @@ export const firstRunAreas = [
   {
     key: "grow",
     title: "Grow",
-    body: "Get guidance from tutors and mentors as you explore your strengths and next step.",
-    href: "/app/mentors",
-    cta: "Meet the mentors",
+    body: "Finish your program work, earn your certificate and keep your best work in a private portfolio.",
+    href: "/app/certificates",
+    cta: "See certificates",
   },
   {
     key: "connect",
@@ -149,12 +147,33 @@ export function firstRunCohortBody(cohort: JoinCohortFacts) {
   return `Your free account gives you the member portal. The cohort runs for ${cohort.duration} and is a separate application. Its lessons appear in Learning once your place is confirmed.`;
 }
 
-export const memberHomeCopy = {
-  intro:
-    "Here is what you can do now that you are a member: keep learning, put your skills to work and stay connected to TSA.",
+/** "My programs" member home (/app). */
+export const myProgramsCopy = {
+  title: "My programs",
+  greeting: (name: string) => `Welcome, ${name}. Your programs, next sessions and progress are here.`,
+  emptyTitle: "You haven't joined a program yet",
+  emptyBody: "When you enroll in a cohort or book One-on-One training, it shows here with your next session and a button to continue.",
+  emptyCta: "See programs",
+  errorTitle: "We couldn't load your programs",
+  errorBody: "Your learning is safe. Refresh the page in a moment, or open Learning to carry on.",
   firstStepsLink: "New here? See what you can do as a member",
+  links: [
+    { href: "/app/learning/courses", label: "All courses" },
+    { href: "/app/certificates", label: "Certificates" },
+    { href: "/app/portfolio", label: "Portfolio" },
+  ],
 } as const;
 
-export function memberHomeTitle(name: string) {
-  return `Welcome, ${name}.`;
-}
+/** /app/welcome when the member has just enrolled or booked. */
+export const programWelcomeCopy = {
+  intro: "You're in. Three quick things and you're ready for your first session.",
+  stepsHeading: "Get set up",
+  programStepTitle: (program: string) => `Check your ${program} details`,
+  programStepBody: "Your start date, session times and join links are on My programs. Live sessions run on Google Meet or Zoom.",
+  profileStepTitle: "Confirm your name",
+  profileStepBody: "We print this name on your certificate, so make sure it's right.",
+  updatesStepTitle: "Get TSA updates",
+  updatesStepBody: "Join the WhatsApp updates channel so you don't miss a schedule change.",
+  homeLabel: "Go to My programs",
+  profileLabel: "Check your profile",
+} as const;

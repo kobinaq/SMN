@@ -24,11 +24,10 @@ function envFirst(...keys) {
 
 const staffEmail = envFirst("DEMO_SEED_STAFF_EMAIL", "E2E_STAFF_EMAIL");
 const memberEmail = envFirst("DEMO_SEED_MEMBER_EMAIL", "E2E_MEMBER_EMAIL");
-const mentorEmail = envFirst("DEMO_SEED_MENTOR_EMAIL");
-if (!staffEmail || !memberEmail || !mentorEmail) {
+if (!staffEmail || !memberEmail) {
   console.error(
-    "[seed-demo] Missing emails. Set DEMO_SEED_STAFF_EMAIL (or E2E_STAFF_EMAIL), " +
-      "DEMO_SEED_MEMBER_EMAIL (or E2E_MEMBER_EMAIL) and DEMO_SEED_MENTOR_EMAIL.",
+    "[seed-demo] Missing emails. Set DEMO_SEED_STAFF_EMAIL (or E2E_STAFF_EMAIL) " +
+      "and DEMO_SEED_MEMBER_EMAIL (or E2E_MEMBER_EMAIL).",
   );
   process.exit(1);
 }
@@ -85,90 +84,12 @@ const ama = await upsert(
     email: memberEmail,
     password: memberPassword,
     name: "Ama Mensah",
-    handle: "ama-mensah-demo",
     headline: "Junior social media strategist",
     bio: "Fictional demo member building practical campaign and portfolio skills.",
     location: "Accra, Ghana",
-    visibility: "public",
     roles: ["member"],
     cohortStatus: "active",
   },
-);
-
-const kojo = await upsert(
-  "members",
-  { email: { equals: mentorEmail } },
-  {
-    email: mentorEmail,
-    password: memberPassword,
-    name: "Kojo Boateng",
-    handle: "kojo-boateng-demo",
-    headline: "Growth marketing lead",
-    bio: "Fictional mentor profile for demo and QA workflows.",
-    location: "Kumasi, Ghana",
-    visibility: "members",
-    roles: ["member", "mentor"],
-    cohortStatus: "completed",
-  },
-);
-
-const mentor = await upsert(
-  "mentors",
-  { member: { equals: kojo.id } },
-  {
-    member: kojo.id,
-    title: "Growth marketing and portfolio mentor",
-    bio: "I help early-career marketers turn campaign work into measurable stories and stronger interviews. This is fictional demo data.",
-    topics: ["Growth marketing", "Portfolio reviews", "Career development"],
-    seniority: "Lead / Head",
-    availability: "Available",
-    bookingUrl: "https://cal.com/example/demo",
-    status: "draft",
-    featured: true,
-    approvedAt: now.toISOString(),
-    approvedBy: staff.id,
-  },
-);
-
-await upsert(
-  "mentorship-requests",
-  { and: [{ requester: { equals: ama.id } }, { mentor: { equals: mentor.id } }] },
-  {
-    requester: ama.id,
-    mentor: mentor.id,
-    topic: "Portfolio reviews",
-    goal: "Improve my campaign case study",
-    message: "I would like feedback on how to show strategy, results, and lessons learned in my portfolio.",
-    preferredFormat: "Portfolio review",
-    status: "reviewing",
-  },
-);
-
-const opportunity = await upsert(
-  "opportunities",
-  { slug: { equals: "demo-social-media-associate" } },
-  {
-    title: "Social Media Associate",
-    slug: "demo-social-media-associate",
-    company: "Bright Coast Studio",
-    summary: "A fictional entry-level role for testing opportunity workflows.",
-    description: "Support content planning, reporting, and community management for a growing consumer brand.",
-    type: "Full-time",
-    workMode: "Hybrid",
-    experienceLevel: "Entry level",
-    location: "Accra, Ghana",
-    salary: "GHS 4,000 - 5,500",
-    applicationUrl: "https://example.com/jobs/social-media-associate",
-    sourceLabel: "manual",
-    status: "pending",
-    expiresAt: future,
-  },
-);
-
-await upsert(
-  "opportunity-applications",
-  { and: [{ member: { equals: ama.id } }, { opportunity: { equals: opportunity.id } }] },
-  { member: ama.id, opportunity: opportunity.id, status: "applied", appliedAt: now.toISOString() },
 );
 
 const enrollment = await upsert(
@@ -184,7 +105,6 @@ const enrollment = await upsert(
     completionPercent: 100,
     certificateEligible: true,
     completedAt: now.toISOString(),
-    classroomUrl: "https://classroom.google.com/example",
     courseUrl: "https://selar.co/example",
     startsAt: now.toISOString(),
     endsAt: future,
@@ -240,6 +160,7 @@ const lesson = await upsert(
     youtubeUrl: "https://youtu.be/dQw4w9WgXcQ",
     durationMinutes: 12,
     body: "Define the audience, promise, and weekly content decisions before filling a calendar.",
+    transcript: "Fictional transcript for demo testing. Start with who you serve and what you promise them, then decide what you will publish each week.",
     order: 1,
     status: "published",
   },

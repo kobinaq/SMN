@@ -100,7 +100,10 @@ test.describe("Join TSA flow", () => {
 
     await page.getByRole("main").getByRole("link", { name: "Go to member home" }).click();
     await expect(page).toHaveURL(/\/app\/?$/);
-    await expect(page.getByRole("heading", { level: 1, name: "Welcome, Ama Join." })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "My programs" })).toBeVisible();
+    await expect(page.getByText(/^Welcome, Ama Join\./)).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "You haven't joined a program yet" })).toBeVisible();
+    await expect(page.getByRole("main").getByRole("link", { name: "See programs" })).toHaveAttribute("href", "/programs");
     await expect(page.getByRole("link", { name: /See what you can do as a member/ })).toHaveAttribute(
       "href",
       "/app/welcome",

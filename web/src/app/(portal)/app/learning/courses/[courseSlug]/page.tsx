@@ -9,6 +9,7 @@ import { requireMember } from "@/lib/auth/member";
 import { assessmentHref, getMemberCourseAssessments } from "@/lib/lms-assess";
 import { getCohortWorkspace, getLmsCourse } from "@/lib/lms";
 import { pageTitle } from "@/lib/brand";
+import { LESSON_TYPE_LABEL } from "@/lib/lesson-labels";
 
 export const metadata = { title: pageTitle("Course") };
 
@@ -91,8 +92,7 @@ export default async function LmsCoursePage(props: { params: Promise<{ courseSlu
             {course.level ? <Chip tone="neutral">{course.level}</Chip> : null}
             {course.certificateEnabled ? <Chip tone="accent">Certificate available</Chip> : null}
           </div>
-          <p className="eyebrow mt-4 text-accent">{course.programKey}</p>
-          <h1 className="mt-3 font-display text-2xl text-text-1 sm:text-3xl">{course.title}</h1>
+          <h1 className="mt-4 font-display text-2xl text-text-1 sm:text-3xl">{course.title}</h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-text-2">{course.summary}</p>
           <div className="mt-4 flex flex-wrap gap-3 text-xs text-text-3">
             {course.instructor ? <span>Facilitator · {course.instructor}</span> : null}
@@ -127,8 +127,7 @@ export default async function LmsCoursePage(props: { params: Promise<{ courseSlu
           {course.category ? <Chip tone="accent">{course.category}</Chip> : null}
           {course.certificateEnabled ? <Chip tone="ai">Certificate available</Chip> : null}
         </div>
-        <p className="eyebrow mt-4 text-accent">{course.programKey}</p>
-        <h1 className="mt-3 font-display text-2xl text-text-1 sm:text-3xl">{course.title}</h1>
+        <h1 className="mt-4 font-display text-2xl text-text-1 sm:text-3xl">{course.title}</h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-text-2">{course.summary}</p>
         <div className="mt-4 flex flex-wrap gap-3 text-xs text-text-3">
           {course.instructor ? <span>Instructor · {course.instructor}</span> : null}
@@ -154,7 +153,7 @@ export default async function LmsCoursePage(props: { params: Promise<{ courseSlu
       <Card>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="eyebrow text-accent">Course progress</p>
+            <h2 className="text-sm text-text-3">Course progress</h2>
             <p className="tnum mt-2 font-display text-2xl text-text-1">
               {course.completedCount} of {course.lessonCount} lessons complete
             </p>
@@ -171,6 +170,10 @@ export default async function LmsCoursePage(props: { params: Promise<{ courseSlu
           <section key={module.id}>
             <div className="mb-3">
               <h2 className="font-display text-xl text-text-1">{module.title}</h2>
+              <p className="tnum mt-1 text-sm text-text-3">
+                {module.lessons.filter((lesson) => lesson.status === "completed").length} of {module.lessons.length}{" "}
+                lessons complete
+              </p>
               {module.summary ? <p className="mt-1 text-sm text-text-3">{module.summary}</p> : null}
             </div>
             <div className="space-y-2">
@@ -193,7 +196,7 @@ export default async function LmsCoursePage(props: { params: Promise<{ courseSlu
                     <span>
                       <span className="flex flex-wrap items-center gap-2">
                         <span className="font-display text-base text-text-1">{lesson.title}</span>
-                        <span className="eyebrow text-accent">{lesson.lessonType}</span>
+                        <span className="text-xs text-text-3">{LESSON_TYPE_LABEL[lesson.lessonType] || lesson.lessonType}</span>
                       </span>
                       <span className="mt-1 block text-sm leading-relaxed text-text-3">{lesson.summary}</span>
                     </span>

@@ -37,10 +37,11 @@ export default function ProgramsPage() {
       />
 
       <div id="programs">
-        {programs.map((program) => (
+        {programs.map((program, index) => (
           <ProgramSections
             key={program.id}
             program={program}
+            tone={index % 2 === 1 ? "raised" : "canvas"}
             {...(program.kind === "cohort" ? { href: cohortsHubHref, ctaLabel: "View cohorts" } : {})}
           />
         ))}

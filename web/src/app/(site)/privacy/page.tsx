@@ -70,7 +70,7 @@ const sections = [
     body: (
       <p className="mt-4">
         Contact{" "}
-        <a className="font-medium text-deep-blue underline underline-offset-2 hover:text-text-1" href={`mailto:${site.email}`}>
+        <a className="font-medium text-accent underline underline-offset-2 hover:text-text-1" href={`mailto:${site.email}`}>
           {site.email}
         </a>{" "}
         to request access or deletion of personal data where applicable.
@@ -103,10 +103,10 @@ export default function PrivacyPage() {
             platform.
           </p>
           <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm">
-            <Link href="/terms" className="font-medium text-deep-blue underline underline-offset-2 hover:text-text-1">
+            <Link href="/terms" className="font-medium text-accent underline underline-offset-2 hover:text-text-1">
               Terms and conditions
             </Link>
-            <Link href="/partnerships" className="font-medium text-deep-blue underline underline-offset-2 hover:text-text-1">
+            <Link href="/partnerships" className="font-medium text-accent underline underline-offset-2 hover:text-text-1">
               Contact
             </Link>
           </div>
@@ -122,7 +122,7 @@ export default function PrivacyPage() {
                 <li key={section.id}>
                   <a
                     href={`#${section.id}`}
-                    className="block text-sm font-medium text-deep-blue underline underline-offset-2 hover:text-text-1"
+                    className="block text-sm font-medium text-accent underline underline-offset-2 hover:text-text-1"
                   >
                     {section.title}
                   </a>
@@ -145,7 +145,7 @@ export default function PrivacyPage() {
             <p className="pt-2 text-sm font-medium text-text-2">We do not sell personal data.</p>
             <p className="mt-8 text-xs text-text-3">
               Questions about this policy:{" "}
-              <a className="font-medium text-deep-blue underline underline-offset-2 hover:text-text-1" href={`mailto:${site.email}`}>
+              <a className="font-medium text-accent underline underline-offset-2 hover:text-text-1" href={`mailto:${site.email}`}>
                 {site.email}
               </a>
             </p>

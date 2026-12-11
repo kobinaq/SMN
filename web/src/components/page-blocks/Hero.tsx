@@ -11,13 +11,13 @@ type Props = {
   imagePreset?: string | null;
 };
 
-export function HeroBlock({ eyebrow, headline, text, buttons, image, imagePreset }: Props) {
+/** The eyebrow field stays in the CMS but is not shown: the site has no eyebrow labels. */
+export function HeroBlock({ headline, text, buttons, image, imagePreset }: Props) {
   if (!headline) return null;
   return (
     <Band size="lg">
       <div className="grid items-center gap-10 lg:grid-cols-2">
         <div>
-          {eyebrow ? <p className="eyebrow mb-4 text-accent">{eyebrow}</p> : null}
           <h1 className="font-display display-1 text-text-1">{headline}</h1>
           {text ? <p className="mt-6 max-w-xl text-base leading-relaxed text-text-2 sm:text-lg">{text}</p> : null}
           {buttons?.length ? (

@@ -71,7 +71,7 @@ export const Events: CollectionConfig = {
     {
       name: "onlineUrl",
       type: "text",
-      admin: { description: "Meet / Classroom / Zoom link shown after registration." },
+      admin: { description: "Meet or Zoom link shown after registration." },
     },
     { name: "startsAt", type: "date", required: true },
     { name: "endsAt", type: "date" },

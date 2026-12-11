@@ -61,12 +61,8 @@ export async function sendCourseAccessEmail(args: {
   to: string;
   name?: string;
   programName: string;
-  classroomUrl?: string;
   learningUrl: string;
 }) {
-  const classroomLine = args.classroomUrl
-    ? `\nLive / Classroom link: ${args.classroomUrl}`
-    : "\nOpen your member learning home for self-paced courses.";
 
   return sendEmail({
     to: args.to,
@@ -74,7 +70,8 @@ export async function sendCourseAccessEmail(args: {
     text: `Hi ${args.name || "there"},
 
 Your access to ${args.programName} is ready.
-${classroomLine}
+
+Open your member learning home to start.
 
 Learning home: ${args.learningUrl}
 

@@ -38,13 +38,10 @@ export default async function StaffMembersPage({
   }
 
   const memberFilter = { equals: member.id };
-  const [enrollments, certificates, portfolios, mentorProfiles, mentorship, applications, notes, audit] = await Promise.all([
+  const [enrollments, certificates, portfolios, notes, audit] = await Promise.all([
     payload.find({ collection: "enrollments", depth: 1, limit: 100, sort: "-updatedAt", where: { member: memberFilter }, ...access }),
     payload.find({ collection: "certificates", depth: 1, limit: 100, sort: "-issuedAt", where: { member: memberFilter }, ...access }),
     payload.find({ collection: "portfolios", depth: 0, limit: 100, sort: "-updatedAt", where: { member: memberFilter }, ...access }),
-    payload.find({ collection: "mentors", depth: 0, limit: 10, where: { member: memberFilter }, ...access }),
-    payload.find({ collection: "mentorship-requests", depth: 1, limit: 100, sort: "-createdAt", where: { requester: memberFilter }, ...access }),
-    payload.find({ collection: "opportunity-applications", depth: 1, limit: 100, sort: "-createdAt", where: { member: memberFilter }, ...access }),
     payload.find({ collection: "member-notes", depth: 1, limit: 100, sort: "-createdAt", where: { member: memberFilter }, ...access }),
     payload.find({
       collection: "audit-events",
@@ -69,18 +66,6 @@ export default async function StaffMembersPage({
       at: String(item.issuedAt || item.updatedAt),
       href: `/staff/certificates`,
     })),
-    ...applications.docs.map((item) => ({
-      label: `Job · ${String(related(item.opportunity)?.title ?? "Application")}`,
-      state: String(item.status),
-      at: String(item.updatedAt),
-      href: `/staff/opportunities`,
-    })),
-    ...mentorship.docs.map((item) => ({
-      label: `Mentorship · ${item.topic}`,
-      state: String(item.status),
-      at: String(item.updatedAt),
-      href: `/staff/mentorship`,
-    })),
     ...audit.docs.map((item) => ({
       label: `Audit · ${item.action}`,
       state: "staff",
@@ -100,21 +85,17 @@ export default async function StaffMembersPage({
         headline: member.headline,
         location: member.location,
         cohortStatus: member.cohortStatus,
-        handle: member.handle,
         skills: member.skills,
-        careerGoals: member.careerGoals,
       }}
       pickerMembers={members.docs.map((item) => ({
         id: item.id,
         label: item.name || item.email,
         email: item.email,
-        handle: item.handle,
       }))}
       metrics={[
         { label: "Enrollments", value: enrollments.totalDocs },
         { label: "Certificates", value: certificates.totalDocs },
         { label: "Portfolio", value: portfolios.totalDocs },
-        { label: "Applications", value: applications.totalDocs },
       ]}
       enrollments={enrollments.docs.map((item) => ({
         id: item.id,
@@ -133,17 +114,6 @@ export default async function StaffMembersPage({
         title: item.title,
         status: String(item.status),
         visibility: String(item.visibility),
-      }))}
-      mentorProfilesCount={mentorProfiles.totalDocs}
-      mentorship={mentorship.docs.map((item) => ({
-        id: item.id,
-        topic: item.topic,
-        status: String(item.status),
-      }))}
-      applications={applications.docs.map((item) => ({
-        id: item.id,
-        title: String(related(item.opportunity)?.title ?? "Application"),
-        status: String(item.status),
       }))}
       notes={notes.docs.map((item) => {
         const author = related(item.author);

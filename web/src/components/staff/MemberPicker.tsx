@@ -6,7 +6,6 @@ type MemberOption = {
   id: string | number;
   label: string;
   email?: string | null;
-  handle?: string | null;
 };
 
 export function MemberPicker({
@@ -25,8 +24,8 @@ export function MemberPicker({
       items={members.map((member) => ({
         id: member.id,
         label: member.label,
-        detail: member.email || (member.handle ? `@${member.handle}` : undefined),
-        searchText: [member.label, member.email || "", member.handle || ""].join(" "),
+        detail: member.email || undefined,
+        searchText: [member.label, member.email || ""].join(" "),
       }))}
       onSelectHref={(item) => `/staff/members?member=${item.id}`}
     />

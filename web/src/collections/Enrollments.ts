@@ -62,7 +62,6 @@ export const Enrollments: CollectionConfig = {
     ] },
     { name: "externalReference", type: "text", admin: { description: "Paystack reference or legacy order id." } },
     { name: "status", type: "select", required: true, defaultValue: "active", options: ["active", "completed", "paused", "cancelled"] },
-    { name: "classroomUrl", type: "text", admin: { description: "Google Classroom / live class link." } },
     { name: "courseUrl", type: "text", admin: { description: "Optional external learning URL." } },
     { name: "startsAt", type: "date" },
     { name: "endsAt", type: "date" },

@@ -7,7 +7,7 @@ import { MemberPicker } from "@/components/staff/MemberPicker";
 import { StaffEmpty, StaffFilterChips, StaffMetricGrid, StaffPageHeader, StaffPanel, StaffSection, staffOpsChrome } from "@/components/staff/ui";
 import { Button } from "@/components/ui/Button";
 
-type SectionId = "timeline" | "learning" | "credentials" | "mentorship" | "jobs" | "notes";
+type SectionId = "timeline" | "learning" | "credentials" | "notes";
 
 export function PeopleWorkspace({
   member,
@@ -16,9 +16,6 @@ export function PeopleWorkspace({
   enrollments,
   certificates,
   portfolios,
-  mentorProfilesCount,
-  mentorship,
-  applications,
   notes,
   activity,
 }: {
@@ -29,18 +26,13 @@ export function PeopleWorkspace({
     headline?: string | null;
     location?: string | null;
     cohortStatus?: string | null;
-    handle?: string | null;
     skills?: Array<{ skill?: string | null } | null> | null;
-    careerGoals?: string | null;
   };
-  pickerMembers: Array<{ id: string | number; label: string; email?: string | null; handle?: string | null }>;
+  pickerMembers: Array<{ id: string | number; label: string; email?: string | null }>;
   metrics: Array<{ label: string; value: string | number }>;
   enrollments: Array<{ id: string | number; programName: string; status: string; completionPercent?: number | null; programKey?: string | null }>;
   certificates: Array<{ id: string | number; title: string; status: string }>;
   portfolios: Array<{ id: string | number; title: string; status: string; visibility: string }>;
-  mentorProfilesCount: number;
-  mentorship: Array<{ id: string | number; topic: string; status: string }>;
-  applications: Array<{ id: string | number; title: string; status: string }>;
   notes: Array<{ id: string | number; category: string; note: string; author: string; createdAt: string }>;
   activity: Array<{ label: string; state: string; at: string; href: string }>;
 }) {
@@ -53,11 +45,9 @@ export function PeopleWorkspace({
       { id: "timeline", label: "Timeline" },
       { id: "learning", label: "Learning", count: enrollments.length },
       { id: "credentials", label: "Credentials", count: certificates.length + portfolios.length },
-      { id: "mentorship", label: "Mentorship", count: mentorship.length },
-      { id: "jobs", label: "Jobs", count: applications.length },
       { id: "notes", label: "Notes", count: notes.length },
     ],
-    [enrollments.length, certificates.length, portfolios.length, mentorship.length, applications.length, notes.length],
+    [enrollments.length, certificates.length, portfolios.length, notes.length],
   );
 
   return (
@@ -83,7 +73,6 @@ export function PeopleWorkspace({
               <p className="mt-1 text-sm text-text-2">{member.headline || member.email}</p>
               <p className="mt-2 text-xs text-text-3">
                 {member.location || "Location not set"}
-                {member.handle ? ` · @${member.handle}` : ""}
               </p>
             </div>
           </div>
@@ -100,9 +89,6 @@ export function PeopleWorkspace({
             </Button>
             <Button href={`/staff/learning?tab=learners&member=${member.id}`} variant="secondary">
               Open learning
-            </Button>
-            <Button href="/staff/mentorship" variant="secondary">
-              Mentorship
             </Button>
             <Button href="/staff/certificates" variant="secondary">
               Certificates
@@ -192,53 +178,6 @@ export function PeopleWorkspace({
             </div>
           ) : (
             <StaffEmpty>No credentials or portfolio items.</StaffEmpty>
-          )}
-        </StaffPanel>
-      ) : null}
-
-      {section === "mentorship" ? (
-        <StaffPanel>
-          <StaffSection title="Mentorship" />
-          <p className="mb-3 text-sm text-text-2">
-            {mentorProfilesCount ? "Mentor profile on file." : "No mentor profile."}
-          </p>
-          {mentorship.length ? (
-            <div className="space-y-1">
-              {mentorship.map((item) => (
-                <Link
-                  key={item.id}
-                  href="/staff/mentorship"
-                  className="flex items-center justify-between gap-3 rounded-xl px-3 py-3 transition hover:bg-inset"
-                >
-                  <b className="text-sm text-text-1">{item.topic}</b>
-                  <span className="text-xs text-text-3">{item.status}</span>
-                </Link>
-              ))}
-            </div>
-          ) : (
-            <StaffEmpty>No mentorship requests.</StaffEmpty>
-          )}
-        </StaffPanel>
-      ) : null}
-
-      {section === "jobs" ? (
-        <StaffPanel>
-          <StaffSection title="Job activity" />
-          {applications.length ? (
-            <div className="space-y-1">
-              {applications.map((item) => (
-                <Link
-                  key={item.id}
-                  href="/staff/opportunities"
-                  className="flex items-center justify-between gap-3 rounded-xl px-3 py-3 transition hover:bg-inset"
-                >
-                  <b className="text-sm text-text-1">{item.title}</b>
-                  <span className="text-xs text-text-3">{item.status}</span>
-                </Link>
-              ))}
-            </div>
-          ) : (
-            <StaffEmpty>No applications.</StaffEmpty>
           )}
         </StaffPanel>
       ) : null}

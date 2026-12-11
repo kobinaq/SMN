@@ -44,10 +44,6 @@ export const cta = {
     label: "Join the community",
     href: "/resources#subscribe",
   },
-  viewMentors: {
-    label: "Mentors",
-    href: "/about",
-  },
   memberSignIn: {
     label: "Member sign in",
     href: "/login",

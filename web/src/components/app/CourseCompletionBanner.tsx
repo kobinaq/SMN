@@ -19,12 +19,11 @@ export function CourseCompletionBanner({
       role="status"
       aria-live="polite"
     >
-      <p className="eyebrow text-ai">Course complete</p>
-      <h2 className="mt-2 font-display text-xl text-text-1">You finished {courseTitle}</h2>
+      <h2 className="font-display text-xl text-text-1">You finished {courseTitle}</h2>
       <p className="mt-2 text-sm text-text-2">
         {certificateEnabled
           ? "You may be eligible for a certificate once staff confirm completion. Check Certificates when it is issued."
-          : "Great work. Continue with related courses, mentorship, or opportunities from your home dashboard."}
+          : "Great work. Your other programs and courses are on My programs."}
       </p>
       <div className="mt-4 flex flex-wrap gap-4 text-sm">
         <Link href={courseHref} className="text-ai hover:underline">

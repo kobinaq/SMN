@@ -4,7 +4,7 @@ import { ArrowRight, BookOpen, CalendarDays, Users } from "@/components/ui/icons
 import { LearningDashboard } from "@/components/app/LearningDashboard";
 import { PaymentSuccessBeacon } from "@/components/payments/PaymentSuccessBeacon";
 import { Button } from "@/components/ui/Button";
-import { Card, Eyebrow, PageHeader, ProgressBar, Stat } from "@/components/ui/Surface";
+import { Card, PageHeader, ProgressBar, Stat } from "@/components/ui/Surface";
 import { requireMember } from "@/lib/auth/member";
 import { getLmsCourses, getMemberEnrollments } from "@/lib/lms";
 import { getPayloadClient } from "@/lib/payload";
@@ -49,8 +49,7 @@ export default async function LearningPage({ searchParams }: Props) {
       {params.reference ? <PaymentSuccessBeacon kind="course" reference={params.reference} /> : null}
 
       <PageHeader
-        eyebrow="Learning"
-        title="Your learning home"
+        title="Learning"
         description="Self-paced courses and live cohort workspaces for the programs you have unlocked."
         action={
           <Button href="/app/learning/courses" variant={resumeCourse ? "secondary" : "primary"}>
@@ -68,8 +67,8 @@ export default async function LearningPage({ searchParams }: Props) {
         >
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
-              <Eyebrow>Pick up where you left off</Eyebrow>
-              <p className="mt-2 truncate font-display text-xl text-text-1">{resumeCourse.title}</p>
+              <p className="text-sm text-text-2">Pick up where you left off</p>
+              <p className="mt-1 truncate font-display text-xl text-text-1">{resumeCourse.title}</p>
               <p className="tnum mt-1 text-sm text-text-2">
                 {resumeCourse.percentage}% complete · {resumeCourse.completedCount}/{resumeCourse.lessonCount} lessons
               </p>
@@ -178,7 +177,7 @@ export default async function LearningPage({ searchParams }: Props) {
 
       <p className="text-sm text-text-3">
         {cohortStartSentence(settings.cohort.startDate)}{" "}
-        <Link href="/programs/cohorts/social-media-marketing" className="font-medium text-deep-blue underline underline-offset-2 hover:text-text-1">
+        <Link href="/programs/cohorts/social-media-marketing" className="font-medium text-accent underline underline-offset-2 hover:text-text-1">
           Apply
         </Link>
       </p>

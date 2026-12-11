@@ -26,10 +26,9 @@ export function CohortWorkspace({ workspace }: { workspace: CohortWorkspaceData 
     <div className="space-y-7">
       {nextSession ? (
         <Card className="rise border-ai/25 bg-gradient-to-br from-ai-bg to-raised">
-          <p className="eyebrow text-ai">Next live session</p>
-          <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h2 className="font-display text-xl text-text-1">{nextSession.title}</h2>
+              <h2 className="font-display text-xl text-text-1">Next session: {nextSession.title}</h2>
               <p className="tnum mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-text-2">
                 <span className="inline-flex items-center gap-1.5">
                   <CalendarDays className="h-4 w-4 text-ai" />
@@ -52,7 +51,7 @@ export function CohortWorkspace({ workspace }: { workspace: CohortWorkspaceData 
         </Card>
       ) : (
         <Card>
-          <p className="eyebrow text-ai">Live sessions</p>
+          <h2 className="font-display text-xl text-text-1">Live sessions</h2>
           <p className="mt-2 text-sm text-text-2">
             No upcoming sessions scheduled right now. Your facilitator will post the next date here.
           </p>
@@ -62,7 +61,7 @@ export function CohortWorkspace({ workspace }: { workspace: CohortWorkspaceData 
       <Card className="flex flex-col gap-5 sm:flex-row sm:items-center">
         <ProgressRing value={workspace.percentage} size={80} tone="ai" />
         <div className="min-w-0">
-          <p className="eyebrow text-ai">Attendance</p>
+          <h2 className="text-sm text-text-3">Attendance</h2>
           <p className="tnum mt-1 font-display text-xl text-text-1">
             {workspace.attendedCount} of {workspace.sessionCount} sessions attended
           </p>
@@ -181,7 +180,6 @@ export function CohortWorkspace({ workspace }: { workspace: CohortWorkspaceData 
                 className="inline-flex items-center gap-2 rounded-full border border-edge-subtle bg-inset px-3 py-1.5 text-sm text-text-2"
               >
                 {person.name}
-                {person.handle ? <span className="text-xs text-text-3">@{person.handle}</span> : null}
               </span>
             ))}
           </div>
