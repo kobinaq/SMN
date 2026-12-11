@@ -11,7 +11,14 @@ import { formatPesewas } from "@/lib/programs/display";
  * zero. The amount shown here is display only: the server charges the price
  * stored in Payload.
  */
-export function PayButton({ itemType, itemId, amount, currency, label = "Pay now" }: PayTarget & { label?: string }) {
+export function PayButton({
+  itemType,
+  itemId,
+  amount,
+  currency,
+  label = "Pay now",
+  className = "mt-6",
+}: PayTarget & { label?: string; className?: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -32,7 +39,7 @@ export function PayButton({ itemType, itemId, amount, currency, label = "Pay now
   }
 
   return (
-    <div className="mt-6">
+    <div className={className}>
       <Button type="button" onClick={pay} disabled={busy} aria-busy={busy}>
         {busy ? "Please wait…" : `${label} · ${formatPesewas(amount, currency)}`}
       </Button>

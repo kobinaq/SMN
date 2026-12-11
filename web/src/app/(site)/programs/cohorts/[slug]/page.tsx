@@ -55,7 +55,8 @@ export default async function CoursePage({ params }: Props) {
   return (
     <ProgramDetail
       program={program}
-      facts={<ProgramFacts facts={facts}>{pay ? <PayButton {...pay} label="Pay and enroll" /> : null}</ProgramFacts>}
+      facts={<ProgramFacts facts={facts} />}
+      payAction={pay ? <PayButton {...pay} label="Pay and enroll" className="" /> : undefined}
       applyHref={row.nextCohort ? "/apply" : undefined}
     />
   );

@@ -1,4 +1,5 @@
 import type { Payload } from "payload";
+import { payloadCohortSeatStore, withCohortSeat, type CohortSeatStore } from "@/lib/payments/cohort-seat";
 import { sendEmail } from "@/lib/email";
 import { grantCourseEnrollment } from "@/lib/lms-enroll";
 import { paymentStatusAfterFailedDelivery, relationId } from "@/lib/payments/checkout";
@@ -203,7 +204,7 @@ async function sendReceipt(
 export async function fulfillSuccessfulPayment(
   payload: Payload,
   reference: string,
-  opts: { paid?: PaidAmount } = {},
+  opts: { paid?: PaidAmount; seatStore?: CohortSeatStore | null } = {},
 ) {
   const p = db(payload);
   const existing = await p.find({
@@ -239,14 +240,37 @@ export async function fulfillSuccessfulPayment(
   }
 
   try {
-    return await deliverPayment(payload, payment, reference);
+    return await deliverPayment(payload, payment, reference, opts);
   } catch (error) {
     await releaseClaim(payload, payment.id);
     throw error;
   }
 }
 
-async function deliverPayment(payload: Payload, payment: Record<string, unknown>, reference: string) {
+async function findPriorCohortEnrollment(p: DB, memberId: string, cohortId: string, txId?: string) {
+  const prior = await p.find({
+    collection: "enrollments",
+    limit: 1,
+    depth: 0,
+    where: {
+      and: [
+        { member: { equals: memberId } },
+        { cohort: { equals: cohortId } },
+        { status: { in: ["active", "paused"] } },
+      ],
+    },
+    overrideAccess: true,
+    ...(txId ? { req: { transactionID: txId } } : {}),
+  });
+  return prior.docs[0];
+}
+
+async function deliverPayment(
+  payload: Payload,
+  payment: Record<string, unknown>,
+  reference: string,
+  opts: { seatStore?: CohortSeatStore | null },
+) {
   const p = db(payload);
   const kind = String(payment.kind);
   const memberId = relId(payment.member);
@@ -254,37 +278,52 @@ async function deliverPayment(payload: Payload, payment: Record<string, unknown>
   if (kind === "cohort") {
     const cohortId = relId(payment.cohort);
     const cohort = await p.findByID({ collection: "cohorts", id: cohortId, depth: 0, overrideAccess: true });
-    const prior = await p.find({
-      collection: "enrollments",
-      limit: 1,
-      depth: 0,
-      where: {
-        and: [
-          { member: { equals: memberId } },
-          { cohort: { equals: cohortId } },
-          { status: { in: ["active", "paused"] } },
-        ],
-      },
-      overrideAccess: true,
+    const enrollmentData = {
+      member: Number(memberId),
+      offering: "cohort",
+      cohort: Number(cohortId),
+      payment: payment.id,
+      source: "paystack",
+      externalReference: reference,
+      status: "active",
+      startsAt: cohort.startsAt ?? undefined,
+      endsAt: cohort.endsAt ?? undefined,
+      classroomUrl: typeof cohort.meetingUrl === "string" && cohort.meetingUrl ? cohort.meetingUrl : undefined,
+    };
+    // Seat check and insert under a row lock on the cohort, so two payments
+    // finishing together cannot both take the last seat. A member who is
+    // already enrolled (for example staff-granted) takes no new seat.
+    let enrollment: Record<string, unknown> | undefined;
+    const store = opts.seatStore !== undefined ? opts.seatStore : payloadCohortSeatStore(payload);
+    const outcome = await withCohortSeat<Record<string, unknown>>(store, Number(cohortId), async (txId) => {
+      const prior = await findPriorCohortEnrollment(p, memberId, cohortId, txId);
+      return prior ?? p.create({ collection: "enrollments", data: enrollmentData, overrideAccess: true, req: { transactionID: txId } });
     });
-    const enrollment =
-      prior.docs[0] ??
-      (await p.create({
-        collection: "enrollments",
-        data: {
-          member: Number(memberId),
-          offering: "cohort",
-          cohort: Number(cohortId),
-          payment: payment.id,
-          source: "paystack",
-          externalReference: reference,
-          status: "active",
-          startsAt: cohort.startsAt ?? undefined,
-          endsAt: cohort.endsAt ?? undefined,
-          classroomUrl: typeof cohort.meetingUrl === "string" && cohort.meetingUrl ? cohort.meetingUrl : undefined,
-        },
-        overrideAccess: true,
-      }));
+    if (outcome.status === "enrolled") {
+      enrollment = outcome.value;
+    } else if (outcome.status === "seat_unavailable") {
+      // Full. Only a member who already holds a seat can still be linked.
+      enrollment = await findPriorCohortEnrollment(p, memberId, cohortId);
+      if (!enrollment) {
+        // The last seat went while this payment was in flight. Flag it for
+        // staff (no automatic Paystack refund); they refund or move the learner.
+        await p.update({
+          collection: "payments",
+          id: payment.id,
+          data: {
+            status: "needs_refund",
+            metadata: { ...paymentMeta(payment), seatUnavailable: true, cohortId: String(cohortId) },
+          },
+          overrideAccess: true,
+        });
+        return { ok: false as const, reason: "seat_unavailable" as const };
+      }
+    } else {
+      // No transaction support (not Postgres): plain check and insert.
+      enrollment =
+        (await findPriorCohortEnrollment(p, memberId, cohortId)) ??
+        (await p.create({ collection: "enrollments", data: enrollmentData, overrideAccess: true }));
+    }
     await p.update({
       collection: "payments",
       id: payment.id,
