@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pagePreviewUrl } from "./preview-url";
+import { livePreviewServerUrl, pagePreviewUrl } from "./preview-url";
 
 const req = (headers: Record<string, string>, url?: string) => ({
   headers: { get: (n: string) => headers[n.toLowerCase()] ?? null },
@@ -33,5 +33,19 @@ describe("pagePreviewUrl", () => {
   });
   it("ignores a request with an unusable host", () => {
     expect(pagePreviewUrl("x", { VERCEL_ENV: "preview", VERCEL_URL: "u.vercel.app" }, req({ host: "bad host" }))).toBe("https://u.vercel.app/preview/pages/x");
+  });
+});
+
+describe("livePreviewServerUrl", () => {
+  const origin = "https://pr-1.vercel.app";
+  it("targets the browser origin outside production, ignoring the site URL", () => {
+    expect(livePreviewServerUrl({ VERCEL_ENV: "preview", NEXT_PUBLIC_SITE_URL: SITE }, origin)).toBe(origin);
+    expect(livePreviewServerUrl({ NEXT_PUBLIC_SITE_URL: SITE }, origin)).toBe(origin);
+  });
+  it("targets the site URL in production", () => {
+    expect(livePreviewServerUrl({ VERCEL_ENV: "production", NEXT_PUBLIC_SITE_URL: `${SITE}/` }, origin)).toBe(SITE);
+  });
+  it("falls back to the browser origin in production without a site URL", () => {
+    expect(livePreviewServerUrl({ VERCEL_ENV: "production" }, origin)).toBe(origin);
   });
 });
