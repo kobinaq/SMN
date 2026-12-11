@@ -125,7 +125,7 @@ test.describe("marketing navigation and CTAs", () => {
     await expect(footer.getByRole("link", { name: "Mentors", exact: true })).toHaveCount(0);
     await expect(footer.getByRole("link", { name: "Contact", exact: true })).toHaveAttribute(
       "href",
-      "/partnerships",
+      "/contact",
     );
     await expect(footer.getByRole("link", { name: "Member sign in", exact: true })).toHaveAttribute(
       "href",
@@ -336,7 +336,7 @@ test.describe("marketing navigation and CTAs", () => {
     await page.goto("/apply");
     await expect(page.getByRole("heading", { name: /apply to the/i })).toBeVisible();
     await expect(page.getByText(/What happens next/i)).toBeVisible();
-    await expect(page.getByText(/after acceptance/i).first()).toBeVisible();
+    await expect(page.getByText(/confirm the fee and how to pay/i).first()).toBeVisible();
     await expect(page.getByLabel(/full name/i)).toBeVisible();
     await expect(page.getByRole("button", { name: /submit application/i })).toBeVisible();
     // Start date copy reads as a sentence whether or not a date is confirmed.
@@ -415,6 +415,11 @@ test.describe("marketing navigation and CTAs", () => {
     expect(sitemapBody).not.toContain("/programs/organisational-training");
     expect(sitemapBody).not.toContain("/connect");
     expect(sitemapBody).not.toContain("/events");
+    expect(sitemapBody, "/apply is not listed in the sitemap").not.toContain("/apply</loc>");
+    const applyHtml = await (await request.get("/apply")).text();
+    expect(applyHtml, "/apply is noindexed").toMatch(
+      /<meta[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex|<meta[^>]*content=["'][^"']*noindex[^"']*["'][^>]*name=["']robots["']/i,
+    );
     expect(sitemapBody).toContain("/resources</loc>");
     expect(sitemapBody).toContain("/partnerships</loc>");
     expect(sitemapBody).not.toContain("/connect/mentors");

@@ -3,6 +3,7 @@ import { withDefaultShareImages } from "@/lib/share-metadata";
 import Image from "next/image";
 import Link from "next/link";
 import { NewsletterForm } from "@/components/forms/NewsletterForm";
+import { EmptyProof } from "@/components/layout/EmptyProof";
 import { Band, Checklist, Masthead } from "@/components/site/kit";
 import { formatBlogDate, getBlogPosts } from "@/lib/blog";
 import {
@@ -80,7 +81,16 @@ export default async function ResourcesPage() {
               </li>
             ))}
           </ul>
-        ) : null}
+        ) : (
+          <div className="mt-12">
+            <EmptyProof
+              title="Articles are on the way"
+              body="We are preparing practical articles on social media marketing, strategy and AI. Subscribe below and we will let you know when the first ones are published."
+              href="#subscribe"
+              label="Get notified"
+            />
+          </div>
+        )}
       </Band>
 
       <Band id="tools">
@@ -105,7 +115,16 @@ export default async function ResourcesPage() {
               </li>
             ))}
           </ul>
-        ) : null}
+        ) : (
+          <div className="mt-12">
+            <EmptyProof
+              title="Tools are on the way"
+              body="Toolkits, checklists and templates are being prepared. Subscribe below and we will tell you when they are ready to download."
+              href="#subscribe"
+              label="Get notified"
+            />
+          </div>
+        )}
       </Band>
 
       <Band id="subscribe" tone="raised">
