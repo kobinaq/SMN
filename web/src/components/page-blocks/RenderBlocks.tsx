@@ -11,6 +11,7 @@ import { PartnerLogosBlock } from "./PartnerLogos";
 import { PricePanelBlock } from "./PricePanel";
 import { StepsBlock } from "./Steps";
 import { TextSectionBlock } from "./TextSection";
+import { BLOCK_ATTR, blockFieldPath } from "@/lib/page-blocks/click-to-edit";
 import type { PageBlock } from "./types";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -29,8 +30,12 @@ const renderers: Record<string, (props: any) => ReactNode | Promise<ReactNode>> 
   "price-panel": PricePanelBlock,
 };
 
-/** Renders a page layout. Unknown block types render nothing. */
-export function RenderBlocks({ blocks }: { blocks?: PageBlock[] | null }) {
+/**
+ * Renders a page layout. Unknown block types render nothing. `editable` (the staff
+ * preview route only) wraps each block with data attributes for click-to-edit;
+ * public pages never pass it, so their markup is unchanged.
+ */
+export function RenderBlocks({ blocks, editable = false }: { blocks?: PageBlock[] | null; editable?: boolean }) {
   if (!blocks?.length) return null;
   return (
     <>
@@ -41,7 +46,14 @@ export function RenderBlocks({ blocks }: { blocks?: PageBlock[] | null }) {
         void _type;
         void _id;
         const Render = Component as unknown as React.ComponentType<Record<string, unknown>>;
-        return <Render key={block.id ?? i} {...props} />;
+        const node = <Render key={block.id ?? i} {...props} />;
+        if (!editable) return node;
+        const attrs = { [BLOCK_ATTR.index]: i, [BLOCK_ATTR.type]: block.blockType, [BLOCK_ATTR.path]: blockFieldPath(i) };
+        return (
+          <div key={block.id ?? i} {...attrs}>
+            {node}
+          </div>
+        );
       })}
     </>
   );

@@ -17,6 +17,7 @@ export const Pages: CollectionConfig = {
       url: ({ data }) => pagePreviewUrl((data as { slug?: string } | undefined)?.slug),
       breakpoints: previewBreakpoints,
     },
+    components: { edit: { beforeDocumentControls: ["@/components/payload/ClickToEditBridge"] } },
     preview: (doc) => pagePreviewUrl((doc as { slug?: string } | undefined)?.slug),
   },
   access: {
