@@ -63,10 +63,13 @@ export type ProgramPayInput =
 
 /**
  * The pay target a public program page shows, or null to keep its current
- * CTA (Apply, Register interest, Enquire, Contact sales). The catalogue only
+ * CTA (Apply, Register interest, Enquire, Contact sales). Pass the server-side
+ * `paymentsAvailable()`: without it there is no target. The catalogue only
  * lists published courses and open cohorts, so a cohort here is already live.
  */
-export function programPayTarget(input: ProgramPayInput): PayTarget | null {
+export function programPayTarget(input: ProgramPayInput, paymentsAvailable: boolean): PayTarget | null {
+  // Paystack is not configured: show no pay button rather than one that returns a 503.
+  if (!paymentsAvailable) return null;
   switch (input.kind) {
     case "cohort": {
       const cohort = input.nextCohort;

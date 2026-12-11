@@ -18,21 +18,25 @@ describe("checkoutRequestBody", () => {
 describe("programPayTarget", () => {
   const cohort = { id: "3", price: 150000, currency: "GHS", seatsLeft: 4 };
   it("gives a priced open cohort a pay button", () => {
-    expect(programPayTarget({ kind: "cohort", nextCohort: cohort })).toEqual({ itemType: "cohort", itemId: "3", amount: 150000, currency: "GHS" });
+    expect(programPayTarget({ kind: "cohort", nextCohort: cohort }, true)).toEqual({ itemType: "cohort", itemId: "3", amount: 150000, currency: "GHS" });
   });
   it("keeps the current CTA for free, unpriced, full or missing cohorts", () => {
-    expect(programPayTarget({ kind: "cohort", nextCohort: { ...cohort, price: 0 } })).toBeNull();
-    expect(programPayTarget({ kind: "cohort", nextCohort: { ...cohort, price: null } })).toBeNull();
-    expect(programPayTarget({ kind: "cohort", nextCohort: { ...cohort, seatsLeft: 0 } })).toBeNull();
-    expect(programPayTarget({ kind: "cohort", nextCohort: null })).toBeNull();
+    expect(programPayTarget({ kind: "cohort", nextCohort: { ...cohort, price: 0 } }, true)).toBeNull();
+    expect(programPayTarget({ kind: "cohort", nextCohort: { ...cohort, price: null } }, true)).toBeNull();
+    expect(programPayTarget({ kind: "cohort", nextCohort: { ...cohort, seatsLeft: 0 } }, true)).toBeNull();
+    expect(programPayTarget({ kind: "cohort", nextCohort: null }, true)).toBeNull();
   });
   it("gives priced One-on-One a pay button and unpriced none", () => {
-    expect(programPayTarget({ kind: "one-on-one", oneOnOne: { price: 90000, currency: "GHS" } })).toMatchObject({ itemType: "one-on-one", amount: 90000 });
-    expect(programPayTarget({ kind: "one-on-one", oneOnOne: { price: null, currency: "GHS" } })).toBeNull();
-    expect(programPayTarget({ kind: "one-on-one", oneOnOne: { price: 0, currency: "GHS" } })).toBeNull();
+    expect(programPayTarget({ kind: "one-on-one", oneOnOne: { price: 90000, currency: "GHS" } }, true)).toMatchObject({ itemType: "one-on-one", amount: 90000 });
+    expect(programPayTarget({ kind: "one-on-one", oneOnOne: { price: null, currency: "GHS" } }, true)).toBeNull();
+    expect(programPayTarget({ kind: "one-on-one", oneOnOne: { price: 0, currency: "GHS" } }, true)).toBeNull();
+  });
+  it("hides every pay button when Paystack is not configured", () => {
+    expect(programPayTarget({ kind: "cohort", nextCohort: cohort }, false)).toBeNull();
+    expect(programPayTarget({ kind: "one-on-one", oneOnOne: { price: 90000, currency: "GHS" } }, false)).toBeNull();
   });
   it("never gives Specialized Marketing Workshops a pay button", () => {
-    expect(programPayTarget({ kind: "workshops" })).toBeNull();
+    expect(programPayTarget({ kind: "workshops" }, true)).toBeNull();
   });
 });
 
