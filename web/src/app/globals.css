@@ -279,6 +279,20 @@ header[data-tone="light"] {
   --near-black: var(--hero-ground);
 }
 
+/* Rule 8: the hero itself stays as it is on dev. These are the dev values of
+   the tokens the hero reads (eyebrow, both buttons, focus ring), so the Nov 2
+   palette elsewhere doesn't change it. */
+[data-hero] {
+  --baby-blue: #3fd1a6;
+  --accent: #174ea6;
+  --accent-strong: #174ea6;
+  --on-accent: #f7f9fc;
+  --inset: #e5e7eb;
+  --text-1: #202938;
+  --edge: color-mix(in srgb, #202938 18%, #e5e7eb);
+  --edge-strong: color-mix(in srgb, #202938 32%, #e5e7eb);
+}
+
 .grain {
   position: relative;
 }
@@ -595,7 +609,7 @@ button {
   color: var(--text-1);
 }
 
-/* Deep-blue band — the brand colour used as ground, not as an accent. */
+/* Deep-blue band. The brand color is the ground here, not an accent. */
 .band-blue {
   --canvas: #0a2f8f;
   --raised: #0d379f;

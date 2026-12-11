@@ -106,9 +106,18 @@ describe("block renderers", () => {
   });
 
   it("card-grid renders cards with links and skips an empty grid", async () => {
-    const out = await html([{ blockType: "card-grid", heading: "Cards", cards: [{ title: "A", text: "Alpha", link: { label: "Go", href: "/go" } }] }]);
+    const out = await html([
+      {
+        blockType: "card-grid",
+        heading: "Cards",
+        cards: [{ title: "A", meta: "Six weeks", text: "Alpha", link: { label: "Go", href: "/go" } }, { title: "B" }, { title: "C" }],
+      },
+    ]);
     expect(out).toContain("Alpha");
+    expect(out).toContain("Six weeks");
     expect(out).toContain('href="/go"');
+    // Three cards in two columns: the last one stretches so no empty tile shows.
+    expect(out).toContain("sm:col-span-2 lg:col-span-1");
     expect(await html([{ blockType: "card-grid", heading: "Empty", cards: [] }])).toBe("");
   });
 

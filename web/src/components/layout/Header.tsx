@@ -183,7 +183,6 @@ export function Header({ items, darkHomeHero = true }: HeaderProps = {}) {
               <MemberSignInIcon
                 href={cta.memberSignIn.href}
                 tooltipSide="top"
-                tone="ink"
                 onClick={() => trackEvent("member_signin_click", { location: "mobile_nav" })}
               />
             </div>
@@ -222,7 +221,7 @@ export function Header({ items, darkHomeHero = true }: HeaderProps = {}) {
         )}
       >
         {site.announcementBanner ? (
-          <div className="border-b border-edge-subtle bg-accent-strong/90 px-4 py-2 text-center text-xs text-text-2">
+          <div className="border-b border-edge-subtle bg-accent-strong/90 px-4 py-2 text-center text-xs text-on-accent">
             {site.announcementBanner}
           </div>
         ) : null}
@@ -304,7 +303,6 @@ export function Header({ items, darkHomeHero = true }: HeaderProps = {}) {
             <MemberSignInIcon
               href={cta.memberSignIn.href}
               tooltipAlign="end"
-              tone={tone}
               onClick={() => trackEvent("member_signin_click", { location: "header" })}
             />
           </div>

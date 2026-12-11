@@ -15,6 +15,8 @@ import {
   resourcesTools,
 } from "@/lib/pages/resources-hub";
 import { getResourceLibrary } from "@/lib/resources";
+import { gridFillSpan } from "@/lib/grid-fill";
+import { cn } from "@/lib/utils";
 
 export const revalidate = 60;
 
@@ -50,8 +52,11 @@ export default async function ResourcesPage() {
         <Checklist className="mt-8 max-w-xl" items={resourcesArticles.categories} />
         {posts.length > 0 ? (
           <ul className="mt-12 grid gap-px overflow-hidden border border-edge-subtle bg-edge-subtle md:grid-cols-2">
-            {posts.map((post) => (
-              <li key={post.slug} className="bg-canvas transition-colors hover:bg-raised">
+            {posts.map((post, index) => (
+              <li
+                key={post.slug}
+                className={cn("bg-canvas transition-colors hover:bg-raised", gridFillSpan(index, posts.length, { md: 2 }))}
+              >
                 <Link href={`/resources/${post.slug}`} className="group flex h-full flex-col">
                   {post.cover ? (
                     <div className="relative aspect-[16/10] overflow-hidden bg-inset">
@@ -98,8 +103,11 @@ export default async function ResourcesPage() {
         <p className="mt-4 max-w-3xl text-base leading-relaxed text-text-2">{resourcesTools.lede}</p>
         {tools.length > 0 ? (
           <ul className="mt-12 grid gap-px overflow-hidden border border-edge-subtle bg-edge-subtle md:grid-cols-2">
-            {tools.map((item) => (
-              <li key={item.slug} className="bg-canvas p-7 transition-colors hover:bg-raised sm:p-8">
+            {tools.map((item, index) => (
+              <li
+                key={item.slug}
+                className={cn("bg-canvas p-7 transition-colors hover:bg-raised sm:p-8", gridFillSpan(index, tools.length, { md: 2 }))}
+              >
                 <h3 className="font-display text-2xl text-text-1">{item.title}</h3>
                 {item.type ? <p className="mt-2 text-sm text-text-3">{item.type}</p> : null}
                 {item.description ? (

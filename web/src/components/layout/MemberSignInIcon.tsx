@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useState } from "react";
 import { UserCircle } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
-import type { HeaderTone } from "@/lib/header-chrome";
 
 const LABEL = "Member sign in";
 
@@ -26,7 +25,6 @@ export function MemberSignInIcon({
   className?: string;
   tooltipSide?: "bottom" | "top";
   tooltipAlign?: "center" | "end";
-  tone?: HeaderTone;
 }) {
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);

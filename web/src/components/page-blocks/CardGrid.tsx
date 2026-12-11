@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Band, SectionHead } from "@/components/site/kit";
 import { ArrowUpRight } from "@/components/ui/icons";
+import { cn } from "@/lib/utils";
+import { gridFillSpan, type GridColumns } from "@/lib/grid-fill";
 import { Picture, isExternal, safeHref } from "./helpers";
 import type { LinkData, MediaRef } from "./types";
 
@@ -12,6 +14,12 @@ const columns = {
   approaches: "sm:grid-cols-2",
   audiences: "sm:grid-cols-2 lg:grid-cols-4",
 } as const;
+
+const fill: Record<keyof typeof columns, GridColumns> = {
+  "program-types": { sm: 2, lg: 3 },
+  approaches: { sm: 2 },
+  audiences: { sm: 2, lg: 4 },
+};
 
 /** Tiles joined by hairlines, the same grid as the home Learning offerings. `meta` is a plain line under the title, not an eyebrow. */
 export function CardGridBlock({ heading, intro, variant = "program-types", cards }: Props) {
@@ -26,7 +34,13 @@ export function CardGridBlock({ heading, intro, variant = "program-types", cards
         {cards.map((card, i) => {
           const href = safeHref(card.link?.href);
           return (
-            <li key={i} className="group flex flex-col bg-canvas transition-colors hover:bg-raised">
+            <li
+              key={i}
+              className={cn(
+                "group flex flex-col bg-canvas transition-colors hover:bg-raised",
+                gridFillSpan(i, cards.length, fill[variant] ?? fill["program-types"]),
+              )}
+            >
               <Picture
                 media={card.image}
                 preset={card.imagePreset}

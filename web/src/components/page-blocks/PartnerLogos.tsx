@@ -14,7 +14,7 @@ export function PartnerLogosBlock({ heading, partners }: { heading?: string; par
       <ul className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
         {shown.map((p, i) => {
           const href = safeHref(p.url);
-          const logo = <Picture media={p.logo} className="aspect-[3/2] bg-transparent" />;
+          const logo = <Picture media={p.logo} className="aspect-[3/2] border-0 bg-transparent" />;
           return (
             <li key={i} aria-label={p.name}>
               {href ? (
