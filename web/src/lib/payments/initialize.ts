@@ -4,7 +4,8 @@
  * Any amount the client sends is ignored.
  */
 import { z } from "zod";
-import { numericId } from "@/lib/payments/checkout";
+import { numericId, relationId } from "@/lib/payments/checkout";
+import { withCheckoutLock, type CheckoutLockStore } from "@/lib/payments/checkout-lock";
 import {
   cohortOffer,
   eventOffer,
@@ -27,10 +28,22 @@ export type CheckoutDB = {
   count(args: Doc): Promise<{ totalDocs: number }>;
 };
 
+/**
+ * An `initialized` payment younger than this is still a live checkout, so a
+ * repeat request (double click, second tab) gets the same Paystack link back.
+ * Older ones are treated as abandoned and a fresh checkout is created.
+ */
+export const PENDING_CHECKOUT_REUSE_MS = 30 * 60 * 1000;
+
+const PAYSTACK_CHECKOUT_BASE = "https://checkout.paystack.com";
+
 export type CheckoutDeps = {
   db: CheckoutDB;
   member: { id: string | number; email: string };
   eventsOn: boolean;
+  /** Per member and item lock. Null (tests, no transactions) runs without one. */
+  lock?: CheckoutLockStore | null;
+  now?: () => number;
   site: string;
   newReference: (prefix: string) => string;
   newTicketCode: () => string;
@@ -87,7 +100,7 @@ type Prepared = {
   paymentLinks: Doc;
   metadata: Doc;
   /** Runs after Paystack accepts the checkout, before the payment row is saved. */
-  beforeSave?: (reference: string) => Promise<Doc>;
+  beforeSave?: (reference: string, txArgs: Doc) => Promise<Doc>;
 };
 
 async function prepare(item: CheckoutItem, deps: CheckoutDeps): Promise<Prepared | CheckoutResult> {
@@ -192,7 +205,7 @@ async function prepare(item: CheckoutItem, deps: CheckoutDeps): Promise<Prepared
       callbackPath: "/app/events/tickets",
       paymentLinks: { kind: "event", event: itemId },
       metadata: { kind: "event", eventId: String(itemId) },
-      beforeSave: async (reference) => {
+      beforeSave: async (reference, txArgs) => {
         const registration = await db.create({
           collection: "event-registrations",
           data: {
@@ -205,6 +218,7 @@ async function prepare(item: CheckoutItem, deps: CheckoutDeps): Promise<Prepared
             registeredAt: new Date().toISOString(),
           },
           overrideAccess: true,
+          ...txArgs,
         });
         return { eventRegistration: numericId(registration.id) };
       },
@@ -225,38 +239,125 @@ async function prepare(item: CheckoutItem, deps: CheckoutDeps): Promise<Prepared
   };
 }
 
+const LINK_FIELDS = ["cohort", "event", "course"] as const;
+
+/** Stable key for the member + item pair, used for the lock and the reuse lookup. */
+function checkoutKey(memberId: number, prepared: Prepared): string {
+  const links = prepared.paymentLinks;
+  const ids = LINK_FIELDS.map((field) => (links[field] ? `${field}:${relationId(links[field])}` : "")).filter(Boolean);
+  return `pay:${memberId}:${String(links.kind)}:${ids.join(",")}`;
+}
+
+/** The authorization URL for a stored payment, or null if it cannot be rebuilt. */
+function storedAuthorizationUrl(payment: Doc): string | null {
+  const meta = payment.metadata;
+  const saved = meta && typeof meta === "object" ? (meta as Doc).authorizationUrl : undefined;
+  if (typeof saved === "string" && saved) return saved;
+  const code = typeof payment.paystackAccessCode === "string" ? payment.paystackAccessCode : "";
+  return code ? `${PAYSTACK_CHECKOUT_BASE}/${encodeURIComponent(code)}` : null;
+}
+
+/** A live `initialized` payment for this member and item at the same price, if any. */
+async function findPendingPayment(
+  db: CheckoutDB,
+  memberId: number,
+  prepared: Prepared,
+  nowMs: number,
+  txArgs: Doc,
+): Promise<Doc | null> {
+  const links = prepared.paymentLinks;
+  const cutoff = nowMs - PENDING_CHECKOUT_REUSE_MS;
+  const and: Doc[] = [
+    { member: { equals: memberId } },
+    { kind: { equals: links.kind } },
+    { status: { equals: "initialized" } },
+    { createdAt: { greater_than: new Date(cutoff).toISOString() } },
+  ];
+  for (const field of LINK_FIELDS) if (links[field]) and.push({ [field]: { equals: numericId(links[field]) } });
+  const found = await db.find({
+    collection: "payments",
+    where: { and },
+    sort: "-createdAt",
+    limit: 5,
+    depth: 0,
+    overrideAccess: true,
+    ...txArgs,
+  });
+  // Re-check in code too: the where clause is the fast path, this is the rule.
+  return (
+    found.docs.find((payment) => {
+      if (payment.status !== "initialized" || payment.kind !== links.kind) return false;
+      if (numericId(payment.member) !== memberId) return false;
+      for (const field of LINK_FIELDS) {
+        if (links[field] && numericId(payment[field]) !== numericId(links[field])) return false;
+      }
+      const created = Date.parse(String(payment.createdAt ?? ""));
+      if (!Number.isFinite(created) || created <= cutoff) return false;
+      // A price change since then means the old checkout would charge the wrong amount.
+      if (Number(payment.amount) !== prepared.offer.amount) return false;
+      if (String(payment.currency || "GHS").toUpperCase() !== prepared.offer.currency.toUpperCase()) return false;
+      return typeof payment.paystackReference === "string" && storedAuthorizationUrl(payment) !== null;
+    }) ?? null
+  );
+}
+
 export async function startCheckout(item: CheckoutItem, deps: CheckoutDeps): Promise<CheckoutResult> {
   if (!deps.member.email) return fail(400, "Member email is required for checkout.");
   const prepared = await prepare(item, deps);
   if ("status" in prepared) return prepared;
 
-  const reference = deps.newReference(prepared.prefix);
-  const callbackUrl = `${deps.site}${prepared.callbackPath}?reference=${encodeURIComponent(reference)}`;
-  const init = await deps.paystackInitialize({
-    email: deps.member.email,
-    amount: prepared.offer.amount,
-    currency: prepared.offer.currency,
-    reference,
-    callbackUrl,
-    metadata: { ...prepared.metadata, memberId: String(deps.member.id) },
-  });
-  const extra = prepared.beforeSave ? await prepared.beforeSave(init.reference) : {};
+  const memberId = numericId(deps.member.id);
+  // One checkout at a time per member and item: a concurrent request waits
+  // here, then finds the payment the first one created and reuses it.
+  return withCheckoutLock(deps.lock ?? null, checkoutKey(memberId, prepared), async (txId) => {
+    const txArgs: Doc = txId ? { req: { transactionID: txId } } : {};
+    const nowMs = (deps.now ?? Date.now)();
 
-  await deps.db.create({
-    collection: "payments",
-    data: {
-      ...prepared.paymentLinks,
-      ...extra,
-      member: numericId(deps.member.id),
+    const pending = await findPendingPayment(deps.db, memberId, prepared, nowMs, txArgs);
+    if (pending) {
+      return {
+        status: 200,
+        body: {
+          ok: true,
+          authorizationUrl: storedAuthorizationUrl(pending),
+          reference: String(pending.paystackReference),
+          reused: true,
+        },
+      } satisfies CheckoutResult;
+    }
+
+    const reference = deps.newReference(prepared.prefix);
+    const callbackUrl = `${deps.site}${prepared.callbackPath}?reference=${encodeURIComponent(reference)}`;
+    const init = await deps.paystackInitialize({
+      email: deps.member.email,
       amount: prepared.offer.amount,
       currency: prepared.offer.currency,
-      status: "initialized",
-      paystackReference: init.reference,
-      paystackAccessCode: init.accessCode,
-      metadata: { callbackUrl },
-    },
-    overrideAccess: true,
-  });
+      reference,
+      callbackUrl,
+      metadata: { ...prepared.metadata, memberId: String(deps.member.id) },
+    });
+    const extra = prepared.beforeSave ? await prepared.beforeSave(init.reference, txArgs) : {};
 
-  return { status: 200, body: { ok: true, authorizationUrl: init.authorizationUrl, reference: init.reference } };
+    await deps.db.create({
+      collection: "payments",
+      data: {
+        ...prepared.paymentLinks,
+        ...extra,
+        member: memberId,
+        amount: prepared.offer.amount,
+        currency: prepared.offer.currency,
+        status: "initialized",
+        paystackReference: init.reference,
+        paystackAccessCode: init.accessCode,
+        metadata: { callbackUrl, authorizationUrl: init.authorizationUrl },
+      },
+      overrideAccess: true,
+      ...txArgs,
+    });
+
+    return {
+      status: 200,
+      body: { ok: true, authorizationUrl: init.authorizationUrl, reference: init.reference },
+    } satisfies CheckoutResult;
+  });
 }

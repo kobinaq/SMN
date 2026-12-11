@@ -2,6 +2,7 @@ import type { Metadata, ResolvingMetadata } from "next";
 import { PayButton } from "@/components/payments/PayButton";
 import { ProgramDetail, ProgramFacts, type ProgramFact } from "@/components/programs/ProgramBlocks";
 import { programPayTarget } from "@/lib/payments/pay-client";
+import { paymentsAvailable } from "@/lib/payments/paystack";
 import { seoTitle } from "@/lib/brand";
 import { oneOnOneProgram } from "@/lib/pages/programs";
 import { priceLabel } from "@/lib/programs/display";
@@ -34,7 +35,7 @@ export default async function OneOnOnePage() {
   }
 
   // Priced: pay online. Unpriced: the enquiry form below stays the only CTA.
-  const pay = programPayTarget({ kind: "one-on-one", oneOnOne: data });
+  const pay = programPayTarget({ kind: "one-on-one", oneOnOne: data }, paymentsAvailable());
 
   return (
     <ProgramDetail

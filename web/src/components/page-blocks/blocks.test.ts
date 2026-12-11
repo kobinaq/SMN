@@ -8,6 +8,9 @@ vi.mock("@/lib/programs/catalogue", () => ({ getProgramsCatalogue: vi.fn() }));
 import { getProgramsCatalogue } from "@/lib/programs/catalogue";
 import { RenderBlocks } from "./RenderBlocks";
 
+vi.mock("@/lib/payments/paystack", () => ({ paymentsAvailable: vi.fn(() => false) }));
+import { paymentsAvailable } from "@/lib/payments/paystack";
+
 const mockCatalogue = vi.mocked(getProgramsCatalogue);
 
 const course = (over: Record<string, unknown> = {}) => ({
@@ -224,6 +227,23 @@ describe("price-panel", () => {
     catalogue([], oneOnOne(90000));
     const out = await html([{ blockType: "price-panel", product: "one-on-one" }]);
     expect(out).toContain("GH₵900");
+    expect(out).toContain("Enquire");
+  });
+
+  it("priced one-on-one with payments on: Pay and book plus a secondary Enquire link", async () => {
+    vi.mocked(paymentsAvailable).mockReturnValue(true);
+    catalogue([], oneOnOne(90000));
+    const out = await html([{ blockType: "price-panel", product: "one-on-one" }]);
+    expect(out).toContain("Pay and book");
+    expect(out).toContain("GH₵900");
+    expect(out).toMatch(/<a [^>]*href="\/contact\?type=one-on-one-training"[^>]*>Enquire<\/a>/);
+    vi.mocked(paymentsAvailable).mockReturnValue(false);
+  });
+
+  it("priced one-on-one with payments off: Enquire only, no Pay button", async () => {
+    catalogue([], oneOnOne(90000));
+    const out = await html([{ blockType: "price-panel", product: "one-on-one" }]);
+    expect(out).not.toContain("Pay and book");
     expect(out).toContain("Enquire");
   });
 

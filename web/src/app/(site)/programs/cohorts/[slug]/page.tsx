@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { PayButton } from "@/components/payments/PayButton";
 import { ProgramDetail, ProgramFacts, type ProgramFact } from "@/components/programs/ProgramBlocks";
 import { programPayTarget } from "@/lib/payments/pay-client";
+import { paymentsAvailable } from "@/lib/payments/paystack";
 import { seoTitle } from "@/lib/brand";
 import { coursePrice, nextCohortLine, priceLabel, seatsLeftLine } from "@/lib/programs/display";
 import {
@@ -50,7 +51,7 @@ export default async function CoursePage({ params }: Props) {
   ];
 
   // Priced open cohort: pay online. Unpriced or free: Apply / Register interest as before.
-  const pay = programPayTarget({ kind: "cohort", nextCohort: row.nextCohort });
+  const pay = programPayTarget({ kind: "cohort", nextCohort: row.nextCohort }, paymentsAvailable());
 
   return (
     <ProgramDetail
