@@ -16,7 +16,6 @@ const staticRoutes = [
   "/resources",
   "/partnerships",
   ...(agencyEnabled ? ["/agency"] : []),
-  "/apply",
   "/contact",
   "/privacy",
   "/terms",

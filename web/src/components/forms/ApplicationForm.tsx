@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { applicationFieldErrors, type ApplicationFieldErrors } from "@/lib/forms/application-validation";
 import { useTurnstile } from "@/components/forms/TurnstileWidget";
 import { Select } from "@/components/ui/Select";
 import { publicFormErrorMessage } from "@/lib/turnstile-client";
@@ -18,9 +19,8 @@ export function ApplicationForm({
 }) {
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
-  const [levelError, setLevelError] = useState("");
+  const [errors, setErrors] = useState<ApplicationFieldErrors>({});
   const [submittedKey, setSubmittedKey] = useState("");
-  const levelErrorId = "apply-level-error";
   const turnstile = useTurnstile();
 
   useEffect(() => {
@@ -29,17 +29,23 @@ export function ApplicationForm({
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!turnstile.ready) return;
     setStatus("loading");
     setMessage("");
-    setLevelError("");
+    setErrors({});
 
     const form = e.currentTarget;
     const data = Object.fromEntries(new FormData(form).entries());
-    // noValidate skips native required bubbles; required Selects need a manual check.
-    if (!String(data.level || "").trim()) {
-      setStatus("error");
-      setLevelError("Select an experience level.");
+    // noValidate skips native required bubbles, so every required field is checked here.
+    const values: Record<string, string> = {};
+    for (const [key, value] of Object.entries(data)) values[key] = String(value);
+    const fieldErrors = applicationFieldErrors(values, { requireCourse: cohorts.length > 1 });
+    if (Object.keys(fieldErrors).length) {
+      setErrors(fieldErrors);
+      setStatus("idle");
+      return;
+    }
+    if (!turnstile.ready) {
+      setStatus("idle");
       return;
     }
     const dedupeKey = `${String(data.email || "").toLowerCase()}::${String(data.name || "")}`;
@@ -79,6 +85,13 @@ export function ApplicationForm({
       trackEvent("application_error", { location: "apply_page" });
     }
   }
+
+  const fieldError = (key: string) =>
+    errors[key] ? (
+      <p id={`apply-${key}-error`} className="mt-1.5 text-sm text-danger" role="alert">
+        {errors[key]}
+      </p>
+    ) : null;
 
   const field =
     "field w-full border border-edge-subtle bg-inset px-4 py-3.5 text-text-1 placeholder:text-text-3 sm:py-3";
@@ -124,7 +137,7 @@ export function ApplicationForm({
           <label className="mb-1.5 block text-xs text-text-3" htmlFor="apply-course">
             Which program?
           </label>
-          <Select id="apply-course" className={cn(field, "bg-raised")} name="course" required defaultValue="">
+          <Select id="apply-course" className={cn(field, "bg-raised")} name="course" required defaultValue="" aria-invalid={errors.course ? true : undefined} aria-describedby={errors.course ? "apply-course-error" : undefined}>
             <option value="" disabled>
               Select a program
             </option>
@@ -134,6 +147,7 @@ export function ApplicationForm({
               </option>
             ))}
           </Select>
+          {fieldError("course")}
         </div>
       ) : cohorts.length === 1 ? (
         <input type="hidden" name="course" value={String(cohorts[0].id)} />
@@ -151,7 +165,10 @@ export function ApplicationForm({
             minLength={2}
             placeholder="Full name"
             autoComplete="name"
+            aria-invalid={errors.name ? true : undefined}
+            aria-describedby={errors.name ? "apply-name-error" : undefined}
           />
+          {fieldError("name")}
         </div>
         <div>
           <label className="mb-1.5 block text-xs text-text-3" htmlFor="apply-email">
@@ -166,7 +183,10 @@ export function ApplicationForm({
             placeholder="Email"
             autoComplete="email"
             inputMode="email"
+            aria-invalid={errors.email ? true : undefined}
+            aria-describedby={errors.email ? "apply-email-error" : undefined}
           />
+          {fieldError("email")}
         </div>
         <div>
           <label className="mb-1.5 block text-xs text-text-3" htmlFor="apply-phone">
@@ -180,7 +200,10 @@ export function ApplicationForm({
             placeholder="WhatsApp / phone"
             autoComplete="tel"
             inputMode="tel"
+            aria-invalid={errors.phone ? true : undefined}
+            aria-describedby={errors.phone ? "apply-phone-error" : undefined}
           />
+          {fieldError("phone")}
         </div>
         <div>
           <label className="mb-1.5 block text-xs text-text-3" htmlFor="apply-country">
@@ -193,13 +216,19 @@ export function ApplicationForm({
             required
             placeholder="City / Country"
             autoComplete="address-level2"
+            aria-invalid={errors.country ? true : undefined}
+            aria-describedby={errors.country ? "apply-country-error" : undefined}
           />
+          {fieldError("country")}
         </div>
         <div>
           <label className="mb-1.5 block text-xs text-text-3" htmlFor="apply-role">
             Current role
           </label>
-          <input id="apply-role" className={field} name="role" required placeholder="Current role" />
+          <input id="apply-role" className={field} name="role" required placeholder="Current role" aria-invalid={errors.role ? true : undefined}
+            aria-describedby={errors.role ? "apply-role-error" : undefined}
+          />
+          {fieldError("role")}
         </div>
         <div>
           <label id="apply-level-label" className="mb-1.5 block text-xs text-text-3" htmlFor="apply-level">
@@ -212,9 +241,9 @@ export function ApplicationForm({
             required
             defaultValue=""
             aria-labelledby="apply-level-label"
-            aria-invalid={levelError ? true : undefined}
-            aria-describedby={levelError ? levelErrorId : undefined}
-            onChange={() => setLevelError("")}
+            aria-invalid={errors.level ? true : undefined}
+            aria-describedby={errors.level ? "apply-level-error" : undefined}
+            onChange={() => setErrors((prev) => ({ ...prev, level: undefined }))}
           >
             <option value="" disabled>
               Experience level
@@ -225,9 +254,9 @@ export function ApplicationForm({
               </option>
             ))}
           </Select>
-          {levelError ? (
-            <p id={levelErrorId} className="mt-1.5 text-sm text-danger" role="alert">
-              {levelError}
+          {errors.level ? (
+            <p id="apply-level-error" className="mt-1.5 text-sm text-danger" role="alert">
+              {errors.level}
             </p>
           ) : null}
         </div>
@@ -267,7 +296,10 @@ export function ApplicationForm({
           required
           minLength={20}
           placeholder="What do you want from this cohort?"
+        aria-invalid={errors.goals ? true : undefined}
+          aria-describedby={errors.goals ? "apply-goals-error" : undefined}
         />
+        {fieldError("goals")}
       </div>
       <div>
         <label className="mb-1.5 block text-xs text-text-3" htmlFor="apply-source">

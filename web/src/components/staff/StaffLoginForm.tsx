@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { loginFieldErrors, type FieldErrors } from "@/lib/auth/form-validation";
 import { Button } from "@/components/ui/Button";
 
 const field =
@@ -17,9 +18,16 @@ export function StaffLoginForm({ bootstrap }: { bootstrap: boolean }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
+    const empty = loginFieldErrors({ email, password, name, requireName: bootstrap });
+    setFieldErrors(empty);
+    if (Object.keys(empty).length) {
+      setError("");
+      return;
+    }
     setBusy(true);
     setError("");
     try {
@@ -41,11 +49,12 @@ export function StaffLoginForm({ bootstrap }: { bootstrap: boolean }) {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-4">
+    <form onSubmit={submit} noValidate className="space-y-4">
       {bootstrap ? (
         <label className="block text-sm text-text-2">
           Full name
-          <input className={field} value={name} onChange={(event) => setName(event.target.value)} required minLength={2} />
+          <input className={field} value={name} onChange={(event) => setName(event.target.value)} aria-invalid={Boolean(fieldErrors.name) || undefined} />
+            {fieldErrors.name ? <span className="mt-1 block text-sm text-danger" role="alert">{fieldErrors.name}</span> : null}
         </label>
       ) : null}
       <label className="block text-sm text-text-2">
@@ -58,7 +67,9 @@ export function StaffLoginForm({ bootstrap }: { bootstrap: boolean }) {
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           required
+          aria-invalid={Boolean(fieldErrors.email) || undefined}
         />
+        {fieldErrors.email ? <span className="mt-1 block text-sm text-danger" role="alert">{fieldErrors.email}</span> : null}
       </label>
       <label className="block text-sm text-text-2">
         Password
@@ -71,7 +82,9 @@ export function StaffLoginForm({ bootstrap }: { bootstrap: boolean }) {
           onChange={(event) => setPassword(event.target.value)}
           required
           minLength={bootstrap ? 10 : 1}
+          aria-invalid={Boolean(fieldErrors.password) || undefined}
         />
+        {fieldErrors.password ? <span className="mt-1 block text-sm text-danger" role="alert">{fieldErrors.password}</span> : null}
       </label>
       {!bootstrap ? (
         <div className="flex justify-end">
