@@ -9,8 +9,8 @@ const code = readFileSync(new URL(`./${name}.ts`, import.meta.url), "utf8")
   .replace(/^\s*(--|\/\/).*$/gm, "");
 
 describe("rate_limit_hits migration", () => {
-  it("is registered last", () => {
-    expect(migrations.at(-1)?.name).toBe(name);
+  it("is registered", () => {
+    expect(migrations.some((m) => m.name === name)).toBe(true);
   });
 
   it("is additive and idempotent", () => {
@@ -23,7 +23,7 @@ describe("rate_limit_hits migration", () => {
   });
 
   it("has a no-op down", async () => {
-    const migration = migrations.at(-1)!;
+    const migration = migrations.find((m) => m.name === name)!;
     await expect(migration.down({} as never)).resolves.toBeUndefined();
   });
 });

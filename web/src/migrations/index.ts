@@ -17,6 +17,7 @@ import * as migration_20261122_122558_phase_2d_page_editor from './20261122_1225
 import * as migration_20261122_125035_phase_2e_cms_pages_category_value from './20261122_125035_phase_2e_cms_pages_category_value';
 import * as migration_20261122_125036_phase_2e_category_rows from './20261122_125036_phase_2e_category_rows';
 import * as migration_20261207_130000_rate_limit_hits from './20261207_130000_rate_limit_hits';
+import * as migration_20261211_120000_payments_handled from './20261211_120000_payments_handled';
 
 export const migrations = [
   {
@@ -113,5 +114,10 @@ export const migrations = [
     up: migration_20261207_130000_rate_limit_hits.up,
     down: migration_20261207_130000_rate_limit_hits.down,
     name: '20261207_130000_rate_limit_hits'
+  },
+  {
+    up: migration_20261211_120000_payments_handled.up,
+    down: migration_20261211_120000_payments_handled.down,
+    name: '20261211_120000_payments_handled'
   },
 ];

@@ -54,6 +54,9 @@ export default async function StaffAppLayout({ children }: { children: React.Rea
   if (canStaff(staff, "content", "support", "analyst")) {
     links.push({ href: "/staff/enquiries", label: "Enquiries" });
   }
+  if (canStaff(staff, "support", "analyst")) {
+    links.push({ href: "/staff/payments", label: "Payments" }, { href: "/staff/enrollments", label: "Enrollments" });
+  }
 
   if (canStaff(staff, "content", "analyst")) {
     links.push(
