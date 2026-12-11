@@ -85,9 +85,9 @@ export async function paystackVerify(reference: string) {
   return body.data;
 }
 
-/** Verify Paystack webhook signature (x-paystack-signature). */
+/** Verify Paystack webhook signature: HMAC SHA512 of the raw body with PAYSTACK_SECRET_KEY. */
 export function verifyPaystackWebhookSignature(rawBody: string, signature: string | null) {
-  const secret = process.env.PAYSTACK_WEBHOOK_SECRET?.trim() || process.env.PAYSTACK_SECRET_KEY?.trim();
+  const secret = process.env.PAYSTACK_SECRET_KEY?.trim();
   if (!secret || !signature) return false;
   const hash = createHmac("sha512", secret).update(rawBody).digest("hex");
   try {

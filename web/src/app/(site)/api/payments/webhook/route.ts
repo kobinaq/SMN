@@ -1,28 +1,20 @@
 import { getPayloadClient } from "@/lib/payload";
 import { fulfillSuccessfulPayment } from "@/lib/payments/fulfill";
 import { verifyPaystackWebhookSignature } from "@/lib/payments/paystack";
+import { handlePaystackWebhook } from "@/lib/payments/webhook";
 
+/** Set this URL in the Paystack dashboard: <site>/api/payments/webhook */
 export async function POST(request: Request) {
   const rawBody = await request.text();
-  const signature = request.headers.get("x-paystack-signature");
-  if (!verifyPaystackWebhookSignature(rawBody, signature)) {
-    return Response.json({ error: "Invalid signature." }, { status: 401 });
-  }
-
   try {
-    const event = JSON.parse(rawBody) as {
-      event?: string;
-      data?: { reference?: string; status?: string };
-    };
-
-    if (event.event === "charge.success" && event.data?.reference) {
-      const payload = await getPayloadClient();
-      await fulfillSuccessfulPayment(payload, event.data.reference);
-    }
-
-    return Response.json({ ok: true });
+    const result = await handlePaystackWebhook(rawBody, request.headers.get("x-paystack-signature"), {
+      verifySignature: verifyPaystackWebhookSignature,
+      fulfill: async (reference, paid) => fulfillSuccessfulPayment(await getPayloadClient(), reference, { paid }),
+    });
+    return Response.json(result.body, { status: result.status });
   } catch (error) {
-    console.error("[payments-webhook]", error);
+    // 500 makes Paystack retry; fulfillment released its claim, so a retry is safe.
+    console.error("[payments-webhook]", error instanceof Error ? error.message : "failed");
     return Response.json({ error: "Webhook processing failed." }, { status: 500 });
   }
 }
