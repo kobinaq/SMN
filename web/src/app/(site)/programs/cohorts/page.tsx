@@ -32,7 +32,7 @@ export default async function CohortsPage() {
         lede="Structured, practical programs that run in cohorts. Pick a program to see its next cohort."
       />
       <Band>
-        <ul className="grid gap-px overflow-hidden border border-edge-subtle bg-edge-subtle sm:grid-cols-2">
+        <ul className="grid gap-px overflow-hidden border border-edge-subtle bg-edge-subtle empty:hidden sm:grid-cols-2">
           {rows.map((row, index) => {
             const { price, currency } = coursePrice(row);
             const seats = seatsLeftLine(row.nextCohort);
@@ -54,7 +54,7 @@ export default async function CohortsPage() {
                 </dl>
                 <Link
                   href={courseHref(row.course.slug)}
-                  className="mt-5 inline-flex min-h-11 items-center text-sm font-medium text-accent underline-offset-2 hover:underline"
+                  className="mt-auto inline-flex min-h-11 items-center pt-5 text-sm font-medium text-accent underline-offset-2 hover:underline"
                 >
                   View program details
                 </Link>
