@@ -44,3 +44,21 @@ export function blockLabel(blockType: string): string {
   const words = blockType.replace(/-/g, " ").trim();
   return words ? words.charAt(0).toUpperCase() + words.slice(1) : "Block";
 }
+
+const FOCUSABLE = "input,textarea,select,[contenteditable]:not([contenteditable=false])";
+
+/** First field in a block row a person can type into. Skips hidden, disabled, readonly and collapsed inputs, including the block name. */
+export function firstFocusableField(root: HTMLElement): HTMLElement | null {
+  const candidates = root.matches(FOCUSABLE) ? [root] : Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE));
+  return (
+    candidates.find((el) => {
+      const input = el as HTMLInputElement;
+      if (input.type === "hidden" || input.disabled || input.readOnly) return false;
+      if (el.closest("[hidden],[aria-hidden=true],.collapsible--collapsed,.collapsible__content[hidden]")) return false;
+      if (el.closest(".array-field__row-header, .blocks-field__block-header, [class*='blockName'], [class*='block-name']")) return false;
+      if (/blockName$/.test(input.name || "") || /blockName$/.test(el.id || "")) return false;
+      const style = getComputedStyle(el);
+      return style.display !== "none" && style.visibility !== "hidden";
+    }) ?? null
+  );
+}

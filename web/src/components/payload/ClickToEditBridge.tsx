@@ -7,16 +7,10 @@ import {
   type PreviewToAdmin,
   adminFieldId,
   adminRowId,
+  firstFocusableField,
   isTrustedMessage,
   isValidFieldPath,
 } from "@/lib/page-blocks/click-to-edit";
-
-function focusIn(root: HTMLElement) {
-  const target = root.matches("input,textarea,select,[contenteditable]")
-    ? root
-    : root.querySelector<HTMLElement>("input:not([type=hidden]),textarea,select,[contenteditable=true]");
-  target?.focus({ preventScroll: true });
-}
 
 function reveal(index: number, fieldPath: string) {
   const row = document.getElementById(adminRowId(index));
@@ -24,11 +18,11 @@ function reveal(index: number, fieldPath: string) {
   // Expand a collapsed block row before looking for the field.
   const collapsed = row.querySelector<HTMLElement>(".collapsible--collapsed .collapsible__toggle, .collapsible--collapsed [class*='toggle']");
   if (row.querySelector(".collapsible--collapsed") && collapsed) collapsed.click();
-  const find = () => document.getElementById(adminFieldId(fieldPath)) ?? row;
   requestAnimationFrame(() => {
-    const el = find();
+    const el = document.getElementById(adminFieldId(fieldPath)) ?? row;
     el.scrollIntoView({ block: "center", behavior: "smooth" });
-    focusIn(el);
+    // The block's own id can resolve to its hidden name input, so search the whole row.
+    (firstFocusableField(el) ?? firstFocusableField(row))?.focus({ preventScroll: true });
   });
 }
 
