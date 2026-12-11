@@ -6,8 +6,6 @@
   --mint: #6fcfb0;
   --grey: #6b7280;
   --near-black: #0b0d12;
-  /* Home hero keeps the dark grey it has on dev (Kobina's choice, Dec 11). */
-  --hero-ground: #202938;
   --ink: #12151c;
   --surface: #141820;
   --surface-2: #1a1f2b;
@@ -271,17 +269,9 @@ h4,
   }
 }
 
-/* The home hero and the header that sits over it use the hero ground in
-   place of near-black, so the hero stays dark grey while the rest of the
-   site uses the Nov 2 near-black. Hero markup is unchanged. */
-[data-hero],
-header[data-tone="light"] {
-  --near-black: var(--hero-ground);
-}
-
-/* Rule 8: the hero itself stays as it is on dev. These are the dev values of
-   the tokens the hero reads (eyebrow, both buttons, focus ring), so the Nov 2
-   palette elsewhere doesn't change it. */
+/* The hero sits on the Nov 2 near-black like the rest of the site. These are
+   the dev values of the tokens its buttons and focus ring read, so the hero's
+   controls look as they did on dev. */
 [data-hero] {
   --baby-blue: #3fd1a6;
   --accent: #174ea6;
