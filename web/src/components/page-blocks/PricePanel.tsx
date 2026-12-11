@@ -6,7 +6,7 @@ import { programPayTarget } from "@/lib/payments/pay-client";
 import { paymentsAvailable } from "@/lib/payments/paystack";
 import { priceCta, type PriceProduct } from "@/lib/page-blocks/price-cta";
 import { safeHref } from "./helpers";
-import { formatMinor } from "./CourseList";
+import { priceLabel } from "@/lib/programs/display";
 
 type Props = {
   heading?: string;
@@ -33,11 +33,12 @@ export async function PricePanelBlock({ heading, product = "course", course, app
   }
 
   const cta = priceCta({ product, price, currency, hasOpenCohort, applyLink: safeHref(applyLink) });
-  const shown = formatMinor(cta.price);
+  // Workshops never show a price; every other product shows the amount, "Free" or "Price to be announced".
+  const shown = product === "workshops" ? null : priceLabel(cta.price, cta.currency);
   const pay =
     cta.payable && catalogue // No online payment when Paystack is not configured: fall back to Enquire.
-    ? programPayTarget({ kind: "one-on-one", oneOnOne: catalogue.oneOnOne }, paymentsAvailable())
-    : null;
+      ? programPayTarget({ kind: "one-on-one", oneOnOne: catalogue.oneOnOne }, paymentsAvailable())
+      : null;
 
   return (
     <Band>
@@ -46,7 +47,14 @@ export async function PricePanelBlock({ heading, product = "course", course, app
         {shown ? <p className="mt-3 text-3xl font-semibold text-text-1">{shown}</p> : null}
         <div className="mt-6">
           {pay ? (
-            <PayButton {...pay} label="Pay and book" className="" />
+            <div className="flex flex-wrap items-center gap-4">
+              <PayButton {...pay} label="Pay and book" className="" />
+              {cta.href ? (
+                <a href={cta.href} className="text-sm font-medium text-text-2 underline underline-offset-4 hover:text-text-1">
+                  {cta.label}
+                </a>
+              ) : null}
+            </div>
           ) : cta.href && !cta.disabled ? (
             <Button href={cta.href}>{cta.label}</Button>
           ) : (

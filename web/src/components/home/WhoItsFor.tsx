@@ -1,10 +1,10 @@
 import Image from "next/image";
 import { Band } from "@/components/site/kit";
 import { img } from "@/lib/images";
-import { homepageAudience } from "@/lib/pages/home";
+import { defaultHomeContent, type HomeContent } from "@/lib/page-blocks/parity";
 
 /** Doc Section 4 - audience. */
-export function WhoItsFor() {
+export function WhoItsFor({ audience = defaultHomeContent().audience }: { audience?: HomeContent["audience"] }) {
   return (
     <Band tone="raised" size="lg" fade>
       <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
@@ -19,9 +19,9 @@ export function WhoItsFor() {
           />
         </div>
         <div>
-          <h2 className="font-display display-2 text-text-1">{homepageAudience.title}</h2>
+          <h2 className="font-display display-2 text-text-1">{audience.title}</h2>
           <ul className="mt-10 space-y-0 border-t border-edge-subtle">
-            {homepageAudience.items.map((item) => (
+            {audience.items.map((item) => (
               <li key={item.title} className="border-b border-edge-subtle py-5">
                 <h3 className="font-display text-xl text-text-1">{item.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-text-2 sm:text-base">{item.body}</p>

@@ -2,10 +2,10 @@ import Image from "next/image";
 import { Button } from "@/components/ui/Button";
 import { Band, Kicker } from "@/components/site/kit";
 import { img } from "@/lib/images";
-import { homepageGrow } from "@/lib/pages/home";
+import { defaultHomeContent, type HomeContent } from "@/lib/page-blocks/parity";
 
 /** Doc Section 7 - Grow hub teaser. Always shows; articles load from CMS elsewhere. */
-export function GrowPreview() {
+export function GrowPreview({ grow = defaultHomeContent().grow }: { grow?: HomeContent["grow"] }) {
   return (
     <Band tone="raised" size="lg" fade>
       <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
@@ -20,28 +20,13 @@ export function GrowPreview() {
           />
         </div>
         <div>
-          <Kicker>{homepageGrow.kicker}</Kicker>
-          {homepageGrow.title ? (
-            <h2 className="mt-5 font-display display-2 text-text-1">{homepageGrow.title}</h2>
-          ) : null}
+          <Kicker>{grow.kicker}</Kicker>
           <p className="mt-6 max-w-[58ch] text-base leading-relaxed text-text-2 sm:text-lg">
-            {homepageGrow.body}
+            {grow.body}
           </p>
-          {homepageGrow.topics.length > 0 ? (
-            <ul className="mt-8 flex flex-wrap gap-2">
-              {homepageGrow.topics.map((topic) => (
-                <li
-                  key={topic}
-                  className="border border-edge-subtle px-3 py-2 text-xs text-text-2 sm:text-sm"
-                >
-                  {topic}
-                </li>
-              ))}
-            </ul>
-          ) : null}
           <div className="mt-8">
-            <Button href={homepageGrow.ctaHref} variant="secondary">
-              {homepageGrow.ctaLabel}
+            <Button href={grow.cta.href} variant="secondary">
+              {grow.cta.label}
             </Button>
           </div>
         </div>

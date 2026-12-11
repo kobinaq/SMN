@@ -2,31 +2,30 @@ import Image from "next/image";
 import { Button } from "@/components/ui/Button";
 import { Band } from "@/components/site/kit";
 import { img } from "@/lib/images";
-import { agencyEnabled } from "@/lib/features";
-import { homepagePartner } from "@/lib/pages/home";
+import { defaultHomeContent, type HomeContent } from "@/lib/page-blocks/parity";
 
 /** Doc Section 9 - partner / agency invitation. */
-export function PartnersBand() {
+export function PartnersBand({ partner = defaultHomeContent().partner }: { partner?: HomeContent["partner"] }) {
   return (
     <Band tone="blue" size="lg" fade>
       <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
         <div>
-          <h2 className="max-w-[18ch] font-display display-2 text-text-1">{homepagePartner.title}</h2>
+          <h2 className="max-w-[18ch] font-display display-2 text-text-1">{partner.title}</h2>
           <p className="mt-6 max-w-[62ch] text-base leading-relaxed text-text-2 sm:text-lg">
-            {homepagePartner.body}
+            {partner.body}
           </p>
-          {agencyEnabled ? (
+          {partner.agencyBody ? (
             <p className="mt-4 max-w-[62ch] text-base leading-relaxed text-text-2">
-              {homepagePartner.agencyBody}
+              {partner.agencyBody}
             </p>
           ) : null}
           <div className="mt-8 flex flex-wrap gap-3">
-            <Button href={homepagePartner.ctaHref} variant="light">
-              {homepagePartner.ctaLabel}
+            <Button href={partner.cta.href} variant="light">
+              {partner.cta.label}
             </Button>
-            {agencyEnabled ? (
-              <Button href={homepagePartner.agencyCtaHref} variant="secondary">
-                {homepagePartner.agencyCtaLabel}
+            {partner.agencyCta ? (
+              <Button href={partner.agencyCta.href} variant="secondary">
+                {partner.agencyCta.label}
               </Button>
             ) : null}
           </div>

@@ -10,6 +10,7 @@ import { isPageEditorEnabled } from "@/lib/page-editor";
 import { filterBySections, type SectionToggles } from "@/lib/page-blocks/section-visibility";
 import { validateHref } from "@/lib/page-blocks/link-validation";
 import type { NavItem } from "@/lib/site";
+import { aboutParityContent, homeParityContent, type AboutContent, type HomeContent } from "@/lib/page-blocks/parity";
 
 type Doc = Record<string, unknown>;
 type Link = { label?: string | null; href?: string | null };
@@ -77,6 +78,17 @@ export function chooseSource(page: CmsPage | null | undefined): "cms" | "code" {
   return page && Array.isArray(page.layout) && page.layout.length > 0 ? "cms" : "code";
 }
 
+/**
+ * Home and about render from the CMS only when every block is a supported parity variant,
+ * through the existing code components. Otherwise null: the caller renders the code page.
+ */
+export function homeCmsContent(page: CmsPage | null | undefined): HomeContent | null {
+  return chooseSource(page) === "cms" ? homeParityContent(page?.layout) : null;
+}
+export function aboutCmsContent(page: CmsPage | null | undefined): AboutContent | null {
+  return chooseSource(page) === "cms" ? aboutParityContent(page?.layout) : null;
+}
+
 /** Next.js metadata from a CMS page's share settings, else the code page's metadata. */
 export function cmsMetadata(page: CmsPage | null | undefined, fallback: Metadata): Metadata {
   const title = page?.meta?.title?.trim();
@@ -100,16 +112,13 @@ const defaultSections = (): SectionToggles => ({ showAgency: agencyEnabled, show
 export type ChromeProps = {
   navItems?: NavItem[];
   footer?: { blurb?: string; columns: Array<{ heading: string; links: Array<{ label: string; href: string }> }> };
-  /** False when the CMS home page replaces the dark code hero. */
-  darkHomeHero: boolean;
 };
 
 /** Props for the existing Header and Footer. Empty (code defaults) when nothing is published. */
-export function chromeProps(chrome: PublishedChrome | null, homeIsCms: boolean): ChromeProps {
-  const darkHomeHero = !homeIsCms;
-  if (!chrome) return { darkHomeHero };
+export function chromeProps(chrome: PublishedChrome | null): ChromeProps {
+  if (!chrome) return {};
   const sections = (chrome.header?.sections as SectionToggles | undefined) ?? defaultSections();
-  const props: ChromeProps = { darkHomeHero };
+  const props: ChromeProps = {};
   if (chrome.header) {
     props.navItems = filterBySections((chrome.header.navItems as Link[] | undefined)?.filter(usable), sections).map(({ label, href }) => ({
       label: label as string,

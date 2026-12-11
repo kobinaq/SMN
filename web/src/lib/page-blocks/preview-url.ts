@@ -48,3 +48,12 @@ export function previewBaseUrl(env: Env = process.env, req?: RequestLike): strin
 export function pagePreviewUrl(slug: string | null | undefined, env: Env = process.env, req?: RequestLike): string {
   return `${previewBaseUrl(env, req)}/preview/pages/${encodeURIComponent(slug || "home")}`;
 }
+
+/**
+ * Origin the live-preview postMessage targets. The preview iframe's parent is the admin, which is
+ * same-origin outside production, so use the browser origin there. Production uses the site URL.
+ */
+export function livePreviewServerUrl(env: Env, clientOrigin: string): string {
+  if (env.VERCEL_ENV === "production") return trimmed(env.NEXT_PUBLIC_SITE_URL) || clientOrigin;
+  return clientOrigin;
+}

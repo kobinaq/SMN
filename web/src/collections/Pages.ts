@@ -2,6 +2,7 @@ import type { CollectionConfig } from "payload";
 import { pageBlocks } from "@/blocks";
 import { isPageEditorEnabled, pageEditorAccess } from "@/lib/page-editor";
 import { validatePageSlug } from "@/lib/page-blocks/link-validation";
+import { revalidatePageRoutes } from "@/lib/page-blocks/revalidate";
 import { pagePreviewUrl, previewBreakpoints } from "@/lib/page-blocks/preview-url";
 
 export const Pages: CollectionConfig = {
@@ -28,6 +29,7 @@ export const Pages: CollectionConfig = {
     delete: pageEditorAccess.delete,
     readVersions: pageEditorAccess.readVersions,
   },
+  hooks: { afterChange: [({ doc, previousDoc }) => revalidatePageRoutes({ doc, previousDoc })] },
   versions: { drafts: { autosave: { interval: 800 } }, maxPerDoc: 50 },
   fields: [
     { name: "title", type: "text", required: true },

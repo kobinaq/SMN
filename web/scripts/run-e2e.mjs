@@ -70,7 +70,10 @@ async function assertPortAvailable(url) {
 }
 
 let server;
+let cmsServer;
 let exitCode = 1;
+const cmsPort = String(Number(e2ePort) + 1);
+const cmsBaseURL = `http://localhost:${cmsPort}`;
 
 try {
   if (!process.env.PLAYWRIGHT_BASE_URL) {
@@ -104,15 +107,32 @@ try {
       shell: isWindows,
     });
     await waitForServer(baseURL, server);
+
+    // A second server over the same disposable DB reads the CMS (USE_SEED_CONTENT unset), with the code
+    // pages imported and published, so specs can check that CMS-rendered home and about match the code pages.
+    const importCode = await run(npmCmd, ["run", "import:pages:local"], { env: seedEnv });
+    if (importCode !== 0) throw new Error("Unable to import pages into the disposable E2E database.");
+    await assertPortAvailable(cmsBaseURL);
+    const { USE_SEED_CONTENT: _seedContent, ...cmsEnv } = e2eEnv;
+    void _seedContent;
+    cmsServer = spawn(npmCmd, ["run", "start", "--", "--hostname", "localhost", "--port", cmsPort], {
+      env: { ...cmsEnv, SITE_URL: cmsBaseURL, NEXT_PUBLIC_SITE_URL: cmsBaseURL },
+      stdio: "inherit",
+      shell: isWindows,
+    });
+    await waitForServer(cmsBaseURL, cmsServer);
+    e2eEnv.PLAYWRIGHT_CMS_BASE_URL = cmsBaseURL;
   }
 
-  exitCode = await run(npxCmd, ["playwright", "test", "--reporter=list"], {
+  exitCode = await run(npxCmd, ["playwright", "test", "--reporter=list", ...process.argv.slice(2)], {
     env: e2eEnv,
   });
 } finally {
-  if (server && !server.killed) {
-    if (isWindows) spawnSync("taskkill", ["/pid", String(server.pid), "/t", "/f"], { stdio: "ignore" });
-    else server.kill("SIGTERM");
+  for (const child of [server, cmsServer]) {
+    if (child && !child.killed) {
+      if (isWindows) spawnSync("taskkill", ["/pid", String(child.pid), "/t", "/f"], { stdio: "ignore" });
+      else child.kill("SIGTERM");
+    }
   }
   // Housekeeping only, and it runs in `finally`: Windows can still hold the
   // SQLite handle (EPERM, which `force` does not suppress), and throwing here

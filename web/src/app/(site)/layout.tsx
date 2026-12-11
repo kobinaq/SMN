@@ -11,7 +11,7 @@ import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { PageTransition } from "@/components/motion/PageTransition";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getSiteSettings } from "@/lib/cms";
-import { chooseSource, chromeProps, getCachedPublishedChrome, getCachedPublishedHome } from "@/lib/cms-pages";
+import { chromeProps, getCachedPublishedChrome } from "@/lib/cms-pages";
 
 export const metadata = siteMetadata;
 export const viewport = siteViewport;
@@ -19,8 +19,7 @@ export const viewport = siteViewport;
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const settings = await getSiteSettings();
   // Production returns null here without touching Payload, so the code chrome renders unchanged.
-  const [chrome, home] = await Promise.all([getCachedPublishedChrome(), getCachedPublishedHome()]);
-  const published = chromeProps(chrome, chooseSource(home) === "cms");
+  const published = chromeProps(await getCachedPublishedChrome());
 
   return (
     <SiteDocument>
@@ -45,7 +44,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         </a>
         <NavigationProgress />
         <SmoothScroll>
-          <Header items={published.navItems} darkHomeHero={published.darkHomeHero} />
+          <Header items={published.navItems} />
           <PageTransition>
             <main id="main" className="flex-1">
               {children}

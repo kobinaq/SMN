@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
 import { img } from "@/lib/images";
 import { homepageHeadlineLines } from "@/lib/content";
-import { homepageHero } from "@/lib/pages/home";
+import { defaultHomeContent, type HomeContent } from "@/lib/page-blocks/parity";
 import { trackEvent } from "@/lib/analytics";
 
 type Direction = "left" | "right";
@@ -119,9 +119,9 @@ function useBreakpoint(): Breakpoint {
   return bp;
 }
 
-export function HeroPhotoGallery() {
+export function HeroPhotoGallery({ hero = defaultHomeContent().hero }: { hero?: HomeContent["hero"] }) {
   const bp = useBreakpoint();
-  const headlineLines = homepageHeadlineLines(homepageHero.headline);
+  const headlineLines = homepageHeadlineLines(hero.headline);
 
   return (
     <section
@@ -133,7 +133,7 @@ export function HeroPhotoGallery() {
           data-hero-item
           className="text-[10px] font-medium uppercase tracking-[0.28em] text-baby-blue sm:text-[11px] md:text-xs"
         >
-          {homepageHero.eyebrow}
+          {hero.eyebrow}
         </p>
         <h1
           data-hero-item
@@ -149,7 +149,7 @@ export function HeroPhotoGallery() {
           data-hero-item
           className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-white/60 sm:mt-5 md:text-base"
         >
-          {homepageHero.supporting}
+          {hero.supporting}
         </p>
       </div>
 
@@ -199,19 +199,19 @@ export function HeroPhotoGallery() {
       >
         <div className="btn-row-mobile">
           <Button
-            href={homepageHero.primaryCtaHref}
+            href={hero.primary.href}
             className="sm:min-w-[160px]"
             onClick={() => trackEvent("primary_cta_click", { location: "hero" })}
           >
-            {homepageHero.primaryCtaLabel}
+            {hero.primary.label}
           </Button>
           <Button
-            href={homepageHero.secondaryCtaHref}
+            href={hero.secondary.href}
             variant="secondary"
             className="sm:min-w-[140px]"
             onClick={() => trackEvent("secondary_cta_click", { location: "hero" })}
           >
-            {homepageHero.secondaryCtaLabel}
+            {hero.secondary.label}
           </Button>
         </div>
       </div>

@@ -41,7 +41,7 @@ export default async function PreviewPage({ params }: { params: Promise<{ slug: 
 
   return (
     <>
-      <LivePreviewRefresh />
+      <LivePreviewRefresh production={process.env.VERCEL_ENV === "production"} />
       <ClickToEditOverlay />
       <CmsHeader header={headerData} />
       <main id="main" className="min-h-[40vh]">
