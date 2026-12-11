@@ -30,26 +30,32 @@ export default async function CertificatesPage() {
     <div className="space-y-7 print:space-y-4">
       <div className="print:hidden">
         <PageHeader
-          eyebrow="Certificates"
-          title="Your TSA credentials"
-          description="Issued certificates from cohorts, workshops, and approved learning tracks."
+          title="Certificates"
+          description="Certificates issued to you by Think Social Academy. Share the check page so anyone can confirm a certificate is real."
         />
       </div>
 
       {certificates.length ? (
-        <section className="rise-stagger grid gap-4 lg:grid-cols-2 print:grid-cols-1">
-          {certificates.map((certificate, index) => (
+        <section className="grid gap-4 lg:grid-cols-2 print:grid-cols-1">
+          {certificates.map((certificate) => (
             <article
               key={certificate.id}
-              style={{ "--i": index } as React.CSSProperties}
-              className="rise rounded-[var(--radius-lg)] border border-edge-subtle bg-raised p-5 shadow-[var(--shadow-1)] print:break-inside-avoid print:border-black/20 print:bg-white print:text-black"
+              className="rounded-[var(--radius-lg)] border border-edge-subtle bg-raised p-5 shadow-[var(--shadow-1)] print:break-inside-avoid print:border-black/20 print:bg-white print:text-black"
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-lg)] bg-ai-bg text-ai print:bg-transparent print:text-black">
                   <Award className="h-5 w-5" />
                 </div>
                 <span className="print:hidden">
-                  <Chip tone={statusTone(certificate.status)}>{certificate.status}</Chip>
+                  <Chip tone={certificate.expired ? "neutral" : statusTone(certificate.status)}>
+                    {certificate.expired
+                      ? "Expired"
+                      : certificate.status === "valid"
+                        ? "Valid"
+                        : certificate.status === "revoked"
+                          ? "Revoked"
+                          : certificate.status}
+                  </Chip>
                 </span>
               </div>
               <p className="mt-5 text-xs text-text-3 print:text-black/60">{certificate.programName}</p>
@@ -67,7 +73,7 @@ export default async function CertificatesPage() {
                   </span>
                 ) : null}
                 <span className="rounded-full border border-edge-subtle px-3 py-1 text-xs text-text-3 print:border-black/20 print:text-black/70">
-                  ID · {certificate.credentialCode}
+                  Code {certificate.credentialCode}
                 </span>
               </div>
               {certificate.status === "revoked" ? (
@@ -85,25 +91,34 @@ export default async function CertificatesPage() {
                 </div>
               ) : null}
               <div className="btn-row-mobile mt-6 print:hidden">
-                <Button href={certificate.verifyUrl} variant="secondary" className="min-h-11 px-4 text-xs">
-                  Verify
-                  <ShieldCheck className="h-3.5 w-3.5" />
-                </Button>
-                <CopyLinkButton url={certificate.verifyUrl} label="Copy verification link" />
-                {certificate.pdfUrl ? (
+                {certificate.pdfUrl && certificate.status !== "revoked" ? (
                   <Button href={certificate.pdfUrl} target="_blank" rel="noreferrer" className="min-h-11 px-4 text-xs">
-                    PDF
+                    Download PDF
                     <Download className="h-3.5 w-3.5" />
                   </Button>
                 ) : null}
+                {certificate.shareable ? (
+                  <>
+                    <Button href={certificate.verifyUrl} variant="secondary" className="min-h-11 px-4 text-xs">
+                      Open check page
+                      <ShieldCheck className="h-3.5 w-3.5" />
+                    </Button>
+                    <CopyLinkButton url={certificate.verifyUrl} label="Copy share link" />
+                  </>
+                ) : null}
               </div>
+              {!certificate.shareable ? (
+                <p className="mt-4 text-xs text-text-3 print:hidden">
+                  This certificate is private, so it has no public check page. Ask the team if you want one.
+                </p>
+              ) : null}
             </article>
           ))}
         </section>
       ) : (
         <EmptyState
           title="No certificates yet"
-          description="Staff-issued credentials will appear here after a completed cohort, workshop, or approved learning track."
+          description="Certificates appear here once the team issues one for a program you completed."
           action={
             <>
               <Button href="/app/learning">Open learning</Button>
@@ -117,11 +132,11 @@ export default async function CertificatesPage() {
       )}
 
       <p className="text-sm text-text-3 print:hidden">
-        Share the verification link with employers or add it to your{" "}
+        Send the share link to an employer, or keep notes on your work in your private{" "}
         <Link href="/app/portfolio" className="text-accent hover:text-text-1">
           portfolio
         </Link>
-        . Use your browser print dialog for a print-friendly view.
+        . To print, use your browser&apos;s print option.
       </p>
     </div>
   );

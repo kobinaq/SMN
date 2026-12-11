@@ -37,7 +37,8 @@ describe("Join TSA copy", () => {
           join.firstRunTitle("Ama"),
           join.firstRunCohortTitle(cohort),
           join.firstRunCohortBody(cohort),
-          join.memberHomeTitle("Ama"),
+          join.myProgramsCopy.greeting("Ama"),
+          join.programWelcomeCopy.programStepTitle("Cohort 3"),
         ],
       }),
     ).toEqual([]);
@@ -49,8 +50,10 @@ describe("Join TSA copy", () => {
     for (const area of join.firstRunAreas) expect(area.href).toMatch(/^\/app\//);
   });
 
-  it("uses the Tab 4 dashboard welcome", () => {
-    expect(join.memberHomeTitle("Ama")).toBe("Welcome, Ama.");
+  it("titles the member home My programs and greets by name", () => {
+    expect(join.myProgramsCopy.title).toBe("My programs");
+    expect(join.myProgramsCopy.greeting("Ama")).toMatch(/^Welcome, Ama\./);
+    for (const link of join.myProgramsCopy.links) expect(link.href).toMatch(/^\/app\//);
   });
 });
 

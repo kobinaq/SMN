@@ -240,6 +240,7 @@ const lesson = await upsert(
     youtubeUrl: "https://youtu.be/dQw4w9WgXcQ",
     durationMinutes: 12,
     body: "Define the audience, promise, and weekly content decisions before filling a calendar.",
+    transcript: "Fictional transcript for demo testing. Start with who you serve and what you promise them, then decide what you will publish each week.",
     order: 1,
     status: "published",
   },

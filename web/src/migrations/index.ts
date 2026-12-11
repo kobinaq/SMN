@@ -19,6 +19,7 @@ import * as migration_20261122_125036_phase_2e_category_rows from './20261122_12
 import * as migration_20261207_130000_rate_limit_hits from './20261207_130000_rate_limit_hits';
 import * as migration_20261211_120000_payments_handled from './20261211_120000_payments_handled';
 import * as migration_20261211_150000_one_on_one_payment_unique from './20261211_150000_one_on_one_payment_unique';
+import * as migration_20261211_170000_lms_lesson_transcript from './20261211_170000_lms_lesson_transcript';
 
 export const migrations = [
   {
@@ -125,5 +126,10 @@ export const migrations = [
     up: migration_20261211_150000_one_on_one_payment_unique.up,
     down: migration_20261211_150000_one_on_one_payment_unique.down,
     name: '20261211_150000_one_on_one_payment_unique'
+  },
+  {
+    up: migration_20261211_170000_lms_lesson_transcript.up,
+    down: migration_20261211_170000_lms_lesson_transcript.down,
+    name: '20261211_170000_lms_lesson_transcript'
   },
 ];

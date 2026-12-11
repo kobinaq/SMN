@@ -32,7 +32,7 @@ export default async function MemberEventsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="Member" title="My events" description="Tickets and join links for sessions you registered for." />
+      <PageHeader title="My events" description="Tickets and join links for sessions you registered for." />
       {regs.docs.length ? (
         <div className="rise-stagger space-y-2">
           {regs.docs.map((item, index) => {

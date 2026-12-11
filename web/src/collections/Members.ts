@@ -81,6 +81,13 @@ export const Members: CollectionConfig = {
       name: "avatar",
       type: "upload",
       relationTo: "media",
+      // Learners change their photo only through /api/member-auth/profile/photo,
+      // which checks the file and removes the old one. A direct REST write could
+      // point the avatar at another learner's photo and then delete it.
+      access: {
+        create: ({ req }) => req.user?.collection === "users",
+        update: ({ req }) => req.user?.collection === "users",
+      },
     },
     {
       name: "roles",

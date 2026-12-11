@@ -3,7 +3,7 @@ import { getPayloadClient } from "@/lib/payload";
 
 type Relation<T> = T | string | number | null | undefined;
 type MediaDoc = { url?: string | null; filename?: string | null };
-type MemberDoc = { id: string | number; name?: string | null; email?: string | null; handle?: string | null };
+type MemberDoc = { id: string | number; name?: string | null };
 type CertificateDoc = {
   id: string | number;
   title: string;
@@ -16,6 +16,7 @@ type CertificateDoc = {
   member?: Relation<MemberDoc>;
   issuedAt?: string | null;
   expiresAt?: string | null;
+  revokedAt?: string | null;
   status: "draft" | "valid" | "revoked";
   visibility: "private" | "public";
 };
@@ -31,29 +32,35 @@ export type CertificateCard = {
   issuedAt: string;
   expiresAt: string;
   status: "draft" | "valid" | "revoked";
+  /** The public check page. Empty when the certificate is private, so there is nothing to share. */
   verifyUrl: string;
+  shareable: boolean;
+  /** Valid, but its expiry date has passed. */
+  expired: boolean;
 };
 
-export type VerifiedCertificate = CertificateCard & {
+/** What the public check page shows. Name, program and dates only: no email, handle or contact. */
+export type VerifiedCertificate = Omit<CertificateCard, "shareable"> & {
   memberName: string;
-  memberHandle: string;
+  revokedAt: string;
+  issuer: string;
 };
+
+export const CERTIFICATE_ISSUER = "Think Social Academy";
 
 function getMediaUrl(media: CertificateDoc["pdf"]) {
   return typeof media === "object" && media ? media.url || "" : "";
 }
 
+/** The learner's own name. Never falls back to their email. */
 function getMemberName(member: CertificateDoc["member"]) {
-  if (typeof member !== "object" || !member) return "TSA member";
-  return member.name?.trim() || member.email?.split("@")[0] || "TSA member";
+  if (typeof member !== "object" || !member) return "Think Social Academy learner";
+  return member.name?.trim() || "Think Social Academy learner";
 }
 
-function getMemberHandle(member: CertificateDoc["member"]) {
-  return typeof member === "object" && member?.handle ? member.handle : "";
-}
-
-function toCertificateCard(doc: CertificateDoc): CertificateCard {
+function toCertificateCard(doc: CertificateDoc, now: Date = new Date()): CertificateCard {
   const code = doc.credentialCode.trim();
+  const shareable = doc.visibility === "public" && (doc.status === "valid" || doc.status === "revoked");
   return {
     id: doc.id,
     title: doc.title,
@@ -65,7 +72,10 @@ function toCertificateCard(doc: CertificateDoc): CertificateCard {
     issuedAt: doc.issuedAt || "",
     expiresAt: doc.expiresAt || "",
     status: doc.status,
-    verifyUrl: `/verify/${encodeURIComponent(code)}`,
+    verifyUrl: shareable ? `/verify/${encodeURIComponent(code)}` : "",
+    shareable,
+    expired:
+      doc.status === "valid" && Boolean(doc.expiresAt) && new Date(doc.expiresAt as string).getTime() < now.getTime(),
   };
 }
 
@@ -77,7 +87,8 @@ export async function getMemberCertificates(member: MemberUser) {
     limit: 100,
     sort: "-issuedAt",
     overrideAccess: true,
-    where: { member: { equals: member.id } },
+    // Drafts are not issued yet, so the learner does not see them.
+    where: { and: [{ member: { equals: member.id } }, { status: { in: ["valid", "revoked"] } }] },
   });
 
   return result.docs.map((doc) => toCertificateCard(doc as CertificateDoc));
@@ -96,7 +107,8 @@ export async function getVerifiedCertificate(code: string): Promise<VerifiedCert
     where: {
       and: [
         { credentialCode: { equals: cleaned } },
-        { status: { equals: "valid" } },
+        // Revoked certificates still answer, so an employer sees they are no longer valid.
+        { status: { in: ["valid", "revoked"] } },
         { visibility: { equals: "public" } },
       ],
     },
@@ -104,9 +116,12 @@ export async function getVerifiedCertificate(code: string): Promise<VerifiedCert
   const doc = result.docs[0] as CertificateDoc | undefined;
   if (!doc) return null;
 
+  const card: Partial<CertificateCard> = toCertificateCard(doc);
+  delete card.shareable;
   return {
-    ...toCertificateCard(doc),
+    ...(card as Omit<CertificateCard, "shareable">),
     memberName: getMemberName(doc.member),
-    memberHandle: getMemberHandle(doc.member),
+    revokedAt: doc.revokedAt || "",
+    issuer: CERTIFICATE_ISSUER,
   };
 }

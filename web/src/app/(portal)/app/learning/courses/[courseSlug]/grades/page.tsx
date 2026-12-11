@@ -28,8 +28,8 @@ export default async function CourseGradesPage(props: { params: Promise<{ course
             <Card key={String(item.id)} href={assessmentHref(courseSlug, item.id)} style={{ "--i": index } as React.CSSProperties}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="eyebrow text-accent">{item.kind}</p>
-                  <h2 className="mt-1 font-display text-lg text-text-1">{item.title}</h2>
+                  <h2 className="font-display text-lg text-text-1">{item.title}</h2>
+                  <p className="mt-1 text-sm capitalize text-text-3">{item.kind}</p>
                   <p className="tnum mt-2 text-xs text-text-3">
                     {item.dueAt
                       ? `Due ${new Date(item.dueAt).toLocaleString("en-GH", { dateStyle: "medium", timeStyle: "short" })}`

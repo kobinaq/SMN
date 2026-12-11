@@ -9,13 +9,12 @@ import { Button } from "@/components/ui/Button";
 export default function PortalNotFound() {
   return (
     <main className="flex min-h-svh flex-col items-center justify-center px-6 py-24 text-center">
-      <p className="eyebrow text-accent">Error 404</p>
-      <h1 className="mt-4 font-display text-3xl text-text-1 sm:text-4xl">We couldn&rsquo;t find that</h1>
+      <h1 className="font-display text-3xl text-text-1 sm:text-4xl">We couldn&rsquo;t find that</h1>
       <p className="mt-4 max-w-md text-sm leading-relaxed text-text-2">
         This page may have moved, or it isn&rsquo;t unlocked for your account yet.
       </p>
       <div className="mt-8 flex flex-wrap justify-center gap-2">
-        <Button href="/app">Back to home</Button>
+        <Button href="/app">Back to My programs</Button>
         <Button href="/app/learning" variant="secondary">
           Your learning
         </Button>

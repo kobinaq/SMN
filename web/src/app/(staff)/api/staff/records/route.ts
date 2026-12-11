@@ -124,6 +124,7 @@ function normalizeStaffBody(collection: string, data: Record<string, unknown>) {
   if (body.youtubeUrl === "") body.youtubeUrl = null;
   if (body.resourceUrl === "") body.resourceUrl = null;
   if (body.resourceLabel === "") body.resourceLabel = null;
+  if (body.transcript === "") body.transcript = null;
   if (body.classroomUrl === "") body.classroomUrl = null;
   if (Array.isArray(body.attachments)) {
     body.attachments = body.attachments

@@ -244,6 +244,12 @@ export const lmsLessonFields: StaffField[] = [
     placeholder: "Article text, reading notes, prompts, or assignment instructions",
   },
   {
+    name: "transcript",
+    label: "Transcript (optional)",
+    type: "textarea",
+    placeholder: "Paste the video transcript so learners can read instead of streaming",
+  },
+  {
     name: "resourceLabel",
     label: "External resource label",
     type: "text",

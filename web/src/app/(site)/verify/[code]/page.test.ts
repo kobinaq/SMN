@@ -43,8 +43,10 @@ const validCertificate = {
   expiresAt: "",
   status: "valid" as const,
   verifyUrl: "/verify/TSA-ABC123",
+  expired: false,
   memberName: "Ama Mensah",
-  memberHandle: "ama",
+  revokedAt: "",
+  issuer: "Think Social Academy",
 };
 
 describe("VerifyCertificatePage", () => {
@@ -87,6 +89,31 @@ describe("VerifyCertificatePage", () => {
     expect(text).toContain("Ama Mensah");
     expect(text).toContain("Community Builder");
     expect(text).toContain("TSA-ABC123");
-    expect(text).toContain("Verified");
+    expect(text).toContain("Valid");
+    expect(text).toContain("Think Social Academy");
+  });
+
+  it("shows an expired certificate as expired, not valid", async () => {
+    getVerifiedCertificate.mockResolvedValueOnce({
+      ...validCertificate,
+      expiresAt: "2026-02-01T00:00:00.000Z",
+      expired: true,
+    });
+    const text = collectText(await VerifyCertificatePage({ params: Promise.resolve({ code: "TSA-ABC123" }) }));
+    expect(text).toContain("Expired");
+    expect(text).not.toContain("and it is valid");
+  });
+
+  it("shows a revoked certificate as no longer valid", async () => {
+    getVerifiedCertificate.mockResolvedValueOnce({
+      ...validCertificate,
+      status: "revoked" as const,
+      revokedAt: "2026-03-02T00:00:00.000Z",
+    });
+
+    const text = collectText(await VerifyCertificatePage({ params: Promise.resolve({ code: "TSA-ABC123" }) }));
+    expect(text).toContain("Revoked");
+    expect(text).toContain("no longer valid");
+    expect(text).not.toContain("and it is valid");
   });
 });

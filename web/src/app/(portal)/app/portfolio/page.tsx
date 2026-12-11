@@ -13,9 +13,8 @@ export default async function PortfolioPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Portfolio"
-        title="Show how you solve problems"
-        description="Turn projects into clear case studies and keep them in one place."
+        title="Portfolio"
+        description="Write up your projects as short case studies and keep them in one place. Only you can see your portfolio."
       />
       <PortfolioManager initial={portfolios} />
     </div>

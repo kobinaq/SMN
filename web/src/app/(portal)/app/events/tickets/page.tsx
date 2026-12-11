@@ -3,7 +3,7 @@ import { TicketQr } from "@/components/events/TicketQr";
 import { PaymentSuccessBeacon } from "@/components/payments/PaymentSuccessBeacon";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/Feedback";
-import { Card, Eyebrow } from "@/components/ui/Surface";
+import { Card } from "@/components/ui/Surface";
 import { requireMember } from "@/lib/auth/member";
 import { pageTitle } from "@/lib/brand";
 import { getPayloadClient } from "@/lib/payload";
@@ -112,8 +112,7 @@ export default async function MemberTicketPage({ searchParams }: Props) {
     <div className="mx-auto max-w-lg space-y-6">
       {params.reference ? <PaymentSuccessBeacon kind="event" reference={params.reference} /> : null}
       <div>
-        <Eyebrow>{String(event?.type || "Event")}</Eyebrow>
-        <h1 className="mt-2 font-display text-2xl text-text-1 sm:text-3xl">{String(event?.title || "Your ticket")}</h1>
+        <h1 className="font-display text-2xl text-text-1 sm:text-3xl">{String(event?.title || "Your ticket")}</h1>
         <p className="mt-2 text-sm text-text-2">{confirmed ? "Show this QR at the door, or join online below." : "Payment still pending."}</p>
       </div>
       <Card className="text-center">

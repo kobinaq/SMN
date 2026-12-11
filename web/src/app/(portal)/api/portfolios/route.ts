@@ -13,8 +13,13 @@ const textSchema = z.object({
   projectUrl: z.string().url().or(z.literal("")),
   coverUrl: z.string().url().or(z.literal("")),
   status: z.enum(["draft", "published"]),
-  visibility: z.enum(["private", "members", "public"]),
 });
+
+/**
+ * Portfolios are private to the learner: public profiles were dropped, so any
+ * visibility sent by an old form or client is ignored and every save is private.
+ */
+const PORTFOLIO_VISIBILITY = "private" as const;
 
 function slugify(value: string) {
   return value
@@ -39,7 +44,6 @@ async function parseCaseStudy(form: FormData) {
     projectUrl: form.get("projectUrl") || "",
     coverUrl: form.get("coverUrl") || "",
     status: form.get("status"),
-    visibility: form.get("visibility"),
   });
 }
 
@@ -93,6 +97,7 @@ export async function POST(request: Request) {
       data: {
         member: user.id,
         ...parsed.data,
+        visibility: PORTFOLIO_VISIBILITY,
         skills: parsed.data.skills.map((skill) => ({ skill })),
         projectUrl: parsed.data.projectUrl || undefined,
         coverUrl: parsed.data.coverUrl || undefined,
@@ -138,6 +143,7 @@ export async function PATCH(request: Request) {
       overrideAccess: true,
       data: {
         ...parsed.data,
+        visibility: PORTFOLIO_VISIBILITY,
         skills: parsed.data.skills.map((skill) => ({ skill })),
         projectUrl: parsed.data.projectUrl || null,
         coverUrl: parsed.data.coverUrl || null,
