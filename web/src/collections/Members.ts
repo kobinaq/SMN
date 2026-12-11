@@ -46,15 +46,6 @@ export const Members: CollectionConfig = {
       required: true,
     },
     {
-      name: "handle",
-      type: "text",
-      unique: true,
-      index: true,
-      admin: {
-        description: "Public profile slug, e.g. ada-okonkwo",
-      },
-    },
-    {
       name: "headline",
       type: "text",
     },
@@ -63,8 +54,6 @@ export const Members: CollectionConfig = {
       type: "textarea",
     },
     { name: "skills", type: "array", maxRows: 30, fields: [{ name: "skill", type: "text", required: true, maxLength: 100 }] },
-    { name: "careerGoals", type: "textarea", maxLength: 5000, admin: { description: "Member-authored goals; only used by Career Coach when enabled." } },
-    { name: "careerInterests", type: "array", maxRows: 20, fields: [{ name: "interest", type: "text", required: true, maxLength: 150 }] },
     {
       name: "location",
       type: "text",
@@ -122,16 +111,6 @@ export const Members: CollectionConfig = {
       admin: {
         description: "Set by staff after applications / cohort intake.",
       },
-    },
-    {
-      name: "visibility",
-      type: "select",
-      defaultValue: "private",
-      options: [
-        { label: "Private", value: "private" },
-        { label: "Members only", value: "members" },
-        { label: "Public", value: "public" },
-      ],
     },
   ],
 };

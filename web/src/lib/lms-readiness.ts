@@ -5,7 +5,6 @@ export type CourseReadinessInput = {
   instructor?: unknown;
   category?: unknown;
   delivery?: unknown;
-  classroomUrl?: unknown;
   startDate?: unknown;
   learningOutcomes?: Array<{ outcome?: unknown }> | null;
 };
@@ -16,7 +15,7 @@ export type CurriculumLesson = {
   status?: unknown;
   lessonType?: unknown;
 };
-export type CurriculumSession = { status?: unknown };
+export type CurriculumSession = { status?: unknown; joinUrl?: unknown };
 
 function present(value: unknown) {
   return typeof value === "string" ? value.trim().length > 0 : Boolean(value);
@@ -58,13 +57,12 @@ export function evaluateCourseReadiness(
   if (cohort) {
     // Cohort curriculum lives in the session schedule, not in self-paced modules/lessons.
     checks.push(
-      { key: "classroomUrl", label: "Google Classroom invite", ready: present(course.classroomUrl) },
       { key: "startDate", label: "Public start date", ready: present(course.startDate) },
       {
         key: "liveSessions",
-        label: "At least one live session",
+        label: "At least one live session with a join link",
         ready:
-          sessions.some((session) => session.status === "published") ||
+          sessions.some((session) => session.status === "published" && present(session.joinUrl)) ||
           lessons.some((lesson) => lesson.lessonType === "classroom"),
       },
     );

@@ -180,7 +180,6 @@ export function CohortWorkspace({ workspace }: { workspace: CohortWorkspaceData 
                 className="inline-flex items-center gap-2 rounded-full border border-edge-subtle bg-inset px-3 py-1.5 text-sm text-text-2"
               >
                 {person.name}
-                {person.handle ? <span className="text-xs text-text-3">@{person.handle}</span> : null}
               </span>
             ))}
           </div>

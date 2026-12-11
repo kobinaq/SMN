@@ -96,7 +96,6 @@ export async function POST(request: Request) {
     const site = getServerURL();
     const loginUrl = `${site}/login`;
     const resetUrl = `${site}/forgot-password`;
-    const classroomUrl = typeof course.classroomUrl === "string" ? course.classroomUrl : "";
 
     if (parsed.data.action === "grant") {
       const enrollment = await grantCourseEnrollment(payload, {
@@ -107,7 +106,6 @@ export async function POST(request: Request) {
           programKey: course.programKey,
           slug: course.slug,
           delivery: course.delivery,
-          classroomUrl,
         },
         source: course.delivery === "cohort" ? "cohort" : "staff",
       });
@@ -122,7 +120,6 @@ export async function POST(request: Request) {
           created
             ? `We created a member account for ${member.email}. Set your password at ${resetUrl}, then sign in at ${loginUrl}.`
             : `Sign in at ${loginUrl} and open Learning.`,
-          ...(classroomUrl ? [`Google Classroom invite: ${classroomUrl}`] : []),
           "",
           "Think Social Academy",
         ].join("\n"),

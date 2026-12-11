@@ -14,7 +14,6 @@ type EnrollmentDoc = {
   programKey: string;
   programType?: string | null;
   status: string;
-  classroomUrl?: string | null;
   courseUrl?: string | null;
   course?: Relation<{ id: string | number }>;
 };
@@ -24,7 +23,6 @@ export type MemberEnrollment = {
   programName: string;
   programType: string;
   status: string;
-  classroomUrl: string;
   courseUrl: string;
 };
 
@@ -35,7 +33,6 @@ export async function getMemberEnrollments(member: MemberUser): Promise<MemberEn
     programName: doc.programName || "Program",
     programType: doc.programType || "",
     status: doc.status,
-    classroomUrl: doc.classroomUrl || "",
     courseUrl: doc.courseUrl || "",
   }));
 }
@@ -49,7 +46,6 @@ type LmsCourseDoc = {
   programKey: string;
   accessRule: "enrolled" | "member" | "cohort";
   delivery?: "cohort" | "self-paced" | null;
-  classroomUrl?: string | null;
   startDate?: string | null;
   duration?: string | null;
   sessions?: string | null;
@@ -84,7 +80,6 @@ type LmsLessonDoc = {
   summary: string;
   lessonType: "video" | "reading" | "download" | "assignment" | "classroom";
   youtubeUrl?: string | null;
-  classroomUrl?: string | null;
   sessionAt?: string | null;
   durationMinutes?: number | null;
   body?: string | null;
@@ -141,7 +136,6 @@ export type LmsCourseCard = {
   prerequisites: string;
   learningOutcomes: string[];
   certificateEnabled: boolean;
-  classroomUrl: string;
   delivery: "cohort" | "self-paced";
   startDate: string;
   duration: string;
@@ -179,7 +173,6 @@ export type CohortAnnouncement = {
 export type CohortRosterMember = {
   id: string | number;
   name: string;
-  handle: string;
 };
 
 export type CohortPost = {
@@ -211,7 +204,6 @@ export type LmsLessonDetail = LmsLessonListItem & {
   transcript: string;
   /** Lesson files first, then the external resource link. */
   downloads: LearnerDownload[];
-  classroomUrl: string;
   sessionAt: string;
   previousHref: string;
   nextHref: string;
@@ -287,7 +279,6 @@ function toCourseCard(course: LmsCourseDoc, lessons: LmsLessonDoc[], progress: M
       .map((item) => item?.outcome?.trim() || "")
       .filter(Boolean),
     certificateEnabled: Boolean(course.certificateEnabled),
-    classroomUrl: course.classroomUrl || "",
     delivery: (course.delivery === "cohort" ? "cohort" : "self-paced") as "cohort" | "self-paced",
     startDate: course.startDate?.trim() || "",
     duration: course.duration?.trim() || "",
@@ -391,7 +382,6 @@ export async function getLmsLesson(member: MemberUser, courseSlug: string, lesso
       ...(lesson.attachments || []).map((item) => mediaDownload(item.label, item.file)),
       linkDownload(lesson.resourceLabel, lesson.resourceUrl),
     ].filter((item): item is LearnerDownload => Boolean(item)),
-    classroomUrl: lesson.classroomUrl?.trim() || course.classroomUrl || "",
     sessionAt: lesson.sessionAt || "",
     previousHref: flat[currentIndex - 1]?.href || "",
     nextHref: flat[currentIndex + 1]?.href || "",
@@ -419,7 +409,7 @@ type AnnouncementDoc = {
   publishedAt?: string | null;
   author?: Relation<{ name?: string | null }>;
 };
-type RosterEnrollmentDoc = { member?: Relation<{ id: string | number; name?: string | null; handle?: string | null }>; status: string };
+type RosterEnrollmentDoc = { member?: Relation<{ id: string | number; name?: string | null }>; status: string };
 type DiscussionDoc = {
   id: string | number;
   body: string;
@@ -457,7 +447,7 @@ export async function getCohortWorkspace(member: MemberUser, courseSlug: string)
       summary: session.summary?.trim() || "",
       sessionAt: session.sessionAt || "",
       durationMinutes: session.durationMinutes || 0,
-      joinUrl: session.joinUrl?.trim() || course.classroomUrl || "",
+      joinUrl: session.joinUrl?.trim() || "",
       recordingUrl: session.recordingUrl?.trim() || "",
       resources: (session.resources || [])
         .map((item) => ({ label: item.label || "Resource", url: mediaUrl(item.file) }))
@@ -495,7 +485,6 @@ export async function getCohortWorkspace(member: MemberUser, courseSlug: string)
     roster.push({
       id: rosterMember.id,
       name: rosterMember.name?.trim() || "TSA member",
-      handle: rosterMember.handle?.trim() || "",
     });
   }
 

@@ -45,7 +45,7 @@ describe("marketing defaults", () => {
     expect(cta.joinCommunity.href).toBe("/resources#subscribe");
     expect(cta.joinCommunity.label).toBe("Join the community");
     expect(cta).not.toHaveProperty("hireTalent");
-    expect(cta.viewMentors.href).toBe("/about");
+    expect(cta).not.toHaveProperty("viewMentors");
     expect(cta.contact.href).toBe("/partnerships");
     expect(cta.explorePrograms.label).toBe("Explore our programs");
     expect(cta.explorePrograms.href).toBe("/programs");

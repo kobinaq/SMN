@@ -94,7 +94,7 @@ async function selectLabeledOption(
 
 test("staff completes the audited admin operations workflows", async ({ page }) => {
   test.setTimeout(120_000);
-  // Remaining native dialogs (e.g. Career Coach) still use window.confirm/prompt.
+  // Any remaining native dialogs still use window.confirm/prompt.
   page.on("dialog", async (dialog) => {
     await dialog.accept(dialog.type() === "prompt" ? "Verified during the disposable E2E workflow." : undefined);
   });
@@ -135,19 +135,6 @@ test("staff completes the audited admin operations workflows", async ({ page }) 
   await page.getByRole("button", { name: "Add private note" }).click();
   await expect(page.getByText("Private note saved.")).toBeVisible();
 
-  await page.goto("/staff/mentorship");
-  await page.getByRole("button", { name: "Approve" }).first().click();
-  await confirmDialog(page, "Approve");
-  await expect(page.getByText("No applications waiting")).toBeVisible();
-  await page.getByRole("button", { name: "Introduce" }).first().click();
-  await confirmDialog(page, "Update status");
-  await expect(page.getByText(/introduced/i).first()).toBeVisible();
-
-  await page.goto("/staff/opportunities");
-  await page.getByRole("button", { name: "Publish" }).first().click();
-  await confirmDialog(page, "Confirm", "Verified during the disposable E2E workflow.");
-  await expect(page.getByText("Opportunity marked published.")).toBeVisible();
-
   await page.goto("/staff/certificates");
   await page.getByRole("button", { name: "Manage issued" }).click();
   await page.getByRole("button", { name: "Reissue" }).first().click();
@@ -170,7 +157,7 @@ test("staff can create and publish a CMS post", async ({ page }) => {
   await expect(page.getByRole("heading", { name: `E2E Post ${stamp}` })).toBeVisible();
 });
 
-test("member uses grounded Tutor and confirmed Career Coach controls with mock AI", async ({ page }) => {
+test("member uses grounded Tutor with mock AI", async ({ page }) => {
   test.setTimeout(90_000);
   page.on("dialog", async (dialog) => {
     await dialog.accept();
@@ -184,23 +171,7 @@ test("member uses grounded Tutor and confirmed Career Coach controls with mock A
   await expect(page.getByText(/Mock AI response grounded/i)).toBeVisible();
 
   await page.goto("/app/career-coach");
-  await expect(page.getByRole("heading", { name: "Career Coach" })).toBeVisible();
-  await page
-    .getByPlaceholder(/What kind of work/i)
-    .fill("Build toward a content strategy role with measurable portfolio evidence.");
-  await Promise.all([
-    page.waitForResponse(
-      (response) =>
-        response.url().includes("/api/ai/career-coach") &&
-        response.request().method() === "POST",
-      { timeout: 30_000 },
-    ),
-    page.getByRole("button", { name: "Confirm and save goal" }).click(),
-  ]);
-  await expect(page.getByText("Career goal saved.")).toBeVisible({ timeout: 15_000 });
-  await page.getByPlaceholder(/Ask about a role/i).fill("Give me one practical next step.");
-  await page.getByRole("button", { name: "Ask Coach" }).click();
-  await expect(page.getByText(/Mock AI response grounded/i)).toBeVisible();
+  await expect(page).toHaveURL(/\/app\/?$/);
 });
 
 test("anonymous callers cannot use staff or member AI mutation routes", async ({ request }) => {

@@ -8,7 +8,6 @@ const writeRoles: Record<string, StaffRole[]> = {
   posts: ["content"],
   resources: ["content", "learning"],
   media: ["content", "learning"],
-  courses: ["content"],
   events: ["content"],
   stories: ["content"],
   "cohort-applications": ["content", "support", "learning"],
@@ -24,7 +23,6 @@ const writeRoles: Record<string, StaffRole[]> = {
   "lms-submissions": ["learning", "support"],
   enrollments: ["learning", "support"],
   users: [], // super-admin only
-  opportunities: ["opportunity"],
 };
 
 const schema = z.object({
@@ -55,14 +53,6 @@ function normalizeStaffBody(collection: string, data: Record<string, unknown>) {
     body.content = plainTextToLexical(String(body.contentText));
     delete body.contentText;
   }
-  if (typeof body.outcomesText === "string") {
-    body.outcomes = String(body.outcomesText)
-      .split("\n")
-      .map((line) => line.trim())
-      .filter(Boolean)
-      .map((item) => ({ item }));
-    delete body.outcomesText;
-  }
   if (typeof body.learningOutcomesText === "string") {
     body.learningOutcomes = String(body.learningOutcomesText)
       .split("\n")
@@ -71,7 +61,7 @@ function normalizeStaffBody(collection: string, data: Record<string, unknown>) {
       .map((outcome) => ({ outcome }));
     delete body.learningOutcomesText;
   }
-  const relationKeys = ["cover", "file", "image", "course", "module", "member", "mentor", "source", "lmsCourse", "session"];
+  const relationKeys = ["cover", "file", "image", "course", "module", "member", "source", "lmsCourse", "session"];
   if (collection !== "posts") relationKeys.push("author");
   for (const key of relationKeys) {
     if (!(key in body)) continue;
@@ -125,7 +115,6 @@ function normalizeStaffBody(collection: string, data: Record<string, unknown>) {
   if (body.resourceUrl === "") body.resourceUrl = null;
   if (body.resourceLabel === "") body.resourceLabel = null;
   if (body.transcript === "") body.transcript = null;
-  if (body.classroomUrl === "") body.classroomUrl = null;
   if (Array.isArray(body.attachments)) {
     body.attachments = body.attachments
       .map((item) => {

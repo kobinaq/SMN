@@ -35,14 +35,6 @@ export const LmsLessons: CollectionConfig = {
       options: ["video", "reading", "download", "assignment", "classroom"],
     },
     {
-      name: "classroomUrl",
-      type: "text",
-      admin: {
-        description: "Optional Classroom link for this session. Blank uses the cohort invite on the course.",
-        condition: (_, siblingData) => siblingData?.lessonType === "classroom",
-      },
-    },
-    {
       name: "sessionAt",
       type: "date",
       admin: {

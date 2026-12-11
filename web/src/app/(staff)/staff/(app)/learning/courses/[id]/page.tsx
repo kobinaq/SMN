@@ -18,7 +18,7 @@ import { requireStaff } from "@/lib/auth/staff";
 import { isAIFeatureEnabled } from "@/lib/ai/config";
 import { pageTitle } from "@/lib/brand";
 import { calculateCourseAnalytics, type AnalyticsEnrollment, type AnalyticsLesson, type AnalyticsModule, type AnalyticsProgress } from "@/lib/lms-analytics";
-import { evaluateCourseReadiness, type CourseReadinessInput, type CurriculumLesson } from "@/lib/lms-readiness";
+import { evaluateCourseReadiness, type CourseReadinessInput, type CurriculumLesson, type CurriculumSession } from "@/lib/lms-readiness";
 import { getPayloadClient } from "@/lib/payload";
 import { staffAccess } from "@/lib/staff/records";
 import { cn } from "@/lib/utils";
@@ -96,7 +96,7 @@ export default async function StaffCourseWorkspacePage({
     selected as unknown as CourseReadinessInput,
     modules.docs,
     lessons.docs as unknown as CurriculumLesson[],
-    sessions.docs as unknown as { status?: unknown }[],
+    sessions.docs as unknown as CurriculumSession[],
   );
   const completed = progress.docs.filter((item) => item.status === "completed").length;
   const base = `/staff/learning/courses/${courseID}`;
@@ -691,7 +691,7 @@ export default async function StaffCourseWorkspacePage({
         <StaffPanel>
           <h3 className="font-display text-xl text-text-1">Course settings</h3>
           <p className="mt-2 mb-5 text-sm text-text-2">
-            Set instructor, category, delivery, how people join, Classroom invite, public
+            Set instructor, category, delivery, how people join, public
             intake copy, and publishing. Curriculum lessons are edited from the Curriculum tab.
             Quizzes and assignments live under Assessments.
           </p>
@@ -745,12 +745,6 @@ export default async function StaffCourseWorkspacePage({
               // showing them here was just noise the last redesign missed.
               ...(isCohort
                 ? ([
-                    {
-                      name: "classroomUrl",
-                      label: "Google Classroom invite",
-                      type: "url",
-                      placeholder: "Paste invite link for this cohort",
-                    },
                     {
                       name: "featured",
                       label: "Next intake on the marketing site",
@@ -837,7 +831,6 @@ export default async function StaffCourseWorkspacePage({
               currency: (selected as { currency?: string | null }).currency || "GHS",
               price: (selected as { price?: string | null }).price || "",
               badge: (selected as { badge?: string | null }).badge || "",
-              classroomUrl: (selected as { classroomUrl?: string | null }).classroomUrl || "",
               featured: Boolean((selected as { featured?: boolean | null }).featured),
               startDate: (selected as { startDate?: string | null }).startDate || "",
               applicationDeadline: (selected as { applicationDeadline?: string | null }).applicationDeadline || "",

@@ -9,10 +9,8 @@ import {
   StaffPageHeader,
   StaffPanel,
   StaffSection,
-  staffOpsChrome,
 } from "@/components/staff/ui";
 import { Button } from "@/components/ui/Button";
-import { DashboardInlineQueues } from "@/components/payload/DashboardInlineQueues";
 
 type AttentionItem = {
   key: string;
@@ -27,8 +25,6 @@ type Metric = { label: string; value: string | number; href: string };
 type Health = { label: string; detail: string; tone: string };
 type Activity = { label: string; detail: string; href: string; at: string };
 type QuickAction = { href: string; label: string };
-type MentorItem = { id: string | number; title: string; detail: string };
-type OpportunityItem = { id: string | number; title: string; detail: string; status: string };
 
 function readableDate(value: string) {
   return new Intl.DateTimeFormat("en-GH", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
@@ -51,7 +47,6 @@ export function StaffTodayHome({
   health,
   activities,
   quickActions,
-  inline,
 }: {
   name: string;
   roleLabel: string;
@@ -61,16 +56,10 @@ export function StaffTodayHome({
   health: Health[];
   activities: Activity[];
   quickActions: QuickAction[];
-  inline: { mentors: MentorItem[]; opportunities: OpportunityItem[] };
 }) {
   const primary = attention.slice(0, 3);
   const hasWork = primary.length > 0;
   const [moreOpen, setMoreOpen] = useState(!hasWork);
-
-  const showMentorQueue = primary.some((item) => item.key === "mentors" || item.key === "mentorship-requests");
-  const showOppQueue = primary.some(
-    (item) => item.key === "opportunities" || item.key === "expiring" || item.key === "sources",
-  );
 
   return (
     <div className="space-y-6">
@@ -119,20 +108,6 @@ export function StaffTodayHome({
           </div>
         ) : null}
       </StaffPanel>
-
-      {hasWork && (showMentorQueue || showOppQueue) ? (
-        <div
-          className={`staff-inline-queues ${staffOpsChrome} [&_.smn-dashboard-section]:rounded-2xl [&_.smn-dashboard-section]:border [&_.smn-dashboard-section]:border-edge-subtle [&_.smn-dashboard-section]:bg-raised [&_.smn-dashboard-section]:p-5 [&_.smn-ops-row]:rounded-xl [&_.smn-ops-row]:border [&_.smn-ops-row]:border-edge-subtle [&_.smn-ops-row]:p-3`}
-        >
-          <StaffPanel>
-            <StaffSection title="Resolve here" />
-            <DashboardInlineQueues
-              mentors={showMentorQueue ? inline.mentors : []}
-              opportunities={showOppQueue ? inline.opportunities : []}
-            />
-          </StaffPanel>
-        </div>
-      ) : null}
 
       <div>
         <button

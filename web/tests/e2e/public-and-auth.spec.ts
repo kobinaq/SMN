@@ -37,7 +37,9 @@ test("staff lands on the workflow-first staff dashboard", async ({ page }) => {
   await expect(page).toHaveURL(/\/staff\/?$/, { timeout: 20_000 });
   await expect(page.getByRole("heading", { name: /Today,/i })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Do next" })).toBeVisible();
-  await page.getByRole("button", { name: /Show more today/i }).click();
+  // The toggle starts open when nothing is waiting.
+  const moreToday = page.getByRole("button", { name: /(Show|Hide) more today/i });
+  if ((await moreToday.getAttribute("aria-expanded")) !== "true") await moreToday.click();
   await expect(page.getByRole("heading", { name: "Network health" })).toBeVisible();
   await expect(page.getByLabel("Platform health")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Recent activity" })).toBeVisible();
@@ -89,19 +91,8 @@ test("staff lands on the workflow-first staff dashboard", async ({ page }) => {
   await page.getByRole("button", { name: "Add note" }).click();
   await expect(page.getByRole("heading", { name: "Private notes" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Add private note" })).toBeVisible();
-  await page.getByRole("tablist", { name: "Filter" }).getByRole("tab", { name: /Jobs/ }).click();
-  await expect(page.getByRole("heading", { name: "Job activity" })).toBeVisible();
-
-  await page.goto("/staff/mentorship");
-  await expect(page.getByRole("heading", { name: "Mentorship" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Mentor applications" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Request queue" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Capacity" })).toBeVisible();
-
-  await page.goto("/staff/opportunities");
-  await expect(page.getByRole("heading", { name: "Jobs", exact: true })).toBeVisible();
-  // Earlier workflow tests may have cleared the pending queue on the shared E2E DB.
-  await expect(
-    page.getByRole("heading", { name: /Triage|No jobs to review|Possible duplicates|Sources/ }).first(),
-  ).toBeVisible();
+  for (const retired of ["/staff/mentorship", "/staff/opportunities"]) {
+    await page.goto(retired);
+    await expect(page).toHaveURL(/\/staff\/?$/);
+  }
 });

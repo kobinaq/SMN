@@ -5,7 +5,7 @@ import { getAIConfig } from "./config";
 import { getAIProvider } from "./provider";
 import { AIError, type AIMessage, type AIResult } from "./types";
 
-export type AIFeature = "tutor" | "content-studio" | "career-coach" | "retrieval" | "tool";
+export type AIFeature = "tutor" | "content-studio" | "retrieval" | "tool";
 export type AIActor = { collection: "members" | "users"; id: string | number };
 const prohibitedActions = new Set(["publish_content", "publish_course", "issue_certificate", "grade_assignment", "decide_mentor", "apply_opportunity", "employment_decision", "change_protected_member_data"]);
 const injectionPatterns = [

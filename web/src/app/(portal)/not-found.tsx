@@ -23,11 +23,11 @@ export default function PortalNotFound() {
         <Link href="/app/events" className="transition-colors hover:text-text-1">
           Events
         </Link>
-        <Link href="/app/mentors" className="transition-colors hover:text-text-1">
-          Mentors
+        <Link href="/app/certificates" className="transition-colors hover:text-text-1">
+          Certificates
         </Link>
-        <Link href="/app/opportunities" className="transition-colors hover:text-text-1">
-          Opportunities
+        <Link href="/app/profile" className="transition-colors hover:text-text-1">
+          Profile
         </Link>
       </nav>
     </main>

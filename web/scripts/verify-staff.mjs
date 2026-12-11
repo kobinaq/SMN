@@ -314,8 +314,6 @@ console.log("\n== OTHER STAFF SECTIONS ==");
 const routes = [
   ["/staff", "Today", "10-today.png"],
   ["/staff/members", "People", "11-members.png"],
-  ["/staff/mentorship", "Mentorship", "12-mentorship.png"],
-  ["/staff/opportunities", "Jobs", "13-opportunities.png"],
   ["/staff/certificates", "Certificates", "14-certificates.png"],
   ["/staff/events", "Events", "15-events.png"],
   ["/staff/applications", "Applications", "16-applications.png"],

@@ -10,7 +10,7 @@ export function LearningDashboard({ enrollments }: { enrollments: MemberEnrollme
   return (
     <section className="rise-stagger grid gap-3 md:grid-cols-2">
       {enrollments.map((enrollment, index) => {
-        const isLive = Boolean(enrollment.classroomUrl) || /cohort|live/i.test(enrollment.programType || "");
+        const isLive = /cohort|live/i.test(enrollment.programType || "");
         return (
           <Card key={enrollment.id} style={{ "--i": index } as React.CSSProperties}>
             <div className="flex items-start justify-between gap-4">
@@ -25,14 +25,6 @@ export function LearningDashboard({ enrollments }: { enrollments: MemberEnrollme
             </div>
             <h2 className="mt-5 font-display text-lg text-text-1">{enrollment.programName}</h2>
             {enrollment.programType ? <p className="mt-1 text-sm text-text-3">{enrollment.programType}</p> : null}
-            {enrollment.classroomUrl ? (
-              <div className="mt-4 rounded-[var(--radius-md)] border border-ai/25 bg-ai-bg p-3.5">
-                <p className="text-sm text-text-2">Join with your Google Classroom invite link.</p>
-                <Button href={enrollment.classroomUrl} target="_blank" rel="noreferrer" variant="ai" className="mt-3 px-4 py-2 text-xs">
-                  Open Classroom <ExternalLink className="h-3.5 w-3.5" />
-                </Button>
-              </div>
-            ) : null}
             {enrollment.courseUrl ? (
               <div className="mt-4">
                 <Button href={enrollment.courseUrl} target="_blank" rel="noreferrer" variant="secondary" className="px-4 py-2 text-xs">

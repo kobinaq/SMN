@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
-import { matchOpportunities } from "./career-matching";
 import { quizSchema } from "./content-schemas";
 import { GroqAIProvider } from "./groq-provider";
 import { MockAIProvider } from "./mock-provider";
@@ -79,19 +78,6 @@ describe("course-scoped retrieval", () => {
     const payload = { findByID: vi.fn().mockResolvedValue({ id: 3, title: "Course", slug: "course", summary: "Unrelated", learningOutcomes: [], status: "published", accessRule: "member" }), find: vi.fn().mockResolvedValue({ docs: [] }) };
     const result = await retrieveCourseContext(payload as never, 9, 3, "quantum mechanics");
     expect(result).toMatchObject({ declined: true, citations: [] });
-  });
-});
-
-describe("transparent career matching", () => {
-  it("is deterministic and exposes evidence, gaps, and relevant learning", () => {
-    const profile = { headline: "Content strategist", bio: "Audience research", location: "Accra", skills: ["content strategy"], learning: ["Analytics foundations"], certificates: [], portfolioSkills: ["copywriting"], goals: "Growth role" };
-    const opportunities = [{ id: 1, title: "Content Strategy Lead", slug: "lead", company: "Example", summary: "Content strategy, copywriting, analytics and stakeholder management", type: "job", workMode: "Remote", experienceLevel: "Any level", location: "Remote" }];
-    const first = matchOpportunities(profile, opportunities); const second = matchOpportunities(profile, opportunities);
-    expect(first).toEqual(second);
-    expect(first[0].score).toBeGreaterThan(0);
-    expect(first[0].matches.length).toBeGreaterThan(0);
-    expect(first[0]).toHaveProperty("gaps");
-    expect(first[0].relevantLearning).toContain("Analytics foundations");
   });
 });
 

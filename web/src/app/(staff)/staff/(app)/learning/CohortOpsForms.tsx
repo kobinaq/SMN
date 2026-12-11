@@ -67,7 +67,7 @@ export function AddSessionForm({ courseId, order }: { courseId: string | number;
       <StaffFormField label="Starts at">
         <input className={staffFieldClass} name="sessionAt" type="datetime-local" required />
       </StaffFormField>
-      <StaffFormField label="Join link (Meet / Zoom / Classroom)">
+      <StaffFormField label="Join link (Meet or Zoom)">
         <input className={staffFieldClass} name="joinUrl" type="url" placeholder="https://…" />
       </StaffFormField>
       <StaffFormField label="Duration (minutes)">

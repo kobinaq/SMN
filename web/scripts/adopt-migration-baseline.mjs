@@ -35,8 +35,8 @@ const payload = await getPayload({ config });
 
 // Full reads deliberately prove that the existing schema already contains
 // tables and columns spanning the full migration history — core, LMS,
-// certificates, mentorship and AI — before any row is written.
-for (const collection of ["members", "users", "lms-courses", "lms-sessions", "certificates", "member-notes", "mentorship-relationships", "ai-usage-records", "ai-feedback", "ai-knowledge-sources", "ai-drafts", "ai-career-states"]) {
+// certificates and AI, before any row is written.
+for (const collection of ["members", "users", "lms-courses", "lms-sessions", "certificates", "member-notes", "ai-usage-records", "ai-feedback", "ai-knowledge-sources", "ai-drafts"]) {
   await payload.find({ collection, depth: 0, limit: 1, overrideAccess: true });
 }
 

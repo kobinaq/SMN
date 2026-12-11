@@ -308,40 +308,6 @@ export const ecosystem: { title: string; body: string; kicker?: string }[] = [
   },
 ];
 
-/** Member journey steps for the homepage conversion narrative */
-export const memberJourney = [
-  {
-    step: "01",
-    title: "Learn practical marketing skills",
-    body: "Strategy, research, brand, digital campaigns, analytics, and professional communication.",
-  },
-  {
-    step: "02",
-    title: "Practice through projects",
-    body: "Assignments and client-style work that produce proof, not only notes.",
-  },
-  {
-    step: "03",
-    title: "Receive mentorship",
-    body: "Request guidance from mentors on portfolio reviews, career questions, and stuck points.",
-  },
-  {
-    step: "04",
-    title: "Build a portfolio",
-    body: "Document case studies on your public member profile.",
-  },
-  {
-    step: "05",
-    title: "Earn verifiable credentials",
-    body: "Certificates that partners and learners can verify on TSA.",
-  },
-  {
-    step: "06",
-    title: "Discover opportunities",
-    body: "Stay informed about selected opportunities and events inside the member platform.",
-  },
-];
-
 export const capabilityAreas = [
   "Marketing strategy",
   "Market research",
@@ -537,7 +503,7 @@ export const cohortFaqs = [
   },
   {
     q: "How are live sessions delivered?",
-    a: "Live sessions run on Google Classroom. Members also use the TSA member portal for learning progress, resources, mentorship, and opportunities. Get TSA updates on WhatsApp for day-to-day chat.",
+    a: "Live sessions run on a Meet or Zoom link shown on your program page in the TSA member portal, where you also track progress and find resources. Get TSA updates on WhatsApp for day-to-day chat.",
   },
   {
     q: "Do I need prior experience?",

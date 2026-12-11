@@ -57,6 +57,26 @@ export const publicRedirects = [
   { source: "/mentorship/:path*", destination: "/about", permanent: true },
 ] as const;
 
+/**
+ * Member and staff screens removed in Phase 6 (mentors, jobs board, Career Coach,
+ * old catalogue editor). Old bookmarks land on the matching home screen.
+ */
+export const retiredAppRedirects = [
+  { source: "/app/mentors", destination: "/app", permanent: true },
+  { source: "/app/mentors/:path*", destination: "/app", permanent: true },
+  { source: "/app/opportunities", destination: "/app", permanent: true },
+  { source: "/app/opportunities/:path*", destination: "/app", permanent: true },
+  { source: "/app/career-coach", destination: "/app", permanent: true },
+  { source: "/app/career-coach/:path*", destination: "/app", permanent: true },
+  { source: "/staff/mentorship", destination: "/staff", permanent: true },
+  { source: "/staff/mentorship/:path*", destination: "/staff", permanent: true },
+  { source: "/staff/opportunities", destination: "/staff", permanent: true },
+  { source: "/staff/opportunities/:path*", destination: "/staff", permanent: true },
+  { source: "/staff/website/courses", destination: "/staff/learning", permanent: true },
+  { source: "/staff/website/courses/new", destination: "/staff/learning/courses/new", permanent: true },
+  { source: "/staff/website/courses/:path*", destination: "/staff/learning", permanent: true },
+] as const;
+
 export function redirectPath(destination: string) {
   return destination.split(/[?#]/)[0] || "/";
 }

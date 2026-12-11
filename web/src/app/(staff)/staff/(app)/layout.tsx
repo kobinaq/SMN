@@ -36,12 +36,6 @@ export default async function StaffAppLayout({ children }: { children: React.Rea
   if (canStaff(staff, "support", "learning", "mentorship", "analyst")) {
     links.push({ href: "/staff/members", label: "People" });
   }
-  if (canStaff(staff, "mentorship", "support")) {
-    links.push({ href: "/staff/mentorship", label: "Mentorship", count: badgeFor("mentorship") });
-  }
-  if (canStaff(staff, "opportunity", "support")) {
-    links.push({ href: "/staff/opportunities", label: "Jobs", count: badgeFor("opportunity") });
-  }
   if (canStaff(staff, "learning", "support")) {
     links.push({ href: "/staff/certificates", label: "Certificates", count: badgeFor("certificate") });
   }

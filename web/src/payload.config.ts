@@ -15,12 +15,6 @@ import { Stories } from "./collections/Stories";
 import { Resources } from "./collections/Resources";
 import { Enquiries } from "./collections/Enquiries";
 import { Cohorts } from "./collections/Cohorts";
-import { Mentors } from "./collections/Mentors";
-import { MentorshipRequests } from "./collections/MentorshipRequests";
-import { MentorshipRelationships } from "./collections/MentorshipRelationships";
-import { OpportunitySources } from "./collections/OpportunitySources";
-import { Opportunities } from "./collections/Opportunities";
-import { OpportunityApplications } from "./collections/OpportunityApplications";
 import { CohortApplications } from "./collections/CohortApplications";
 import { Enrollments } from "./collections/Enrollments";
 import { LmsCourses } from "./collections/LmsCourses";
@@ -119,12 +113,6 @@ export default buildConfig({
   collections: enforceStaffPermissions([
     Users,
     Members,
-    Mentors,
-    MentorshipRequests,
-    MentorshipRelationships,
-    OpportunitySources,
-    Opportunities,
-    OpportunityApplications,
     CohortApplications,
     Enrollments,
     LmsCourses,

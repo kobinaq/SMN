@@ -67,16 +67,4 @@ export const AIDrafts: CollectionConfig = {
   ],
 };
 
-export const AICareerStates: CollectionConfig = {
-  slug: "ai-career-states",
-  admin: { useAsTitle: "id", defaultColumns: ["member", "updatedAt"], group: "Members" },
-  access: { admin: staff, read: memberOwned, create: memberOwned, update: memberOwned, delete: memberOwned },
-  fields: [
-    { name: "member", type: "relationship", relationTo: "members", required: true, unique: true, index: true, maxDepth: 0 },
-    { name: "goalSummary", type: "textarea", maxLength: 5000 }, { name: "confirmedPlan", type: "json" },
-    { name: "savedOpportunityIds", type: "json" }, { name: "savedCourseIds", type: "json" },
-    { name: "conversationSummary", type: "textarea", maxLength: 10000 }, { name: "retentionConsentAt", type: "date" },
-  ],
-};
-
-export const AICollections = [AIUsageRecords, AIFeedback, AIKnowledgeSources, AIDrafts, AICareerStates];
+export const AICollections = [AIUsageRecords, AIFeedback, AIKnowledgeSources, AIDrafts];
