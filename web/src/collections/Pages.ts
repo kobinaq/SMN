@@ -15,10 +15,11 @@ export const Pages: CollectionConfig = {
     hidden: () => !isPageEditorEnabled(),
     description: "Page editor. Available outside production only.",
     livePreview: {
-      url: ({ data }) => pagePreviewUrl((data as { slug?: string } | undefined)?.slug),
+      url: ({ data, req }) => pagePreviewUrl((data as { slug?: string } | undefined)?.slug, process.env, req),
       breakpoints: previewBreakpoints,
     },
-    preview: (doc) => pagePreviewUrl((doc as { slug?: string } | undefined)?.slug),
+    components: { edit: { beforeDocumentControls: ["@/components/payload/ClickToEditBridge"] } },
+    preview: (doc, { req }) => pagePreviewUrl((doc as { slug?: string } | undefined)?.slug, process.env, req),
   },
   access: {
     admin: pageEditorAccess.admin,
