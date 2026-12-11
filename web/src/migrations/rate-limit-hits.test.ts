@@ -9,8 +9,8 @@ const code = readFileSync(new URL(`./${name}.ts`, import.meta.url), "utf8")
   .replace(/^\s*(--|\/\/).*$/gm, "");
 
 describe("rate_limit_hits migration", () => {
-  it("is registered last", () => {
-    expect(migrations.at(-1)?.name).toBe(name);
+  it("is registered", () => {
+    expect(migrations.map((m) => m.name)).toContain(name);
   });
 
   it("is additive and idempotent", () => {

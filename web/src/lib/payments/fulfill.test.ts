@@ -11,7 +11,7 @@ vi.mock("@/lib/payments/paystack", async (importOriginal) => ({
   paystackRefund: (reference: string) => paystackRefund(reference),
 }));
 
-const { DELIVERY_LEASE_SECONDS, confirmPaystackReference, fulfillSuccessfulPayment, paidAmountMatches } = await import("@/lib/payments/fulfill");
+const { isUniqueViolation, DELIVERY_LEASE_SECONDS, confirmPaystackReference, fulfillSuccessfulPayment, paidAmountMatches } = await import("@/lib/payments/fulfill");
 
 type Row = Record<string, unknown> & { id: number };
 
@@ -295,5 +295,38 @@ describe("confirmPaystackReference", () => {
     paystackVerify.mockResolvedValue({ status: "success", amount: 1, currency: "GHS" });
     expect(await confirmPaystackReference(payload as never, "coh_ref")).toEqual({ ok: false, reason: "amount_mismatch" });
     expect(tables.enrollments).toHaveLength(0);
+  });
+});
+
+describe("one-on-one unique index", () => {
+  const onePayment = () => ({ id: 2, kind: "one-on-one", status: "initialized", member: 7, amount: 90000, currency: "GHS", paystackReference: "one_ref" });
+
+  it("recognizes a Postgres unique violation, including a wrapped one", () => {
+    expect(isUniqueViolation(Object.assign(new Error("x"), { code: "23505" }))).toBe(true);
+    expect(isUniqueViolation(new Error("insert failed", { cause: new Error('duplicate key value violates unique constraint "enrollments_one_on_one_member_payment_uniq"') }))).toBe(true);
+    expect(isUniqueViolation(new Error("connection lost"))).toBe(false);
+  });
+
+  it("treats a rejected duplicate insert as already delivered: links the winner, no second enrollment, one receipt", async () => {
+    const { payload, tables } = fakePayload({ payments: [onePayment()] });
+    payload.create.mockImplementationOnce(async () => {
+      // Another delivery inserted this payment's enrollment between our lookup and insert.
+      tables.enrollments.push({ id: 55, member: 7, offering: "one-on-one", payment: 2, externalReference: "one_ref", status: "active" });
+      throw Object.assign(new Error('duplicate key value violates unique constraint "enrollments_one_on_one_member_payment_uniq"'), { code: "23505" });
+    });
+    const result = await fulfillSuccessfulPayment(payload as never, "one_ref", { paid: { amount: 90000, currency: "GHS" } });
+    expect(result).toMatchObject({ ok: true, kind: "one-on-one" });
+    expect(tables.enrollments).toHaveLength(1);
+    expect(tables.payments[0]).toMatchObject({ status: "success", enrollment: 55 });
+    expect(sendEmail).toHaveBeenCalledTimes(1);
+  });
+
+  it("still fails on any other insert error", async () => {
+    const { payload, tables } = fakePayload({ payments: [onePayment()] });
+    payload.create.mockImplementationOnce(async () => {
+      throw new Error("connection lost");
+    });
+    await expect(fulfillSuccessfulPayment(payload as never, "one_ref")).rejects.toThrow("connection lost");
+    expect(tables.payments[0].status).toBe("initialized");
   });
 });

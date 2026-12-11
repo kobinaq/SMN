@@ -7,6 +7,18 @@ import { sendPaymentReceiptEmail } from "@/lib/payments/emails";
 import { formatMinorAmount, newTicketCode, paystackRefund, paystackVerify } from "@/lib/payments/paystack";
 import { getServerURL } from "@/lib/server-url";
 
+/** Postgres unique_violation (23505), possibly wrapped by the driver or Payload. */
+export function isUniqueViolation(error: unknown): boolean {
+  let current: unknown = error;
+  for (let depth = 0; current && depth < 5; depth++) {
+    const e = current as { code?: unknown; message?: unknown; cause?: unknown };
+    if (e.code === "23505") return true;
+    if (typeof e.message === "string" && /duplicate key value violates unique constraint/i.test(e.message)) return true;
+    current = e.cause;
+  }
+  return false;
+}
+
 /** Loose Payload surface until generate:types includes payments / event-registrations. */
 type DB = {
   find(args: Record<string, unknown>): Promise<{ docs: Array<Record<string, unknown>> }>;
@@ -428,9 +440,10 @@ async function deliverPayment(
       where: { and: [{ member: { equals: memberId } }, { externalReference: { equals: reference } }] },
       overrideAccess: true,
     });
-    const enrollment =
-      prior.docs[0] ??
-      (await p.create({
+    let enrollment = prior.docs[0];
+    if (!enrollment) {
+      try {
+        enrollment = await p.create({
         collection: "enrollments",
         data: {
           member: Number(memberId),
@@ -441,7 +454,22 @@ async function deliverPayment(
           status: "active",
         },
         overrideAccess: true,
-      }));
+        });
+      } catch (error) {
+        // The unique index on (member, payment) for One-on-One rejected a second
+        // insert: another delivery of this payment got there first. Use its row.
+        if (!isUniqueViolation(error)) throw error;
+        const winner = await p.find({
+          collection: "enrollments",
+          limit: 1,
+          depth: 0,
+          where: { and: [{ member: { equals: memberId } }, { payment: { equals: payment.id } }] },
+          overrideAccess: true,
+        });
+        if (!winner.docs[0]) throw error;
+        enrollment = winner.docs[0];
+      }
+    }
     await p.update({
       collection: "payments",
       id: payment.id,

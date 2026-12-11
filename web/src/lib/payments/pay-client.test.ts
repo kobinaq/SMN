@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { checkoutRequestBody, programPayTarget, shouldShowPayButton, startPayment } from "@/lib/payments/pay-client";
 
@@ -59,5 +60,20 @@ describe("startPayment", () => {
   it("surfaces the server's error", async () => {
     const outcome = await startPayment({ itemType: "cohort", itemId: 3 }, "/", ok(409, { error: "You are already enrolled in this cohort." }) as never);
     expect(outcome).toEqual({ action: "error", message: "You are already enrolled in this cohort." });
+  });
+});
+
+describe("PricePanel pay target", () => {
+  it("priced One-on-One gets a pay target only when Paystack is configured, else the panel keeps Enquire", () => {
+    const priced = { price: 500000, currency: "GHS" };
+    expect(programPayTarget({ kind: "one-on-one", oneOnOne: priced }, true)).toMatchObject({ itemType: "one-on-one", amount: 500000 });
+    expect(programPayTarget({ kind: "one-on-one", oneOnOne: priced }, false)).toBeNull();
+  });
+
+  it("PricePanel is a server component and passes the server-side paymentsAvailable() check", () => {
+    const source = readFileSync(new URL("../../components/page-blocks/PricePanel.tsx", import.meta.url), "utf8");
+    expect(source).not.toMatch(/^\s*["']use client["']/);
+    expect(source).toMatch(/programPayTarget\(\{ kind: "one-on-one"[^)]*\}, paymentsAvailable\(\)\)/);
+    expect(source).not.toMatch(/PAYSTACK_/);
   });
 });
