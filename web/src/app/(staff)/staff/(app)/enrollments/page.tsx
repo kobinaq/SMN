@@ -2,6 +2,7 @@ import Link from "next/link";
 import { StaffFilterBar, StaffPager } from "@/components/staff/StaffFilterBar";
 import { StaffPageHeader, StaffPanel, StaffStatus, StaffTable } from "@/components/staff/ui";
 import { requireStaff } from "@/lib/auth/staff";
+import { STAFF_ENROLLMENTS_ROLES } from "@/lib/staff/nav-access";
 import { pageTitle } from "@/lib/brand";
 import { getPayloadClient } from "@/lib/payload";
 import { memberLabel, relId } from "@/lib/staff/payment-items";
@@ -18,7 +19,7 @@ import { staffAccess } from "@/lib/staff/records";
 export const metadata = { title: pageTitle("Enrollments", { staff: true }) };
 
 export default async function EnrollmentsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
-  const staff = await requireStaff(["support", "analyst"], "/staff/enrollments");
+  const staff = await requireStaff(STAFF_ENROLLMENTS_ROLES, "/staff/enrollments");
   const filter = parseEnrollmentFilter(await searchParams);
   const payload = await getPayloadClient();
 

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { StaffPageHeader, StaffPanel, StaffStatus } from "@/components/staff/ui";
 import { requireStaff } from "@/lib/auth/staff";
+import { STAFF_ENROLLMENTS_ROLES } from "@/lib/staff/nav-access";
 import { pageTitle } from "@/lib/brand";
 import { getPayloadClient } from "@/lib/payload";
 import { memberLabel, relId } from "@/lib/staff/payment-items";
@@ -23,7 +24,7 @@ const nameOf = (value: unknown, field: string) =>
   value && typeof value === "object" ? String((value as Record<string, unknown>)[field] ?? "") : "";
 
 export default async function EnrollmentDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  const staff = await requireStaff(["support", "analyst"], "/staff/enrollments");
+  const staff = await requireStaff(STAFF_ENROLLMENTS_ROLES, "/staff/enrollments");
   const { id } = await params;
   const payload = await getPayloadClient();
   let doc;

@@ -4,6 +4,7 @@ import { StaffPageHeader, StaffPanel, StaffTable } from "@/components/staff/ui";
 import { PaymentStatusChip } from "@/components/staff/PaymentStatusChip";
 import { Chip } from "@/components/ui/Chip";
 import { requireStaff } from "@/lib/auth/staff";
+import { STAFF_PAYMENTS_ROLES } from "@/lib/staff/nav-access";
 import { pageTitle } from "@/lib/brand";
 import { getPayloadClient } from "@/lib/payload";
 import { pendingRefundWhere } from "@/lib/payments/refund-queue";
@@ -24,7 +25,7 @@ import { staffAccess } from "@/lib/staff/records";
 export const metadata = { title: pageTitle("Payments", { staff: true }) };
 
 export default async function PaymentsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
-  const staff = await requireStaff(["support", "analyst"], "/staff/payments");
+  const staff = await requireStaff(STAFF_PAYMENTS_ROLES, "/staff/payments");
   const filter = parsePaymentFilter(await searchParams);
   const payload = await getPayloadClient();
   const access = staffAccess(staff);

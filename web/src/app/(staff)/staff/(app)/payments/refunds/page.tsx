@@ -3,6 +3,7 @@ import { HandleRefundForm } from "@/components/staff/HandleRefundForm";
 import { StaffEmpty, StaffPageHeader, StaffPanel } from "@/components/staff/ui";
 import { Chip } from "@/components/ui/Chip";
 import { requireStaff } from "@/lib/auth/staff";
+import { STAFF_REFUNDS_ROLES } from "@/lib/staff/nav-access";
 import { pageTitle } from "@/lib/brand";
 import { getPayloadClient } from "@/lib/payload";
 import { refundFlags, selectRefundQueue } from "@/lib/payments/refund-queue";
@@ -15,7 +16,7 @@ import { canStaff } from "@/lib/staff-permissions";
 export const metadata = { title: pageTitle("Refunds to handle", { staff: true }) };
 
 export default async function RefundQueuePage({ searchParams }: { searchParams: Promise<SearchParams> }) {
-  const staff = await requireStaff(["support", "analyst"], "/staff/payments/refunds");
+  const staff = await requireStaff(STAFF_REFUNDS_ROLES, "/staff/payments/refunds");
   const tab = firstParam((await searchParams).tab) === "handled" ? "handled" : "open";
   const canHandle = canStaff(staff, "support");
   const payload = await getPayloadClient();
