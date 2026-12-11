@@ -2,12 +2,16 @@ import { describe, expect, it } from "vitest";
 import { decideImportTarget, parseImportArgs } from "../../../scripts/import-pages-lib.mjs";
 import * as home from "@/lib/pages/home";
 import * as about from "@/lib/pages/about";
+import * as programsCopy from "@/lib/pages/programs";
+import { pageBlocks } from "@/blocks";
+import { validateHref } from "@/lib/page-blocks/link-validation";
+import { findCopyViolations } from "@/lib/pages/copy-rules";
 import * as chrome from "@/lib/pages/chrome";
 import { imagePresetKeys } from "@/lib/page-blocks/image-presets";
 import { nav } from "@/lib/site";
 import { buildFooterGlobal, buildHeaderGlobal } from "./chrome-import";
 import { normalize, sameContent } from "./compare";
-import { buildAboutPage, buildHomePage } from "./page-import";
+import { buildAboutPage, buildHomePage, buildImportPages, buildOneOnOnePage, buildProgramsPage, buildWorkshopsPage } from "./page-import";
 import { planImport, summaryLine } from "./plan";
 import { runImport, type ImportPayload } from "./run";
 
@@ -76,7 +80,8 @@ describe("chrome mapping", () => {
   it("builds the header from the code nav and the Agency flag", () => {
     const header = buildHeaderGlobal({ agencyEnabled: false });
     expect(header.navItems).toEqual(nav.map(({ label, href }) => ({ label, href })));
-    expect(header.sections).toEqual({ showAgency: false, showEvents: true });
+    expect(header.sections).toEqual({ showAgency: false, showEvents: false });
+    expect(buildHeaderGlobal({ eventsEnabled: true }).sections.showEvents).toBe(true);
     const withAgency = buildHeaderGlobal({ agencyEnabled: true, nav: [...nav, { label: "Agency", href: "/agency" }] });
     expect(withAgency.navItems.at(-1)).toEqual({ label: "Agency", href: "/agency" });
     expect(withAgency.sections.showAgency).toBe(true);
@@ -174,10 +179,10 @@ describe("runImport", () => {
   it("is idempotent: the second identical run writes nothing", async () => {
     const fake = fakePayload();
     const first = await runImport(fake.payload, { flags: flags(), agencyEnabled: false });
-    expect(first).toMatchObject({ created: 4, updated: 0, unchanged: 0 });
+    expect(first).toMatchObject({ created: 8, updated: 0, unchanged: 0 });
     const writesAfterFirst = fake.writes.length;
     const second = await runImport(fake.payload, { flags: flags(), agencyEnabled: false });
-    expect(second).toEqual({ created: 0, updated: 0, published: 0, unchanged: 4, skipped: 0 });
+    expect(second).toEqual({ created: 0, updated: 0, published: 0, unchanged: 8, skipped: 0 });
     expect(fake.writes.length).toBe(writesAfterFirst);
   });
 
@@ -185,10 +190,10 @@ describe("runImport", () => {
     const fake = fakePayload();
     await runImport(fake.payload, { flags: flags(), agencyEnabled: false });
     const publish = await runImport(fake.payload, { flags: flags({ publish: true }), agencyEnabled: false });
-    expect(publish).toMatchObject({ created: 0, updated: 0, published: 4 });
+    expect(publish).toMatchObject({ created: 0, updated: 0, published: 8 });
     expect(fake.pages.every((p) => p._status === "published")).toBe(true);
     const again = await runImport(fake.payload, { flags: flags({ publish: true }), agencyEnabled: false });
-    expect(again).toMatchObject({ created: 0, updated: 0, published: 0, unchanged: 4 });
+    expect(again).toMatchObject({ created: 0, updated: 0, published: 0, unchanged: 8 });
   });
 
   it("skips edited content unless --overwrite", async () => {
@@ -196,10 +201,10 @@ describe("runImport", () => {
     await runImport(fake.payload, { flags: flags({ publish: true }), agencyEnabled: false });
     (fake.pages[0].layout as Array<Record<string, unknown>>)[0].headline = "Edited by staff";
     const skipped = await runImport(fake.payload, { flags: flags({ publish: true }), agencyEnabled: false });
-    expect(skipped).toMatchObject({ skipped: 1, unchanged: 3 });
+    expect(skipped).toMatchObject({ skipped: 1, unchanged: 7 });
     expect((fake.pages[0].layout as Array<Record<string, unknown>>)[0].headline).toBe("Edited by staff");
     const over = await runImport(fake.payload, { flags: flags({ publish: true, overwrite: true }), agencyEnabled: false });
-    expect(over).toMatchObject({ updated: 1, unchanged: 3, skipped: 0 });
+    expect(over).toMatchObject({ updated: 1, unchanged: 7, skipped: 0 });
     expect((fake.pages[0].layout as Array<Record<string, unknown>>)[0].headline).toBe(home.homepageHero.headline);
   });
 
@@ -208,18 +213,18 @@ describe("runImport", () => {
     const lines: string[] = [];
     const counts = await runImport(fake.payload, { flags: flags({ dryRun: true }), agencyEnabled: false, log: (l) => lines.push(l) });
     expect(fake.writes).toEqual([]);
-    expect(counts.created).toBe(4);
-    expect(lines.at(-1)).toBe("[dry-run] created 4, updated 0, published 0, unchanged 0, skipped 0");
+    expect(counts.created).toBe(8);
+    expect(lines.at(-1)).toBe("[dry-run] created 8, updated 0, published 0, unchanged 0, skipped 0");
   });
 
   it("creates as draft by default and published with --publish", async () => {
     const draft = fakePayload();
     await runImport(draft.payload, { flags: flags(), agencyEnabled: false });
-    expect(draft.pages.map((p) => p._status)).toEqual(["draft", "draft"]);
+    expect(draft.pages.map((p) => p._status)).toEqual(Array(6).fill("draft"));
     expect(draft.globals.header._status).toBe("draft");
     const pub = fakePayload();
     await runImport(pub.payload, { flags: flags({ publish: true }), agencyEnabled: false });
-    expect(pub.pages.map((p) => p._status)).toEqual(["published", "published"]);
+    expect(pub.pages.map((p) => p._status)).toEqual(Array(6).fill("published"));
     expect(pub.globals.footer._status).toBe("published");
   });
 });
@@ -248,5 +253,70 @@ describe("import guards", () => {
   it("parses flags and rejects unknown ones", () => {
     expect(parseImportArgs(["--publish", "--dry-run"])).toEqual({ ok: true, flags: { dryRun: true, publish: true, overwrite: false } });
     expect(parseImportArgs(["--force"]).ok).toBe(false);
+  });
+});
+
+describe("programs pages and chrome links", () => {
+  const pages = buildImportPages();
+
+  it("imports home, about, programs, cohorts, one-on-one and workshops with unique slugs", () => {
+    expect(pages.map((p) => p.slug)).toEqual(["home", "about", "programs", "cohorts", "one-on-one", "specialized-marketing-workshops"]);
+    expect(new Set(pages.map((p) => p.slug)).size).toBe(pages.length);
+  });
+
+  it("carries the programs hub copy word for word", () => {
+    const text = strings(buildProgramsPage().layout);
+    const missing = copyStrings(programsCopy as Record<string, unknown>, ["programsSeo", "socialMediaProgram", "oneOnOneProgram", "workshopProgram", "programs", "cohortsHubHref"]).filter(
+      (s) => !text.some((t) => t === s),
+    );
+    expect(missing).toEqual([]);
+  });
+
+  it("carries one-on-one and workshop copy word for word and ends in a price panel (no payment block)", () => {
+    for (const [page, program, product] of [
+      [buildOneOnOnePage(), programsCopy.oneOnOneProgram, "one-on-one"],
+      [buildWorkshopsPage(), programsCopy.workshopProgram, "workshops"],
+    ] as const) {
+      const text = strings(page.layout);
+      for (const s of [program.title, ...program.paragraphs, ...program.sections.flatMap((x) => [x.heading, x.body, ...(x.items ?? [])])].filter(Boolean) as string[]) {
+        expect(text.some((t) => t === s)).toBe(true);
+      }
+      expect(page.layout.at(-1)).toMatchObject({ blockType: "price-panel", product });
+    }
+  });
+
+  it("only uses block types the schema defines, and hrefs that pass link validation", () => {
+    const slugs = pageBlocks.map((b) => b.slug);
+    const hrefs: string[] = [];
+    const walk = (v: unknown) => {
+      if (Array.isArray(v)) v.forEach(walk);
+      else if (v && typeof v === "object") {
+        for (const [k, x] of Object.entries(v)) {
+          if (k === "href" && typeof x === "string") hrefs.push(x);
+          else walk(x);
+        }
+      }
+    };
+    for (const page of pages) {
+      for (const block of page.layout) expect(slugs).toContain(block.blockType);
+      walk(page.layout);
+    }
+    expect(hrefs.length).toBeGreaterThan(5);
+    for (const href of hrefs) expect(validateHref(href)).toBe(true);
+  });
+
+  it("imported page copy follows the shared copy rules", () => {
+    for (const page of pages) expect(findCopyViolations({ layout: page.layout })).toEqual([]);
+  });
+
+  it("header and footer link only to the new /programs URLs, Contact goes to /contact, and Events is hidden", () => {
+    const links = [...buildHeaderGlobal().navItems, ...buildFooterGlobal().columns.flatMap((c) => c.links)];
+    const hrefs = links.map((l) => l.href);
+    for (const stale of ["/programs/social-media-marketing", "/programs/one-on-one-training", "/programs/organisational-training", "/connect", "/events"]) {
+      expect(hrefs).not.toContain(stale);
+    }
+    expect(hrefs).toEqual(expect.arrayContaining(["/programs/cohorts", "/programs/one-on-one", "/programs/specialized-marketing-workshops", "/contact"]));
+    expect(links.find((l) => l.label === "Contact")?.href).toBe("/contact");
+    expect(buildHeaderGlobal().sections.showEvents).toBe(false);
   });
 });

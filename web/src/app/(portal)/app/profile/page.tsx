@@ -49,13 +49,6 @@ export default async function ProfilePage() {
         ) : (
           <p className="mt-4 text-sm text-ai">Essentials look complete.</p>
         )}
-        {member.handle ? (
-          <p className="mt-4 text-sm">
-            <Link href={`/u/${member.handle}`} className="text-accent hover:underline">
-              Open public profile preview
-            </Link>
-          </p>
-        ) : null}
       </Card>
 
       <Card>

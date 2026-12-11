@@ -3,7 +3,7 @@ import { failJson, logServerError, okJson } from "@/lib/api-response";
 import { emailWasSent, sendEmail } from "@/lib/email";
 import { getPayloadClient } from "@/lib/payload";
 import { clientKey, rateLimit, rateLimitedResponse } from "@/lib/rate-limit";
-import { getServerURL } from "@/lib/server-url";
+import { resetPasswordEmail, resetPasswordUrl } from "@/lib/auth/password-reset";
 
 const schema = z.object({ email: z.string().email() });
 
@@ -39,12 +39,8 @@ export async function POST(request: Request) {
       });
       const token = resetToken(result);
       if (token) {
-        const resetUrl = `${getServerURL()}/reset-password?token=${encodeURIComponent(token)}`;
-        const mailed = await sendEmail({
-          to: parsed.data.email.toLowerCase().trim(),
-          subject: "Reset your TSA password",
-          text: `Use this link to set a new password. It expires after a short time.\n\n${resetUrl}\n\nIf you did not request this, ignore the email.`,
-        });
+        const message = resetPasswordEmail("member", resetPasswordUrl("member", token));
+        const mailed = await sendEmail({ to: parsed.data.email.toLowerCase().trim(), ...message });
         if (!emailWasSent(mailed)) {
           console.warn("[member-forgot-password] token created but email did not send");
         }

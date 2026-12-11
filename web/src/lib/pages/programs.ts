@@ -39,7 +39,7 @@ export type ProgramCopy = {
 export const socialMediaProgram: ProgramCopy = {
   kind: "cohort",
   id: "social-media-marketing",
-  href: "/programs/social-media-marketing",
+  href: "/programs/cohorts/social-media-marketing",
   descriptor: "Structured • Practical • Cohort-based",
   title: "Social Media Marketing Program",
   paragraphs: [
@@ -79,8 +79,8 @@ export const socialMediaProgram: ProgramCopy = {
 
 export const oneOnOneProgram: ProgramCopy = {
   kind: "one-on-one",
-  id: "one-on-one-training",
-  href: "/programs/one-on-one-training",
+  id: "one-on-one",
+  href: "/programs/one-on-one",
   descriptor: "Personalized • Focused • Flexible",
   title: "Specialized One-on-One Training",
   paragraphs: [
@@ -122,10 +122,10 @@ export const oneOnOneProgram: ProgramCopy = {
 
 export const workshopProgram: ProgramCopy = {
   kind: "workshop",
-  id: "organisational-training",
-  href: "/programs/organisational-training",
+  id: "specialized-marketing-workshops",
+  href: "/programs/specialized-marketing-workshops",
   descriptor: "Tailored • Practical • Team-focused",
-  title: "Organizational Training",
+  title: "Specialized Marketing Workshops",
   paragraphs: [
     "Our specialized workshops are hands-on, instructor-led training experiences developed for teams, groups, business owners in specific industries, communities or organizations.",
     "Each workshop is designed around the audience's learning needs, objectives and context. Participants receive focused instruction, practical guidance and opportunities to apply what they learn with an instructor supporting the learning process.",
@@ -147,8 +147,11 @@ export const workshopProgram: ProgramCopy = {
       body: "A practical handbook tailored to your needs",
     },
   ],
-  ctaLabel: "Discuss organizational training",
+  ctaLabel: "Contact sales",
 };
+
+/** Hub destination for the cohort offer. Individual courses live under /programs/cohorts/[slug]. */
+export const cohortsHubHref = "/programs/cohorts";
 
 export const programs = [socialMediaProgram, oneOnOneProgram, workshopProgram] as const;
 

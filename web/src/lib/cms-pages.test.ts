@@ -97,8 +97,7 @@ describe("cmsMetadata", () => {
 
 describe("chromeProps", () => {
   it("is code defaults when nothing is published", () => {
-    expect(chromeProps(null, false)).toEqual({ darkHomeHero: true });
-    expect(chromeProps(null, true).darkHomeHero).toBe(false);
+    expect(chromeProps(null)).toEqual({});
   });
 
   it("filters Agency and Events by the header toggles", () => {
@@ -113,15 +112,15 @@ describe("chromeProps", () => {
       blurb: "Blurb",
       columns: [{ heading: "More", links: [{ label: "Events", href: "/events" }, { label: "Agency", href: "/agency" }] }],
     };
-    const props = chromeProps({ header, footer }, false);
+    const props = chromeProps({ header, footer });
     expect(props.navItems).toEqual([{ label: "About", href: "/about" }]);
     expect(props.footer?.columns[0].links).toEqual([{ label: "Events", href: "/events" }]);
-    const off = chromeProps({ header: { ...header, sections: { showAgency: true, showEvents: false } }, footer }, false);
+    const off = chromeProps({ header: { ...header, sections: { showAgency: true, showEvents: false } }, footer });
     expect(off.footer?.columns[0].links).toEqual([{ label: "Agency", href: "/agency" }]);
   });
 
   it("uses code chrome for a global that is not published", () => {
-    const props = chromeProps({ header: null, footer: { blurb: "B", columns: [] } }, false);
+    const props = chromeProps({ header: null, footer: { blurb: "B", columns: [] } });
     expect(props.navItems).toBeUndefined();
     expect(props.footer?.blurb).toBe("B");
   });

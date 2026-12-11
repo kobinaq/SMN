@@ -8,8 +8,8 @@ import { Card, Eyebrow, PageHeader, ProgressBar, Stat } from "@/components/ui/Su
 import { requireMember } from "@/lib/auth/member";
 import { getLmsCourses, getMemberEnrollments } from "@/lib/lms";
 import { getPayloadClient } from "@/lib/payload";
-import { fulfillSuccessfulPayment } from "@/lib/payments/fulfill";
-import { paystackConfigured, paystackVerify } from "@/lib/payments/paystack";
+import { confirmPaystackReference } from "@/lib/payments/fulfill";
+import { paystackConfigured } from "@/lib/payments/paystack";
 import { getSiteSettings } from "@/lib/cms";
 import { pageTitle } from "@/lib/brand";
 
@@ -24,10 +24,7 @@ export default async function LearningPage({ searchParams }: Props) {
   if (params.reference && paystackConfigured()) {
     try {
       const payload = await getPayloadClient();
-      const verified = await paystackVerify(params.reference);
-      if (verified.status === "success") {
-        await fulfillSuccessfulPayment(payload, params.reference);
-      }
+      await confirmPaystackReference(payload, params.reference);
     } catch {
       /* soft-fail; dashboard still loads */
     }
@@ -171,7 +168,7 @@ export default async function LearningPage({ searchParams }: Props) {
             workspaces will appear here.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-2">
-            <Button href="/programs/social-media-marketing">Flagship program</Button>
+            <Button href="/programs/cohorts/social-media-marketing">Flagship program</Button>
             <Button href="/programs" variant="secondary">
               Self-paced courses
             </Button>
@@ -181,7 +178,7 @@ export default async function LearningPage({ searchParams }: Props) {
 
       <p className="text-sm text-text-3">
         {cohortStartSentence(settings.cohort.startDate)}{" "}
-        <Link href="/programs/social-media-marketing" className="font-medium text-deep-blue underline underline-offset-2 hover:text-text-1">
+        <Link href="/programs/cohorts/social-media-marketing" className="font-medium text-deep-blue underline underline-offset-2 hover:text-text-1">
           Apply
         </Link>
       </p>

@@ -6,11 +6,11 @@ import { Button } from "@/components/ui/Button";
 import {
   enquiryErrorMessage,
   enquiryLimits,
-  submitEnquiry,
   type EnquiryField as ApiField,
   type EnquiryType,
   type FieldErrors,
 } from "@/lib/enquiries";
+import { useTurnstile } from "@/components/forms/TurnstileWidget";
 import { ENQUIRY_REPLY_TIME_COPY } from "@/lib/enquiry-copy";
 import { cn } from "@/lib/utils";
 
@@ -61,9 +61,11 @@ export function EnquiryForm({
   const fieldClass =
     "field w-full border border-edge-subtle bg-inset px-4 py-3.5 text-text-1 placeholder:text-text-3 sm:py-3";
   const loading = status === "loading";
+  const turnstile = useTurnstile();
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!turnstile.ready) return;
     setStatus("loading");
     setStatusMessage("");
     setFieldErrors({});
@@ -86,7 +88,7 @@ export function EnquiryForm({
       else if (value) notes.push(`${field.label}: ${value}`);
     }
 
-    const result = await submitEnquiry({
+    const result = await turnstile.submit({
       type: enquiryType,
       email,
       name,
@@ -162,7 +164,8 @@ export function EnquiryForm({
           </div>
         );
       })}
-      <Button type="submit" disabled={loading} className="w-full sm:w-auto">
+      {turnstile.widget}
+      <Button type="submit" disabled={loading || !turnstile.ready} className="w-full sm:w-auto">
         {loading ? "Sending…" : submitLabel}
       </Button>
       {status === "success" ? null : (

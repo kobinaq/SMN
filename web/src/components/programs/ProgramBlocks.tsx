@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { EnquiryForm, type EnquiryField } from "@/components/forms/EnquiryForm";
 import { Band, Checklist, Kicker } from "@/components/site/kit";
@@ -60,18 +61,59 @@ function ProgramBody({
   );
 }
 
-export function ProgramSections({ program }: { program: ProgramCopy }) {
+/** Hub section: `href` and `ctaLabel` override the program's own when the hub points at a listing page. */
+export function ProgramSections({
+  program,
+  href = program.href,
+  ctaLabel = program.ctaLabel,
+}: {
+  program: ProgramCopy;
+  href?: string;
+  ctaLabel?: string;
+}) {
   return (
     <Band id={program.id}>
       <ProgramBody program={program} />
       <div className="mt-10">
-        <Button href={program.href}>{program.ctaLabel}</Button>
+        <Button href={href}>{ctaLabel}</Button>
       </div>
     </Band>
   );
 }
 
-export function ProgramDetail({ program }: { program: ProgramCopy }) {
+export type ProgramFact = { label: string; value: string };
+
+/** Price, dates and other staff-set facts. Values are already formatted by lib/programs/display. */
+export function ProgramFacts({ facts, children }: { facts: readonly ProgramFact[]; children?: ReactNode }) {
+  return (
+    <div className="mt-10 max-w-xl rounded-2xl border border-edge-subtle bg-raised p-6">
+      <dl className="space-y-3 text-base text-text-2">
+        {facts.map((fact) => (
+          <div key={fact.label} className="flex flex-wrap gap-x-2">
+            <dt className="text-text-3">{fact.label}:</dt>
+            <dd className="text-text-1">{fact.value}</dd>
+          </div>
+        ))}
+      </dl>
+      {children}
+    </div>
+  );
+}
+
+export function ProgramDetail({
+  program,
+  facts,
+  applyHref,
+  payAction,
+}: {
+  program: ProgramCopy;
+  /** Shown under the description (price, next cohort, sessions). */
+  facts?: ReactNode;
+  /** Cohort programs with an open cohort: a link to apply replaces the register-interest form. */
+  applyHref?: string;
+  /** Priced, payable cohort: the pay button becomes the main action and Apply a secondary link. */
+  payAction?: ReactNode;
+}) {
   return (
     <>
       <header className="border-b border-edge-subtle bg-canvas pt-[calc(6rem+env(safe-area-inset-top))] pb-14 sm:pt-40 sm:pb-20">
@@ -81,19 +123,47 @@ export function ProgramDetail({ program }: { program: ProgramCopy }) {
           </Link>
           <div className="mt-8">
             <ProgramBody program={program} titleTag="h1" />
+            {facts}
           </div>
         </div>
       </header>
       <Band id={program.kind === "cohort" ? "register" : "enquiry"} tone="raised">
-        <ProgramAction program={program} />
+        <ProgramAction program={program} applyHref={applyHref} payAction={payAction} />
       </Band>
     </>
   );
 }
 
-function ProgramAction({ program }: { program: ProgramCopy }) {
+function ProgramAction({
+  program,
+  applyHref,
+  payAction,
+}: {
+  program: ProgramCopy;
+  applyHref?: string;
+  payAction?: ReactNode;
+}) {
   const enquiryType = programEnquiryType[program.kind];
   const label = program.kind === "cohort" ? "Register interest" : program.ctaLabel;
+  if (program.kind === "cohort" && applyHref) {
+    return (
+      <div className="max-w-xl">
+        <h2 className="font-display display-3 text-text-1">Apply for the next cohort</h2>
+        {payAction ? (
+          <div className="mt-8 flex flex-wrap items-center gap-4">
+            {payAction}
+            <Button href={applyHref} variant="secondary">
+              Apply
+            </Button>
+          </div>
+        ) : (
+          <div className="mt-8">
+            <Button href={applyHref}>Apply</Button>
+          </div>
+        )}
+      </div>
+    );
+  }
   return (
     <div className="max-w-xl">
       <h2 className="font-display display-3 text-text-1">{label}</h2>

@@ -1,15 +1,10 @@
+import Link from "next/link";
 import { Band } from "@/components/site/kit";
 import { getProgramsCatalogue } from "@/lib/programs/catalogue";
-import { formatGhs } from "@/lib/currency";
+import { coursePrice, nextCohortLine, priceLabel, seatsLeftLine } from "@/lib/programs/display";
+import { priceCta } from "@/lib/page-blocks/price-cta";
 
-export function formatMinor(price: number | null): string | null {
-  return price == null ? null : formatGhs(price / 100);
-}
-
-export function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-GH", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
-}
-
+/** Published courses with their next open cohort. Data comes from getProgramsCatalogue(), never from page text. */
 export async function CourseListBlock({ heading, intro }: { heading?: string; intro?: string }) {
   const catalogue = await getProgramsCatalogue().catch(() => null);
   const rows = catalogue?.courses ?? [];
@@ -19,24 +14,31 @@ export async function CourseListBlock({ heading, intro }: { heading?: string; in
       {intro ? <p className="mt-4 max-w-2xl text-base leading-relaxed text-text-2">{intro}</p> : null}
       {rows.length ? (
         <ul className="mt-8 grid gap-4 sm:grid-cols-2">
-          {rows.map(({ course, nextCohort }) => {
-            // Seats left is shown; seat totals are never exposed.
-            const price = formatMinor(nextCohort ? nextCohort.price ?? course.defaultPrice : course.defaultPrice);
+          {rows.map((row) => {
+            const { course, nextCohort } = row;
+            const { price, currency } = coursePrice(row);
+            // Same rules as the price panel: Apply while a cohort is open, otherwise Register interest.
+            const cta = priceCta({ product: "course", price, currency, hasOpenCohort: Boolean(nextCohort) });
+            const seats = seatsLeftLine(nextCohort);
             return (
-              <li key={course.id} className="rounded-2xl border border-edge-subtle bg-raised p-5">
-                <h3 className="font-display text-lg text-text-1">{course.title}</h3>
+              <li key={course.id} className="flex flex-col rounded-2xl border border-edge-subtle bg-raised p-5">
+                <h3 className="font-display text-lg text-text-1">
+                  <Link href={`/programs/cohorts/${course.slug}`}>{course.title}</Link>
+                </h3>
                 <p className="mt-2 text-sm leading-relaxed text-text-2">{course.summary}</p>
                 <dl className="mt-4 space-y-1 text-sm text-text-2">
-                  {nextCohort ? (
-                    <>
-                      <div><dt className="inline text-text-3">Next cohort: </dt><dd className="inline">{nextCohort.name}, starts {formatDate(nextCohort.startsAt)}</dd></div>
-                      <div><dt className="inline text-text-3">Seats left: </dt><dd className="inline">{nextCohort.seatsLeft}</dd></div>
-                    </>
-                  ) : (
-                    <div>No open cohort right now.</div>
-                  )}
-                  {price ? <div><dt className="inline text-text-3">Price: </dt><dd className="inline">{price}</dd></div> : null}
+                  <div><dt className="inline text-text-3">Next cohort: </dt><dd className="inline">{nextCohortLine(nextCohort)}</dd></div>
+                  {seats ? <div><dt className="inline text-text-3">Seats: </dt><dd className="inline">{seats}</dd></div> : null}
+                  <div><dt className="inline text-text-3">Price: </dt><dd className="inline">{priceLabel(price, currency)}</dd></div>
                 </dl>
+                {cta.href ? (
+                  <Link
+                    href={cta.href}
+                    className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-accent underline-offset-4 hover:underline"
+                  >
+                    {cta.label}
+                  </Link>
+                ) : null}
               </li>
             );
           })}

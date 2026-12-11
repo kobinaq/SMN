@@ -22,7 +22,8 @@ function request(body: unknown) {
 function deps(overrides: Partial<EnquiryDeps> = {}): EnquiryDeps {
   const hooks: EnquiryDeps = {
     clientKey: () => "test-client",
-    limit: () => ({ ok: true }),
+    limit: async () => ({ ok: true }),
+    verifyTurnstile: async () => ({ ok: true }),
     findNewsletterDuplicate: async () => false,
     create: vi.fn(async () => ({ id: 42 })),
     notify: vi.fn(async () => undefined),
@@ -57,7 +58,7 @@ describe("handleEnquiry", () => {
   it("sends no email for honeypot, rate-limited, invalid-JSON or invalid requests", async () => {
     const cases: Array<[Request, Partial<EnquiryDeps>]> = [
       [request({ ...contact, website: "https://spam.test" }), {}],
-      [request(contact), { limit: () => ({ ok: false, retryAfterSec: 5 }) }],
+      [request(contact), { limit: async () => ({ ok: false, retryAfterSec: 5 }) }],
       [request("{"), {}],
       [request({ type: "contact", email: "ada@example.com" }), {}],
     ];
@@ -125,7 +126,7 @@ describe("handleEnquiry", () => {
   });
 
   it("returns 429 with Retry-After when the client is over the limit", async () => {
-    const hooks = deps({ limit: () => ({ ok: false, retryAfterSec: 90 }) });
+    const hooks = deps({ limit: async () => ({ ok: false, retryAfterSec: 90 }) });
     const response = await handleEnquiry(request(contact), hooks);
     expect(response.status).toBe(429);
     expect(response.headers.get("Retry-After")).toBe("90");
@@ -186,6 +187,146 @@ describe("handleEnquiry", () => {
     });
     const response = await handleEnquiry(request({ type: "newsletter", email: "reader@example.com" }), hooks);
     expect(response.status).toBe(201);
+  });
+});
+
+function textRequest(contentType: string | null, body: string) {
+  const headers: Record<string, string> = {};
+  if (contentType) headers["content-type"] = contentType;
+  return new Request("http://localhost/api/enquiries", { method: "POST", headers, body });
+}
+
+describe("content type", () => {
+  it("rejects text/plain, form posts and a missing content type with 415 before anything runs", async () => {
+    for (const type of ["text/plain", "application/x-www-form-urlencoded", "multipart/form-data", null]) {
+      const hooks = deps({ verifyTurnstile: vi.fn(async () => ({ ok: true as const })) });
+      const response = await handleEnquiry(textRequest(type, JSON.stringify(contact)), hooks);
+      expect(response.status, String(type)).toBe(415);
+      expect(await response.json()).toEqual({ ok: false, error: "unsupported_media_type" });
+      expect(hooks.verifyTurnstile).not.toHaveBeenCalled();
+      expect(hooks.create).not.toHaveBeenCalled();
+      expect(hooks.notify).not.toHaveBeenCalled();
+    }
+  });
+
+  it("accepts application/json with a charset, in any case", async () => {
+    const hooks = deps();
+    const response = await handleEnquiry(
+      textRequest("Application/JSON; charset=utf-8", JSON.stringify(contact)),
+      hooks,
+    );
+    expect(response.status).toBe(201);
+  });
+
+  it("returns 400 invalid_json for a malformed JSON body", async () => {
+    const response = await handleEnquiry(textRequest("application/json", "{not json"), deps());
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ ok: false, error: "invalid_json", fieldErrors: {} });
+  });
+});
+
+describe("Turnstile and ordering", () => {
+  function tracked(overrides: Partial<EnquiryDeps> = {}) {
+    const calls: string[] = [];
+    const hooks = deps({
+      limit: vi.fn(async () => {
+        calls.push("limit");
+        return { ok: true as const };
+      }),
+      verifyTurnstile: vi.fn(async () => {
+        calls.push("turnstile");
+        return { ok: true as const };
+      }),
+      create: vi.fn(async () => {
+        calls.push("create");
+        return { id: 1 };
+      }),
+      notify: vi.fn(async () => {
+        calls.push("notify");
+      }),
+      confirm: vi.fn(async () => {
+        calls.push("confirm");
+      }),
+      ...overrides,
+    });
+    return { calls, hooks };
+  }
+
+  it("runs rate limit, then Turnstile, then the database, then the emails", async () => {
+    const { calls, hooks } = tracked();
+    const response = await handleEnquiry(request({ ...contact, turnstileToken: "tok" }), hooks);
+    expect(response.status).toBe(201);
+    expect(calls.slice(0, 3)).toEqual(["limit", "turnstile", "create"]);
+    expect(calls.slice(3).sort()).toEqual(["confirm", "notify"]);
+  });
+
+  it("passes the token and the trusted address to Turnstile, accepting both field names", async () => {
+    const { hooks } = tracked();
+    await handleEnquiry(request({ ...contact, turnstileToken: "tok-1" }), hooks);
+    expect(hooks.verifyTurnstile).toHaveBeenLastCalledWith({ token: "tok-1", remoteIp: "test-client" });
+    await handleEnquiry(request({ ...contact, "cf-turnstile-response": "tok-2" }), hooks);
+    expect(hooks.verifyTurnstile).toHaveBeenLastCalledWith({ token: "tok-2", remoteIp: "test-client" });
+  });
+
+  it("does not store the Turnstile token", async () => {
+    const { hooks } = tracked();
+    await handleEnquiry(request({ ...contact, turnstileToken: "tok" }), hooks);
+    expect(hooks.create).toHaveBeenCalledWith(contact);
+  });
+
+  it("returns 400 turnstile_failed and writes and sends nothing", async () => {
+    const { calls, hooks } = tracked({
+      verifyTurnstile: vi.fn(async () => ({ ok: false as const, code: "turnstile_failed" as const, status: 400 as const })),
+    });
+    const response = await handleEnquiry(request(contact), hooks);
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ ok: false, error: "turnstile_failed" });
+    expect(calls).toEqual(["limit"]);
+    expect(hooks.create).not.toHaveBeenCalled();
+    expect(hooks.notify).not.toHaveBeenCalled();
+    expect(hooks.confirm).not.toHaveBeenCalled();
+    expect(hooks.subscribe).not.toHaveBeenCalled();
+  });
+
+  it("returns 503 turnstile_unavailable and writes and sends nothing", async () => {
+    const { hooks } = tracked({
+      verifyTurnstile: vi.fn(async () => ({ ok: false as const, code: "turnstile_unavailable" as const, status: 503 as const })),
+    });
+    const response = await handleEnquiry(request(contact), hooks);
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ ok: false, error: "turnstile_unavailable" });
+    expect(hooks.create).not.toHaveBeenCalled();
+    expect(hooks.notify).not.toHaveBeenCalled();
+  });
+
+  it("does not call Turnstile when rate limited", async () => {
+    const { hooks } = tracked({ limit: vi.fn(async () => ({ ok: false as const, retryAfterSec: 3 })) });
+    const response = await handleEnquiry(request(contact), hooks);
+    expect(response.status).toBe(429);
+    expect(hooks.verifyTurnstile).not.toHaveBeenCalled();
+  });
+
+  it("verifies before validating, so an invalid body from a failed check never reaches validation", async () => {
+    const { hooks } = tracked({
+      verifyTurnstile: vi.fn(async () => ({ ok: false as const, code: "turnstile_failed" as const, status: 400 as const })),
+    });
+    const response = await handleEnquiry(request({ type: "contact", email: "ada@example.com" }), hooks);
+    expect((await response.json()).error).toBe("turnstile_failed");
+  });
+
+  it("validates after Turnstile and writes nothing on a validation error", async () => {
+    const { calls, hooks } = tracked();
+    const response = await handleEnquiry(request({ type: "contact", email: "ada@example.com" }), hooks);
+    expect(response.status).toBe(400);
+    expect(calls).toEqual(["limit", "turnstile"]);
+    expect(hooks.create).not.toHaveBeenCalled();
+  });
+
+  it("short-circuits the honeypot before Turnstile", async () => {
+    const { hooks } = tracked();
+    const response = await handleEnquiry(request({ ...contact, website: "spam" }), hooks);
+    expect(response.status).toBe(200);
+    expect(hooks.verifyTurnstile).not.toHaveBeenCalled();
   });
 });
 

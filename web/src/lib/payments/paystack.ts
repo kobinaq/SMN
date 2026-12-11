@@ -6,6 +6,14 @@ export function paystackConfigured() {
   return Boolean(process.env.PAYSTACK_SECRET_KEY?.trim());
 }
 
+/**
+ * Whether online payment can work on this deployment. Server-side only; returns
+ * a boolean so no key value ever reaches a page or a response.
+ */
+export function paymentsAvailable(): boolean {
+  return paystackConfigured();
+}
+
 export function paystackPublicKey() {
   return process.env.PAYSTACK_PUBLIC_KEY?.trim() || "";
 }
@@ -85,9 +93,9 @@ export async function paystackVerify(reference: string) {
   return body.data;
 }
 
-/** Verify Paystack webhook signature (x-paystack-signature). */
+/** Verify Paystack webhook signature: HMAC SHA512 of the raw body with PAYSTACK_SECRET_KEY. */
 export function verifyPaystackWebhookSignature(rawBody: string, signature: string | null) {
-  const secret = process.env.PAYSTACK_WEBHOOK_SECRET?.trim() || process.env.PAYSTACK_SECRET_KEY?.trim();
+  const secret = process.env.PAYSTACK_SECRET_KEY?.trim();
   if (!secret || !signature) return false;
   const hash = createHmac("sha512", secret).update(rawBody).digest("hex");
   try {

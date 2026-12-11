@@ -17,6 +17,7 @@ export async function generateMetadata(_props: unknown, parent: ResolvingMetadat
       description: `Apply to the ${site.cohort.name}. Applications are reviewed before payment.`,
       alternates: { canonical: "/apply" },
       openGraph: { url: "/apply" },
+      robots: { index: false, follow: false },
     },
     parent,
   );
@@ -41,7 +42,7 @@ const steps = [
   {
     n: "04",
     title: "Payment",
-    body: "Pay the confirmed fee or an approved plan after acceptance.",
+    body: "We'll confirm the fee and how to pay.",
   },
   {
     n: "05",
@@ -73,7 +74,7 @@ export default async function ApplyPage() {
         actions={
           <>
             <Button href="#application">Start application</Button>
-            <Button href="/programs/social-media-marketing" variant="secondary">
+            <Button href="/programs/cohorts/social-media-marketing" variant="secondary">
               Review program details
             </Button>
           </>

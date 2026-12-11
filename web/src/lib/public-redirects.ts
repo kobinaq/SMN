@@ -1,14 +1,21 @@
 /**
  * Public IA redirects for the v2 sitemap.
  * Destinations are final URLs. Do not point one of these at another source.
- * `/contact`, `/events`, `/apply`, `/login`, `/signup`, and `/connect` stay as pages.
- * Careers, jobs, and public mentor URLs redirect to /about.
+ * `/contact`, `/events`, `/apply`, `/login`, and `/signup` stay as pages.
+ * Careers, jobs, mentor, /connect and public profile (/u) URLs redirect to /about.
+ * Program URLs use the US spelling: "specialised" variants go to the US route.
  */
 export const publicRedirects = [
-  { source: "/learn/social-media-marketing-ai-programme", destination: "/programs/social-media-marketing", permanent: true },
-  { source: "/learn/cohort", destination: "/programs/social-media-marketing", permanent: true },
-  { source: "/learn/one-on-one-training", destination: "/programs/one-on-one-training", permanent: true },
-  { source: "/learn/organisational-training", destination: "/programs/organisational-training", permanent: true },
+  { source: "/programs/social-media-marketing", destination: "/programs/cohorts/social-media-marketing", permanent: true },
+  { source: "/programs/one-on-one-training", destination: "/programs/one-on-one", permanent: true },
+  { source: "/programs/organisational-training", destination: "/programs/specialized-marketing-workshops", permanent: true },
+  { source: "/programs/organizational-training", destination: "/programs/specialized-marketing-workshops", permanent: true },
+  { source: "/programs/specialised-marketing-workshops", destination: "/programs/specialized-marketing-workshops", permanent: true },
+
+  { source: "/learn/social-media-marketing-ai-programme", destination: "/programs/cohorts/social-media-marketing", permanent: true },
+  { source: "/learn/cohort", destination: "/programs/cohorts/social-media-marketing", permanent: true },
+  { source: "/learn/one-on-one-training", destination: "/programs/one-on-one", permanent: true },
+  { source: "/learn/organisational-training", destination: "/programs/specialized-marketing-workshops", permanent: true },
   { source: "/learn/courses", destination: "/programs", permanent: true },
   { source: "/learn", destination: "/programs", permanent: true },
   { source: "/learn/:path*", destination: "/programs", permanent: true },
@@ -40,8 +47,12 @@ export const publicRedirects = [
   { source: "/careers/:path*", destination: "/about", permanent: true },
   { source: "/mentors", destination: "/about", permanent: true },
   { source: "/mentors/:path*", destination: "/about", permanent: true },
+  { source: "/connect", destination: "/about", permanent: true },
   { source: "/connect/mentors", destination: "/about", permanent: true },
   { source: "/connect/mentors/:path*", destination: "/about", permanent: true },
+  { source: "/connect/:path*", destination: "/about", permanent: true },
+  { source: "/u", destination: "/about", permanent: true },
+  { source: "/u/:path*", destination: "/about", permanent: true },
   { source: "/mentorship", destination: "/about", permanent: true },
   { source: "/mentorship/:path*", destination: "/about", permanent: true },
 ] as const;

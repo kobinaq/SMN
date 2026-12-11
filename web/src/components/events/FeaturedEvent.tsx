@@ -87,8 +87,8 @@ export function FeaturedEvent({ event }: { event: EventItem }) {
                 ? "View & register"
                 : "Register free"}
             </Button>
-            <Button href="/connect" variant="secondary">
-              Join community first
+            <Button href="/resources#subscribe" variant="secondary">
+              Join the community
             </Button>
           </div>
         </div>

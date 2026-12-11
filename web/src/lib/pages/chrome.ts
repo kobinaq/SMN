@@ -1,4 +1,5 @@
 /** Global chrome copy from the website document. */
+import { eventsEnabled } from "@/lib/features";
 
 export const footerBrand =
   "Think Social Academy equips individuals, business owners and organizations with practical social media marketing skills, strategic thinking and tools for today's digital landscape.";
@@ -15,16 +16,17 @@ export const footerExplore = [
 
 export const footerAgencyLink = { label: "Agency", href: "/agency" } as const;
 
-export const footerMore = [
-  { label: "Events", href: "/events" },
-  { label: "Contact", href: "/partnerships" },
+/** Events is listed only once it is published (NEXT_PUBLIC_EVENTS_ENABLED). */
+export const footerMore: readonly { label: string; href: string }[] = [
+  ...(eventsEnabled ? [{ label: "Events", href: "/events" }] : []),
+  { label: "Contact", href: "/contact" },
   { label: "Member sign in", href: "/login" },
-] as const;
+];
 
 export const footerPrograms = [
-  { label: "Social Media Marketing Program", href: "/programs/social-media-marketing" },
-  { label: "Specialized One-on-One Training", href: "/programs/one-on-one-training" },
-  { label: "Organizational Training", href: "/programs/organisational-training" },
+  { label: "Cohorts", href: "/programs/cohorts" },
+  { label: "One-on-One", href: "/programs/one-on-one" },
+  { label: "Specialized Marketing Workshops", href: "/programs/specialized-marketing-workshops" },
 ] as const;
 
 /** Homepage section 10. Also used by the site-wide footer module. */

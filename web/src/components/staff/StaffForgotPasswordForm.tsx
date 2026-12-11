@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { forgotPasswordFieldErrors } from "@/lib/auth/form-validation";
 import { Button } from "@/components/ui/Button";
 import { site } from "@/lib/site";
 
@@ -11,14 +12,22 @@ const field =
 export function StaffForgotPasswordForm() {
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
+  const [emailError, setEmailError] = useState("");
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setStatus("loading");
-    setMessage("");
     const form = e.currentTarget;
     const data = Object.fromEntries(new FormData(form).entries());
-
+    const error = forgotPasswordFieldErrors(String(data.email ?? "")).email;
+    setEmailError(error ?? "");
+    if (error) {
+      setStatus("idle");
+      setMessage("");
+      return;
+    }
+    setStatus("loading");
+    setMessage("");
+    
     try {
       const res = await fetch("/api/staff-auth/forgot-password", {
         method: "POST",
@@ -50,7 +59,7 @@ export function StaffForgotPasswordForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-3 sm:space-y-4">
+    <form onSubmit={onSubmit} noValidate className="space-y-3 sm:space-y-4">
       <label className="block text-sm text-text-2" htmlFor="staff-forgot-email">
         Work email
         <input
@@ -62,7 +71,12 @@ export function StaffForgotPasswordForm() {
           autoComplete="email"
           placeholder="you@example.com"
           inputMode="email"
+          aria-invalid={Boolean(emailError) || undefined}
+          aria-describedby={emailError ? "forgot-email-error" : undefined}
         />
+        {emailError ? (
+          <span id="forgot-email-error" className="mt-1 block text-sm text-danger" role="alert">{emailError}</span>
+        ) : null}
       </label>
       <Button type="submit" className="w-full" disabled={status === "loading"} aria-busy={status === "loading"}>
         {status === "loading" ? "Sending…" : "Send reset link"}

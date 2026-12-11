@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
-import { enquiryErrorMessage, enquiryLimits, submitEnquiry, type FieldErrors } from "@/lib/enquiries";
+import { enquiryErrorMessage, enquiryLimits, type FieldErrors } from "@/lib/enquiries";
+import { useTurnstile } from "@/components/forms/TurnstileWidget";
 import { ENQUIRY_REPLY_TIME_COPY } from "@/lib/enquiry-copy";
 import { cn } from "@/lib/utils";
 import { trackEvent } from "@/lib/analytics";
@@ -49,6 +50,7 @@ export function ContactForm({
   // fall back to the blank default option.
   const selectedType = types.includes(defaultType as (typeof types)[number]) ? defaultType : undefined;
   const isEmployer = Boolean(selectedType && partnerTypes.has(selectedType));
+  const turnstile = useTurnstile();
 
   useEffect(() => {
     if (isEmployer) trackEvent("employer_enquiry_start", { location: "contact_form" });
@@ -56,6 +58,7 @@ export function ContactForm({
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!turnstile.ready) return;
     setStatus("loading");
     setStatusMessage("");
     setFieldErrors({});
@@ -63,7 +66,7 @@ export function ContactForm({
     const data = Object.fromEntries(new FormData(form).entries());
     const subject = String(data.subject ?? "").trim();
     const note = String(data.message ?? "").trim();
-    const result = await submitEnquiry({
+    const result = await turnstile.submit({
       type: "contact",
       name: String(data.name ?? ""),
       email: String(data.email ?? ""),
@@ -183,7 +186,8 @@ export function ContactForm({
           </p>
         ) : null}
       </div>
-      <Button type="submit" disabled={loading} className="w-full sm:w-auto">
+      {turnstile.widget}
+      <Button type="submit" disabled={loading || !turnstile.ready} className="w-full sm:w-auto">
         {loading ? "Sending…" : submitLabel}
       </Button>
       {status === "success" ? null : (

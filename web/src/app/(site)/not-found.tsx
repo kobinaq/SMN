@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { cta } from "@/lib/cta";
+import { eventsEnabled } from "@/lib/features";
 import { getEventCalendar, getNextEvent } from "@/lib/events";
 
 const quickLinks = [
   { href: "/programs", label: "Programs" },
-  { href: "/events", label: "Events" },
+  ...(eventsEnabled ? [{ href: "/events", label: "Events" }] : []),
   { href: "/partnerships", label: "Contact" },
 ];
 
@@ -24,7 +25,7 @@ export default async function SiteNotFound() {
       </p>
       <div className="btn-row-mobile mt-8">
         <Button href={cta.applyCohort.href}>{cta.applyCohort.shortLabel}</Button>
-        {next ? (
+        {eventsEnabled && next ? (
           <Button href={`/events/${next.slug}`} variant="secondary">
             Register for next event
           </Button>

@@ -5,9 +5,9 @@ const pages = [
   "/contact?type=General%20enquiry",
   "/partnerships",
   "/agency",
-  "/programs/social-media-marketing",
-  "/programs/one-on-one-training",
-  "/programs/organisational-training",
+  "/programs/cohorts/social-media-marketing",
+  "/programs/one-on-one",
+  "/programs/specialized-marketing-workshops",
 ];
 
 async function fillRequired(page: Page) {

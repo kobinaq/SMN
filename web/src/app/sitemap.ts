@@ -1,23 +1,21 @@
 import type { MetadataRoute } from "next";
-import { agencyEnabled } from "@/lib/features";
+import { agencyEnabled, eventsEnabled } from "@/lib/features";
 import { normalizeSiteUrl, site } from "@/lib/site";
 import { getBlogPosts } from "@/lib/blog";
 import { getEventCalendar } from "@/lib/events";
 import { getResourceLibrary } from "@/lib/resources";
+import { loadCatalogue, resolveCourseRows } from "@/lib/programs/public-courses";
 
 const staticRoutes = [
   "/",
   "/about",
   "/programs",
-  "/programs/social-media-marketing",
-  "/programs/one-on-one-training",
-  "/programs/organisational-training",
+  "/programs/cohorts",
+  "/programs/one-on-one",
+  "/programs/specialized-marketing-workshops",
   "/resources",
   "/partnerships",
   ...(agencyEnabled ? ["/agency"] : []),
-  "/apply",
-  "/connect",
-  "/events",
   "/contact",
   "/privacy",
   "/terms",
@@ -35,13 +33,20 @@ function toLastModified(value?: string | null): Date | undefined {
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = normalizeSiteUrl(site.url);
 
-  const [posts, resources, events] = await Promise.all([
+  const [posts, resources, events, catalogue] = await Promise.all([
     getBlogPosts().catch(() => []),
     getResourceLibrary().catch(() => []),
-    getEventCalendar().catch(() => []),
+    eventsEnabled ? getEventCalendar().catch(() => []) : Promise.resolve([]),
+    loadCatalogue(),
   ]);
 
-  const staticEntries: MetadataRoute.Sitemap = staticRoutes.map((path) => ({
+  const paths = [
+    ...staticRoutes,
+    ...resolveCourseRows(catalogue).map((row) => `/programs/cohorts/${row.course.slug}`),
+    ...(eventsEnabled ? ["/events"] : []),
+  ];
+
+  const staticEntries: MetadataRoute.Sitemap = paths.map((path) => ({
     url: `${base}${path}`,
     lastModified: STATIC_LAST_MODIFIED,
     changeFrequency: path === "/" || path === "/apply" ? "weekly" : "monthly",

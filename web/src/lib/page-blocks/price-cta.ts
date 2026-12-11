@@ -1,6 +1,9 @@
+import { positivePesewas } from "@/lib/payments/priced-item";
+
 /**
  * CTA rules for the price-panel block. Pure: callers pass catalog facts in.
  * Prices are always staff-set; the panel never invents one.
+ * Only a priced One-on-One is payable online (`payable`); every other CTA is a link.
  */
 export type PriceProduct = "course" | "one-on-one" | "workshops";
 
@@ -23,11 +26,13 @@ export type PriceCta = {
   /** Price in minor units to display, or null when none should be shown. */
   price: number | null;
   currency: string | null;
+  /** True when the panel should render the online Pay button instead of the link. */
+  payable: boolean;
 };
 
 export const DEFAULT_APPLY_LINK = "/apply";
-export const ONE_ON_ONE_NOTE = "Online payment is coming soon";
 export const REGISTER_INTEREST_HREF = "/contact?type=programme-social-media-marketing";
+export const ONE_ON_ONE_HREF = "/contact?type=one-on-one-training";
 export const WORKSHOPS_HREF = "/contact?type=organisational-training";
 
 export function priceCta(input: PriceCtaInput): PriceCta {
@@ -35,9 +40,18 @@ export function priceCta(input: PriceCtaInput): PriceCta {
   switch (input.product) {
     case "workshops":
       // Never a price or checkout.
-      return { label: "Contact sales", href: WORKSHOPS_HREF, disabled: false, note: null, price: null, currency: null };
+      return { label: "Contact sales", href: WORKSHOPS_HREF, disabled: false, note: null, price: null, currency: null, payable: false };
     case "one-on-one":
-      return { label: "Pay", href: null, disabled: true, note: ONE_ON_ONE_NOTE, price: input.price, currency };
+      // Priced: pay online. Unpriced or free: Enquire.
+      return {
+        label: "Enquire",
+        href: ONE_ON_ONE_HREF,
+        disabled: false,
+        note: null,
+        price: input.price,
+        currency,
+        payable: positivePesewas(input.price) !== null,
+      };
     case "course":
     default:
       return input.hasOpenCohort
@@ -48,6 +62,7 @@ export function priceCta(input: PriceCtaInput): PriceCta {
             note: null,
             price: input.price,
             currency,
+            payable: false,
           }
         : {
             label: "Register interest",
@@ -56,6 +71,7 @@ export function priceCta(input: PriceCtaInput): PriceCta {
             note: null,
             price: input.price,
             currency,
+            payable: false,
           };
   }
 }

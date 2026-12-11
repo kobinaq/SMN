@@ -1,4 +1,5 @@
 import type { Metadata, ResolvingMetadata } from "next";
+import { notFound } from "next/navigation";
 import { withDefaultShareImages } from "@/lib/share-metadata";
 import { Suspense } from "react";
 import {
@@ -17,11 +18,13 @@ import { Button } from "@/components/ui/Button";
 import { seoTitle } from "@/lib/brand";
 import { eventTypes } from "@/lib/content";
 import { cta } from "@/lib/cta";
+import { eventsEnabled } from "@/lib/features";
 import { formatEventDate, getEventCalendar, getNextEvent } from "@/lib/events";
 import { img } from "@/lib/images";
 import { getSiteSettings } from "@/lib/cms";
 
 export function generateMetadata(_props: unknown, parent: ResolvingMetadata): Promise<Metadata> {
+  if (!eventsEnabled) return Promise.resolve({ robots: { index: false, follow: false } });
   return withDefaultShareImages(metadata, parent);
 }
 
@@ -76,6 +79,7 @@ const expect = [
 ];
 
 export default async function EventsPage({ searchParams }: Props) {
+  if (!eventsEnabled) notFound();
   const { type } = await searchParams;
   const [site, all] = await Promise.all([getSiteSettings(), getEventCalendar()]);
   const active =
@@ -255,7 +259,7 @@ export default async function EventsPage({ searchParams }: Props) {
               </p>
             </div>
             <div className="flex flex-col gap-3 sm:items-end">
-              <Button href="/programs/social-media-marketing">
+              <Button href="/programs/cohorts/social-media-marketing">
                 Apply to cohort
                 <ArrowRight className="h-4 w-4" />
               </Button>

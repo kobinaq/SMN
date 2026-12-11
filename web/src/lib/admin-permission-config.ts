@@ -2,7 +2,14 @@ import type { Access, CollectionConfig } from "payload";
 import { canStaff, type StaffRole } from "./staff-permissions";
 
 type Domain = { read: StaffRole[]; write: StaffRole[] };
-const domains: Record<string, Domain> = {
+/**
+ * Who may read and write each collection. Read access must cover every
+ * collection a role's /staff pages query: the nav shows Learning and Jobs to
+ * support, so support must read lms-courses, lms-modules, lms-lessons and
+ * opportunity-sources. Without that, Payload throws Forbidden and /staff
+ * returned a 500 for the support role.
+ */
+export const domains: Record<string, Domain> = {
   members: { read: ["support", "learning", "mentorship", "analyst"], write: ["support"] },
   "member-notes": { read: ["support", "analyst"], write: ["support"] },
   portfolios: { read: ["support", "analyst"], write: ["support"] },
@@ -10,13 +17,13 @@ const domains: Record<string, Domain> = {
   "mentorship-requests": { read: ["mentorship", "support", "analyst"], write: ["mentorship"] },
   "mentorship-relationships": { read: ["mentorship", "support", "analyst"], write: ["mentorship"] },
   opportunities: { read: ["opportunity", "support", "analyst"], write: ["opportunity"] },
-  "opportunity-sources": { read: ["opportunity", "analyst"], write: ["opportunity"] },
+  "opportunity-sources": { read: ["opportunity", "support", "analyst"], write: ["opportunity"] },
   "opportunity-applications": { read: ["opportunity", "support", "analyst"], write: ["opportunity", "support"] },
   "cohort-applications": { read: ["content", "support", "analyst", "learning"], write: ["content", "support", "learning"] },
   enrollments: { read: ["learning", "support", "analyst"], write: ["learning", "support"] },
-  "lms-courses": { read: ["learning", "analyst"], write: ["learning"] },
-  "lms-modules": { read: ["learning", "analyst"], write: ["learning"] },
-  "lms-lessons": { read: ["learning", "analyst"], write: ["learning"] },
+  "lms-courses": { read: ["learning", "support", "analyst"], write: ["learning"] },
+  "lms-modules": { read: ["learning", "support", "analyst"], write: ["learning"] },
+  "lms-lessons": { read: ["learning", "support", "analyst"], write: ["learning"] },
   "lms-lesson-progress": { read: ["learning", "support", "analyst"], write: ["learning", "support"] },
   "lms-sessions": { read: ["learning", "support", "analyst"], write: ["learning"] },
   "lms-attendance": { read: ["learning", "support", "analyst"], write: ["learning", "support"] },

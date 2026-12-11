@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CmsFooter, CmsHeader, type FooterData, type HeaderData } from "@/components/page-blocks/CmsChrome";
+import { ClickToEditOverlay } from "@/components/page-blocks/ClickToEditOverlay";
 import { LivePreviewRefresh } from "@/components/page-blocks/LivePreviewRefresh";
 import { RenderBlocks } from "@/components/page-blocks/RenderBlocks";
 import type { PageBlock } from "@/components/page-blocks/types";
@@ -40,11 +41,12 @@ export default async function PreviewPage({ params }: { params: Promise<{ slug: 
 
   return (
     <>
-      <LivePreviewRefresh />
+      <LivePreviewRefresh production={process.env.VERCEL_ENV === "production"} />
+      <ClickToEditOverlay />
       <CmsHeader header={headerData} />
       <main id="main" className="min-h-[40vh]">
         {page ? (
-          <RenderBlocks blocks={page.layout} />
+          <RenderBlocks blocks={page.layout} editable />
         ) : (
           <p className="container-wide py-16 text-sm text-text-3">
             There is no home page yet. Create a page with the slug “home” to see it here.

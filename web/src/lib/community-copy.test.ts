@@ -26,7 +26,7 @@ describe("community copy (T7)", () => {
   });
 
   it("joins through signup, with WhatsApp as a secondary updates link", () => {
-    expect(cta.joinCommunity.href).toBe("/connect");
+    expect(cta.joinCommunity.href).toBe("/resources#subscribe");
     expect(cta.whatsapp.communityLabel).toBe("Also get TSA updates on WhatsApp");
     expect(copy.communityMentors.href).toBe("/about");
   });

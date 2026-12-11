@@ -22,9 +22,32 @@ describe("priceCta", () => {
     expect(priceCta({ product: "course", price: null }).price).toBeNull();
   });
 
-  it("one-on-one pay is disabled with the coming soon note", () => {
+  it("priced one-on-one is payable, keeping the Enquire link as fallback", () => {
     const cta = priceCta({ product: "one-on-one", price: 500000, hasOpenCohort: true });
-    expect(cta).toMatchObject({ label: "Pay", href: null, disabled: true, note: "Online payment is coming soon", price: 500000 });
+    expect(cta).toMatchObject({ label: "Enquire", href: "/contact?type=one-on-one-training", disabled: false, note: null, price: 500000, payable: true });
+  });
+
+  it("unpriced or free one-on-one just enquires", () => {
+    for (const price of [null, 0]) {
+      const cta = priceCta({ product: "one-on-one", price });
+      expect(cta).toMatchObject({ label: "Enquire", href: "/contact?type=one-on-one-training", disabled: false, price, payable: false });
+    }
+  });
+
+  it("only a priced one-on-one is payable; no other CTA is a pay action", () => {
+    for (const product of ["course", "one-on-one", "workshops"] as const) {
+      for (const price of [null, 0, 250000]) {
+        for (const hasOpenCohort of [true, false]) {
+          const cta = priceCta({ product, price, hasOpenCohort });
+          expect(cta.payable, `${product} ${price} ${hasOpenCohort}`).toBe(product === "one-on-one" && price === 250000);
+          expect(cta.label).not.toMatch(/\b(pay|buy|checkout|purchase|enroll)/i);
+          expect(cta.note ?? "").not.toMatch(/pay|checkout|purchase/i);
+          expect(cta.disabled).toBe(false);
+          expect(cta.href).not.toBeNull();
+          expect(cta.href ?? "").not.toMatch(/pay|checkout|paystack/i);
+        }
+      }
+    }
   });
 
   it("workshops always contact sales, never a price", () => {

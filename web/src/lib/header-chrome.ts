@@ -13,8 +13,8 @@ export function logoTone(tone: HeaderTone): "white" | "blue" {
   return tone === "light" ? "white" : "blue";
 }
 
-/** Exact for `/` and `/connect` so nested routes do not mark the parent current. */
+/** Exact for `/` so nested routes do not mark the parent current. */
 export function pathMatches(pathname: string, href: string) {
-  if (href === "/" || href === "/connect") return pathname === href;
+  if (href === "/") return pathname === href;
   return pathname === href || pathname.startsWith(`${href}/`);
 }
