@@ -1,8 +1,8 @@
 import { memberAuthHeaders } from "@/lib/auth/member";
 import { getPayloadClient } from "@/lib/payload";
 import { relationId } from "@/lib/payments/checkout";
-import { fulfillSuccessfulPayment } from "@/lib/payments/fulfill";
-import { paystackConfigured, paystackVerify } from "@/lib/payments/paystack";
+import { confirmPaystackReference } from "@/lib/payments/fulfill";
+import { paystackConfigured } from "@/lib/payments/paystack";
 
 export async function GET(request: Request) {
   const reference = new URL(request.url).searchParams.get("reference");
@@ -35,17 +35,11 @@ export async function GET(request: Request) {
       return Response.json({ error: "That payment does not belong to this session." }, { status: 403 });
     }
 
-    const verified = await paystackVerify(reference);
-    if (verified.status !== "success") {
-      return Response.json({ ok: false, status: verified.status || "failed" });
-    }
-    const result = await fulfillSuccessfulPayment(payload, reference);
-    return Response.json(result);
+    const result = await confirmPaystackReference(payload, reference);
+    if (!result.ok) return Response.json({ ok: false, reason: result.reason });
+    return Response.json({ ok: true, kind: "kind" in result ? result.kind : payment.kind, already: "already" in result });
   } catch (error) {
-    console.error("[payments-verify]", error);
-    return Response.json(
-      { error: error instanceof Error ? error.message : "Verification failed." },
-      { status: 500 },
-    );
+    console.error("[payments-verify]", error instanceof Error ? error.message : "failed");
+    return Response.json({ error: "Verification failed." }, { status: 500 });
   }
 }

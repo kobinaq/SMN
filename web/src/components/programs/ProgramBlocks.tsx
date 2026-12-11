@@ -104,12 +104,15 @@ export function ProgramDetail({
   program,
   facts,
   applyHref,
+  payAction,
 }: {
   program: ProgramCopy;
   /** Shown under the description (price, next cohort, sessions). */
   facts?: ReactNode;
   /** Cohort programs with an open cohort: a link to apply replaces the register-interest form. */
   applyHref?: string;
+  /** Priced, payable cohort: the pay button becomes the main action and Apply a secondary link. */
+  payAction?: ReactNode;
 }) {
   return (
     <>
@@ -125,22 +128,39 @@ export function ProgramDetail({
         </div>
       </header>
       <Band id={program.kind === "cohort" ? "register" : "enquiry"} tone="raised">
-        <ProgramAction program={program} applyHref={applyHref} />
+        <ProgramAction program={program} applyHref={applyHref} payAction={payAction} />
       </Band>
     </>
   );
 }
 
-function ProgramAction({ program, applyHref }: { program: ProgramCopy; applyHref?: string }) {
+function ProgramAction({
+  program,
+  applyHref,
+  payAction,
+}: {
+  program: ProgramCopy;
+  applyHref?: string;
+  payAction?: ReactNode;
+}) {
   const enquiryType = programEnquiryType[program.kind];
   const label = program.kind === "cohort" ? "Register interest" : program.ctaLabel;
   if (program.kind === "cohort" && applyHref) {
     return (
       <div className="max-w-xl">
         <h2 className="font-display display-3 text-text-1">Apply for the next cohort</h2>
-        <div className="mt-8">
-          <Button href={applyHref}>Apply</Button>
-        </div>
+        {payAction ? (
+          <div className="mt-8 flex flex-wrap items-center gap-4">
+            {payAction}
+            <Button href={applyHref} variant="secondary">
+              Apply
+            </Button>
+          </div>
+        ) : (
+          <div className="mt-8">
+            <Button href={applyHref}>Apply</Button>
+          </div>
+        )}
       </div>
     );
   }

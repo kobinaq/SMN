@@ -1,6 +1,8 @@
 import type { Metadata, ResolvingMetadata } from "next";
 import { notFound } from "next/navigation";
+import { PayButton } from "@/components/payments/PayButton";
 import { ProgramDetail, ProgramFacts, type ProgramFact } from "@/components/programs/ProgramBlocks";
+import { programPayTarget } from "@/lib/payments/pay-client";
 import { seoTitle } from "@/lib/brand";
 import { coursePrice, nextCohortLine, priceLabel, seatsLeftLine } from "@/lib/programs/display";
 import {
@@ -47,10 +49,14 @@ export default async function CoursePage({ params }: Props) {
     ...(seats ? [{ label: "Seats", value: seats }] : []),
   ];
 
+  // Priced open cohort: pay online. Unpriced or free: Apply / Register interest as before.
+  const pay = programPayTarget({ kind: "cohort", nextCohort: row.nextCohort });
+
   return (
     <ProgramDetail
       program={program}
       facts={<ProgramFacts facts={facts} />}
+      payAction={pay ? <PayButton {...pay} label="Pay and enroll" className="" /> : undefined}
       applyHref={row.nextCohort ? "/apply" : undefined}
     />
   );

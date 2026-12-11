@@ -7,8 +7,8 @@ import { Card, Eyebrow } from "@/components/ui/Surface";
 import { requireMember } from "@/lib/auth/member";
 import { pageTitle } from "@/lib/brand";
 import { getPayloadClient } from "@/lib/payload";
-import { fulfillSuccessfulPayment } from "@/lib/payments/fulfill";
-import { paystackConfigured, paystackVerify } from "@/lib/payments/paystack";
+import { confirmPaystackReference } from "@/lib/payments/fulfill";
+import { paystackConfigured } from "@/lib/payments/paystack";
 import { site } from "@/lib/site";
 
 export const metadata = { title: pageTitle("Event ticket") };
@@ -26,10 +26,7 @@ export default async function MemberTicketPage({ searchParams }: Props) {
 
   if (params.reference && paystackConfigured()) {
     try {
-      const verified = await paystackVerify(params.reference);
-      if (verified.status === "success") {
-        await fulfillSuccessfulPayment(payload, params.reference);
-      }
+      await confirmPaystackReference(payload, params.reference);
     } catch {
       /* verify soft-fail; ticket lookup still runs */
     }
