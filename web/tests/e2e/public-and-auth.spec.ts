@@ -37,7 +37,9 @@ test("staff lands on the workflow-first staff dashboard", async ({ page }) => {
   await expect(page).toHaveURL(/\/staff\/?$/, { timeout: 20_000 });
   await expect(page.getByRole("heading", { name: /Today,/i })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Do next" })).toBeVisible();
-  await page.getByRole("button", { name: /Show more today/i }).click();
+  // The toggle starts open when nothing is waiting.
+  const moreToday = page.getByRole("button", { name: /(Show|Hide) more today/i });
+  if ((await moreToday.getAttribute("aria-expanded")) !== "true") await moreToday.click();
   await expect(page.getByRole("heading", { name: "Network health" })).toBeVisible();
   await expect(page.getByLabel("Platform health")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Recent activity" })).toBeVisible();
