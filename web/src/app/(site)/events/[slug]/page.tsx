@@ -123,7 +123,7 @@ async function EventDetailBody({
           >
             Events
           </Link>
-          <div className="mt-6 flex flex-wrap items-end gap-5">
+          <div className="mt-6 flex flex-wrap items-start gap-5">
             <div className="flex h-[4.5rem] w-[4.5rem] shrink-0 flex-col items-center justify-center border border-edge bg-canvas/70 text-center backdrop-blur-sm sm:h-20 sm:w-20">
               <span className="eyebrow text-accent">
                 {month}
