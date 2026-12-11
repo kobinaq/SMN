@@ -7,6 +7,18 @@ import { sendPaymentReceiptEmail } from "@/lib/payments/emails";
 import { formatMinorAmount, newTicketCode, paystackRefund, paystackVerify } from "@/lib/payments/paystack";
 import { getServerURL } from "@/lib/server-url";
 
+/** Postgres unique_violation (23505), possibly wrapped by the driver or Payload. */
+export function isUniqueViolation(error: unknown): boolean {
+  let current: unknown = error;
+  for (let depth = 0; current && depth < 5; depth++) {
+    const e = current as { code?: unknown; message?: unknown; cause?: unknown };
+    if (e.code === "23505") return true;
+    if (typeof e.message === "string" && /duplicate key value violates unique constraint/i.test(e.message)) return true;
+    current = e.cause;
+  }
+  return false;
+}
+
 /** Loose Payload surface until generate:types includes payments / event-registrations. */
 type DB = {
   find(args: Record<string, unknown>): Promise<{ docs: Array<Record<string, unknown>> }>;
@@ -124,42 +136,113 @@ function pgPool(payload: Payload): Queryable | null {
 }
 
 /**
- * Move an initialized payment to success in one conditional UPDATE, so only
- * one caller (verify, callback page or webhook) ever delivers it. Returns
- * false when another caller already claimed it.
+ * How long a delivery claim holds the payment. Delivery takes a few seconds; if
+ * the process dies mid-way the claim lapses after this and the next verify,
+ * return page or Paystack webhook retry delivers it. Delivery is idempotent, so
+ * a late first runner and a second runner cannot create a second enrollment.
+ */
+export const DELIVERY_LEASE_SECONDS = 300;
+
+/**
+ * Take the delivery claim for an `initialized` payment in one conditional
+ * UPDATE, so only one caller (verify, callback page or webhook) delivers at a
+ * time. The claim is a timestamp in payments.metadata; the status stays
+ * `initialized` until delivery is complete, so a crash never leaves a payment
+ * marked `success` with no enrollment. Returns false when another live claim
+ * holds it.
  */
 async function claimPayment(payload: Payload, paymentId: unknown): Promise<boolean> {
   const pool = pgPool(payload);
   if (pool) {
     const result = await pool.query(
-      `UPDATE "payments" SET "status" = 'success', "updated_at" = now()
-       WHERE "id" = $1 AND "status" = 'initialized' RETURNING "id"`,
-      [paymentId],
+      `UPDATE "payments"
+       SET "metadata" = COALESCE("metadata", '{}'::jsonb) || jsonb_build_object('deliveryClaimedAt', clock_timestamp()::text),
+           "updated_at" = now()
+       WHERE "id" = $1 AND "status" = 'initialized'
+         AND ("metadata"->>'deliveryClaimedAt' IS NULL
+              OR ("metadata"->>'deliveryClaimedAt')::timestamptz < clock_timestamp() - make_interval(secs => $2))
+       RETURNING "id"`,
+      [paymentId, DELIVERY_LEASE_SECONDS],
     );
     return result.rows.length === 1;
   }
-  // No Postgres pool (unit tests): fall back to a read-then-write status check.
+  // No Postgres pool (unit tests): fall back to a read-then-write check.
   const p = db(payload);
   const fresh = await p.findByID({ collection: "payments", id: paymentId, depth: 0, overrideAccess: true });
   if (fresh.status !== "initialized") return false;
-  await p.update({ collection: "payments", id: paymentId, data: { status: "success" }, overrideAccess: true });
+  const meta = paymentMeta(fresh);
+  const claimedAt = Date.parse(String(meta.deliveryClaimedAt ?? ""));
+  if (Number.isFinite(claimedAt) && Date.now() - claimedAt < DELIVERY_LEASE_SECONDS * 1000) return false;
+  await p.update({
+    collection: "payments",
+    id: paymentId,
+    data: { metadata: { ...meta, deliveryClaimedAt: new Date().toISOString() } },
+    overrideAccess: true,
+  });
   return true;
 }
 
-/** Undo a claim when delivery threw, so a Paystack webhook retry can deliver it. */
+/** Drop the claim when delivery threw, so the next attempt does not wait out the lease. */
 async function releaseClaim(payload: Payload, paymentId: unknown) {
   try {
     const pool = pgPool(payload);
     if (pool) {
       await pool.query(
-        `UPDATE "payments" SET "status" = 'initialized', "updated_at" = now() WHERE "id" = $1 AND "status" = 'success'`,
+        `UPDATE "payments" SET "metadata" = "metadata" - 'deliveryClaimedAt', "updated_at" = now()
+         WHERE "id" = $1 AND "status" = 'initialized'`,
         [paymentId],
       );
     } else {
-      await db(payload).update({ collection: "payments", id: paymentId, data: { status: "initialized" }, overrideAccess: true });
+      const p = db(payload);
+      const fresh = await p.findByID({ collection: "payments", id: paymentId, depth: 0, overrideAccess: true });
+      if (fresh.status !== "initialized") return;
+      const meta = paymentMeta(fresh);
+      delete meta.deliveryClaimedAt;
+      await p.update({ collection: "payments", id: paymentId, data: { metadata: meta }, overrideAccess: true });
     }
   } catch (error) {
     console.error("[payments-release-claim]", error instanceof Error ? error.message : "failed");
+  }
+}
+
+/**
+ * Claim the one email for a payment. Returns true for exactly one caller, even
+ * when delivery is retried or two callers race. The email is therefore at most
+ * once: a crash between claiming and sending loses it rather than sending twice.
+ */
+async function claimReceipt(payload: Payload, paymentId: unknown): Promise<boolean> {
+  const pool = pgPool(payload);
+  if (pool) {
+    const result = await pool.query(
+      `UPDATE "payments"
+       SET "metadata" = COALESCE("metadata", '{}'::jsonb) || jsonb_build_object('receiptSentAt', clock_timestamp()::text),
+           "updated_at" = now()
+       WHERE "id" = $1 AND "metadata"->>'receiptSentAt' IS NULL
+       RETURNING "id"`,
+      [paymentId],
+    );
+    return result.rows.length === 1;
+  }
+  const p = db(payload);
+  const fresh = await p.findByID({ collection: "payments", id: paymentId, depth: 0, overrideAccess: true });
+  const meta = paymentMeta(fresh);
+  if (meta.receiptSentAt) return false;
+  await p.update({
+    collection: "payments",
+    id: paymentId,
+    data: { metadata: { ...meta, receiptSentAt: new Date().toISOString() } },
+    overrideAccess: true,
+  });
+  return true;
+}
+
+/** Send a payment's receipt or ticket email once. A failed email never undoes a delivered payment. */
+async function sendOnce(payload: Payload, paymentId: unknown, send: () => Promise<void>) {
+  try {
+    if (!(await claimReceipt(payload, paymentId))) return;
+    await send();
+  } catch (error) {
+    console.error("[payments-receipt-email]", error instanceof Error ? error.message : "failed");
   }
 }
 
@@ -236,7 +319,13 @@ export async function fulfillSuccessfulPayment(
   }
 
   if (!(await claimPayment(payload, payment.id))) {
-    return { ok: true as const, already: true as const, payment };
+    // Someone else holds a live claim. If they finished, it is done; if not,
+    // report it as in progress so the webhook answers non-200 and Paystack
+    // retries after the claim lapses should that other runner have crashed.
+    const latest = await p.findByID({ collection: "payments", id: payment.id, depth: 0, overrideAccess: true });
+    if (latest.status === "success") return { ok: true as const, already: true as const, payment: latest };
+    if (latest.status !== "initialized") return { ok: false as const, reason: "not_pending" as const };
+    return { ok: false as const, reason: "delivery_in_progress" as const };
   }
 
   try {
@@ -330,13 +419,15 @@ async function deliverPayment(
       data: { status: "success", enrollment: enrollment.id },
       overrideAccess: true,
     });
-    await sendReceipt(
-      payload,
-      memberId,
-      String(cohort.name || "your cohort"),
-      reference,
-      Number(payment.amount || 0),
-      String(payment.currency || "GHS"),
+    await sendOnce(payload, payment.id, () =>
+      sendReceipt(
+        payload,
+        memberId,
+        String(cohort.name || "your cohort"),
+        reference,
+        Number(payment.amount || 0),
+        String(payment.currency || "GHS"),
+      ),
     );
     return { ok: true as const, kind: "cohort" as const, enrollment, payment };
   }
@@ -349,9 +440,10 @@ async function deliverPayment(
       where: { and: [{ member: { equals: memberId } }, { externalReference: { equals: reference } }] },
       overrideAccess: true,
     });
-    const enrollment =
-      prior.docs[0] ??
-      (await p.create({
+    let enrollment = prior.docs[0];
+    if (!enrollment) {
+      try {
+        enrollment = await p.create({
         collection: "enrollments",
         data: {
           member: Number(memberId),
@@ -362,20 +454,37 @@ async function deliverPayment(
           status: "active",
         },
         overrideAccess: true,
-      }));
+        });
+      } catch (error) {
+        // The unique index on (member, payment) for One-on-One rejected a second
+        // insert: another delivery of this payment got there first. Use its row.
+        if (!isUniqueViolation(error)) throw error;
+        const winner = await p.find({
+          collection: "enrollments",
+          limit: 1,
+          depth: 0,
+          where: { and: [{ member: { equals: memberId } }, { payment: { equals: payment.id } }] },
+          overrideAccess: true,
+        });
+        if (!winner.docs[0]) throw error;
+        enrollment = winner.docs[0];
+      }
+    }
     await p.update({
       collection: "payments",
       id: payment.id,
       data: { status: "success", enrollment: enrollment.id },
       overrideAccess: true,
     });
-    await sendReceipt(
-      payload,
-      memberId,
-      "One-on-One training",
-      reference,
-      Number(payment.amount || 0),
-      String(payment.currency || "GHS"),
+    await sendOnce(payload, payment.id, () =>
+      sendReceipt(
+        payload,
+        memberId,
+        "One-on-One training",
+        reference,
+        Number(payment.amount || 0),
+        String(payment.currency || "GHS"),
+      ),
     );
     return { ok: true as const, kind: "one-on-one" as const, enrollment, payment };
   }
@@ -471,13 +580,15 @@ async function deliverPayment(
       overrideAccess: true,
     });
 
-    await notifyEventConfirmed(
-      payload,
-      memberId,
-      String(event.title || "TSA event"),
-      ticketCode,
-      registration.id as string | number,
-      typeof event.onlineUrl === "string" ? event.onlineUrl : undefined,
+    await sendOnce(payload, payment.id, () =>
+      notifyEventConfirmed(
+        payload,
+        memberId,
+        String(event.title || "TSA event"),
+        ticketCode,
+        registration.id as string | number,
+        typeof event.onlineUrl === "string" ? event.onlineUrl : undefined,
+      ),
     );
 
     return { ok: true as const, kind: "event" as const, registration, payment };
@@ -518,13 +629,15 @@ async function deliverPayment(
       overrideAccess: true,
     });
 
-    await notifyCourseReceipt(
-      payload,
-      memberId,
-      String(course.title || "Program"),
-      Number(payment.amount || 0),
-      String(payment.currency || "GHS"),
-      typeof course.classroomUrl === "string" ? course.classroomUrl : undefined,
+    await sendOnce(payload, payment.id, () =>
+      notifyCourseReceipt(
+        payload,
+        memberId,
+        String(course.title || "Program"),
+        Number(payment.amount || 0),
+        String(payment.currency || "GHS"),
+        typeof course.classroomUrl === "string" ? course.classroomUrl : undefined,
+      ),
     );
 
     return { ok: true as const, kind: "course" as const, enrollment, payment };

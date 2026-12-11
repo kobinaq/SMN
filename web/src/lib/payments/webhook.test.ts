@@ -33,6 +33,12 @@ describe("handlePaystackWebhook", () => {
     expect(fulfill).toHaveBeenCalledWith("coh_ref", { amount: 150000, currency: "GHS" });
   });
 
+  it("answers 503 while another runner is mid-delivery, so Paystack retries", async () => {
+    const fulfill = vi.fn().mockResolvedValue({ ok: false, reason: "delivery_in_progress" });
+    const result = await handlePaystackWebhook(chargeSuccess, sign(chargeSuccess), { verifySignature: verify, fulfill });
+    expect(result.status).toBe(503);
+  });
+
   it("acknowledges other events without fulfilling", async () => {
     const body = JSON.stringify({ event: "transfer.success", data: { reference: "x" } });
     const fulfill = vi.fn();

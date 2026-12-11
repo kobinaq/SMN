@@ -3,6 +3,7 @@ import { PayButton } from "@/components/payments/PayButton";
 import { Button } from "@/components/ui/Button";
 import { getProgramsCatalogue } from "@/lib/programs/catalogue";
 import { programPayTarget } from "@/lib/payments/pay-client";
+import { paymentsAvailable } from "@/lib/payments/paystack";
 import { priceCta, type PriceProduct } from "@/lib/page-blocks/price-cta";
 import { safeHref } from "./helpers";
 import { formatMinor } from "./CourseList";
@@ -34,7 +35,9 @@ export async function PricePanelBlock({ heading, product = "course", course, app
   const cta = priceCta({ product, price, currency, hasOpenCohort, applyLink: safeHref(applyLink) });
   const shown = formatMinor(cta.price);
   const pay =
-    cta.payable && catalogue ? programPayTarget({ kind: "one-on-one", oneOnOne: catalogue.oneOnOne }) : null;
+    cta.payable && catalogue // No online payment when Paystack is not configured: fall back to Enquire.
+    ? programPayTarget({ kind: "one-on-one", oneOnOne: catalogue.oneOnOne }, paymentsAvailable())
+    : null;
 
   return (
     <Band>

@@ -10,7 +10,7 @@ const code = readFileSync(new URL(`./${name}.ts`, import.meta.url), "utf8")
 
 describe("rate_limit_hits migration", () => {
   it("is registered", () => {
-    expect(migrations.some((m) => m.name === name)).toBe(true);
+    expect(migrations.map((m) => m.name)).toContain(name);
   });
 
   it("is additive and idempotent", () => {

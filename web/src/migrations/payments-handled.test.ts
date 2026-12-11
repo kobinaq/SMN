@@ -9,8 +9,11 @@ const code = readFileSync(new URL(`./${name}.ts`, import.meta.url), "utf8")
   .replace(/ON\s+(DELETE|UPDATE)\s+(set\s+null|no\s+action)/gi, "");
 
 describe("payments_handled migration", () => {
-  it("is registered last", () => {
-    expect(migrations.at(-1)?.name).toBe(name);
+  it("is registered right before the later one_on_one_payment_unique migration", () => {
+    const names = migrations.map((m) => m.name);
+    const at = names.indexOf(name);
+    expect(at).toBeGreaterThan(-1);
+    expect(names[at + 1]).toBe("20261211_150000_one_on_one_payment_unique");
   });
 
   it("is additive and idempotent", () => {
@@ -25,6 +28,6 @@ describe("payments_handled migration", () => {
   });
 
   it("has a no-op down", async () => {
-    await expect(migrations.at(-1)!.down({} as never)).resolves.toBeUndefined();
+    await expect(migrations.find((m) => m.name === name)!.down({} as never)).resolves.toBeUndefined();
   });
 });

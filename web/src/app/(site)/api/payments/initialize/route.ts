@@ -1,12 +1,13 @@
 import { memberAuthHeaders } from "@/lib/auth/member";
 import { isEventsPublished } from "@/lib/features";
 import { getPayloadClient } from "@/lib/payload";
+import { payloadCheckoutLockStore } from "@/lib/payments/checkout-lock";
 import { countConfirmedRegistrations } from "@/lib/payments/fulfill";
 import { parseCheckoutRequest, startCheckout, type CheckoutDB } from "@/lib/payments/initialize";
 import {
   newPaystackReference,
   newTicketCode,
-  paystackConfigured,
+  paymentsAvailable,
   paystackInitialize,
 } from "@/lib/payments/paystack";
 import { getServerURL } from "@/lib/server-url";
@@ -17,7 +18,7 @@ import { getServerURL } from "@/lib/server-url";
  */
 export async function POST(request: Request) {
   try {
-    if (!paystackConfigured()) {
+    if (!paymentsAvailable()) {
       return Response.json({ error: "Payments are not configured yet." }, { status: 503 });
     }
 
@@ -34,6 +35,7 @@ export async function POST(request: Request) {
       db: payload as unknown as CheckoutDB,
       member: { id: user.id, email: String((user as { email?: string }).email || "") },
       eventsOn: isEventsPublished(),
+      lock: payloadCheckoutLockStore(payload),
       site: getServerURL(),
       newReference: newPaystackReference,
       newTicketCode,

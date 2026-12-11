@@ -6,6 +6,14 @@ export function paystackConfigured() {
   return Boolean(process.env.PAYSTACK_SECRET_KEY?.trim());
 }
 
+/**
+ * Whether online payment can work on this deployment. Server-side only; returns
+ * a boolean so no key value ever reaches a page or a response.
+ */
+export function paymentsAvailable(): boolean {
+  return paystackConfigured();
+}
+
 export function paystackPublicKey() {
   return process.env.PAYSTACK_PUBLIC_KEY?.trim() || "";
 }
