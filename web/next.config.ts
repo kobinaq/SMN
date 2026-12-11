@@ -58,11 +58,11 @@ const nextConfig: NextConfig = {
     const previewScripts = preview ? " https://vercel.live" : "";
     const previewFrames = preview ? " https://vercel.live" : "";
     const previewConnect = preview ? " https://vercel.live wss://vercel.live" : "";
-    const csp = [
+    const buildCsp = (frameAncestors: string, selfFrames = "") => [
       "default-src 'self'",
       "base-uri 'self'",
       "form-action 'self'",
-      "frame-ancestors 'none'",
+      `frame-ancestors ${frameAncestors}`,
       `script-src 'self' 'unsafe-inline' 'unsafe-eval' https://analytics.ahrefs.com https://static.cloudflareinsights.com https://challenges.cloudflare.com${previewScripts}`,
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com data:",
@@ -71,19 +71,22 @@ const nextConfig: NextConfig = {
       // beacon (present whenever the zone is proxied through Cloudflare) — not
       // something this app loads itself, so it needs an explicit CSP allowance.
       `connect-src 'self' https://analytics.ahrefs.com https://api.paystack.co https://checkout.paystack.com https://cloudflareinsights.com https://challenges.cloudflare.com${previewConnect}`,
-      `frame-src https://www.youtube.com https://youtube.com https://www.youtube-nocookie.com https://checkout.paystack.com https://challenges.cloudflare.com${previewFrames}`,
+      `frame-src${selfFrames} https://www.youtube.com https://youtube.com https://www.youtube-nocookie.com https://checkout.paystack.com https://challenges.cloudflare.com${previewFrames}`,
     ].join("; ");
+    const securityHeaders = (frameOptions: string, frameAncestors: string, selfFrames = "") => [
+      { key: "X-Frame-Options", value: frameOptions },
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+      { key: "Content-Security-Policy", value: buildCsp(frameAncestors, selfFrames) },
+    ];
     return [
-      {
-        source: "/:path*",
-        headers: [
-          { key: "X-Frame-Options", value: "DENY" },
-          { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
-          { key: "Content-Security-Policy", value: csp },
-        ],
-      },
+      // Staff preview routes only: same-origin framing so Payload Live Preview can embed them.
+      { source: "/preview/:path*", headers: securityHeaders("SAMEORIGIN", "'self'") },
+      // The Payload admin may embed those preview routes (frame-src 'self'); it is itself still unframeable.
+      { source: "/admin/:path*", headers: securityHeaders("DENY", "'none'", " 'self'") },
+      // Everything else stays unframeable. The negative lookahead keeps the rules disjoint.
+      { source: "/:path((?!preview(?:/|$)|admin(?:/|$)).*)", headers: securityHeaders("DENY", "'none'") },
     ];
   },
 };
