@@ -15,6 +15,18 @@ import {
   homepageValues,
 } from "@/lib/pages/home";
 import { aboutApproach, aboutAudience, aboutClose, aboutFounder, aboutHero, aboutSeo } from "@/lib/pages/about";
+import {
+  cohortsHubHref,
+  oneOnOneProgram,
+  programFaqs,
+  programs,
+  programsClose,
+  programsHero,
+  programsSeo,
+  whyLearn,
+  workshopProgram,
+  type ProgramCopy,
+} from "@/lib/pages/programs";
 import { bulletList, heading, lexicalRoot, paragraph, paragraphsDoc } from "./lexical";
 
 export type ImportBlock = { blockType: string } & Record<string, unknown>;
@@ -159,6 +171,64 @@ export function buildAboutPage(): ImportPage {
   };
 }
 
+export function buildProgramsPage(): ImportPage {
+  const layout: ImportBlock[] = [
+    {
+      blockType: "hero",
+      headline: programsHero.title,
+      text: programsHero.lede,
+      buttons: [{ ...link(programsHero.ctaLabel, programsHero.ctaHref), style: "primary" }],
+    },
+    {
+      blockType: "card-grid",
+      heading: "Programs",
+      variant: "program-types",
+      cards: programs.map((program) => ({
+        meta: program.descriptor,
+        title: program.title,
+        text: program.paragraphs[0],
+        link: link(program.kind === "cohort" ? "View cohorts" : program.ctaLabel, program.kind === "cohort" ? cohortsHubHref : program.href),
+      })),
+    },
+    { blockType: "text-section", heading: whyLearn.title, body: lexicalRoot([bulletList(whyLearn.items)]) },
+    {
+      blockType: "faqs",
+      heading: "Frequently asked questions",
+      items: programFaqs.map((item) => ({ question: item.question, answer: item.answer })),
+    },
+    { blockType: "cta-band", heading: programsClose.title, text: programsClose.body, primary: link(programsClose.ctaLabel, programsClose.ctaHref) },
+  ];
+  return { slug: "programs", title: programsSeo.title, layout, meta: { title: programsSeo.title, description: programsSeo.description } };
+}
+
+/** The cohorts hub: the course list reads published courses and next cohorts at render time, nothing is typed here. */
+export function buildCohortsPage(): ImportPage {
+  const title = "Cohorts | Think Social Academy";
+  return {
+    slug: "cohorts",
+    title,
+    layout: [{ blockType: "course-list", heading: "Cohorts" }],
+    meta: { title, description: "Browse Think Social Academy cohorts, their next start dates and how to apply." },
+  };
+}
+
+function buildProgramDetailPage(slug: string, program: ProgramCopy, product: "one-on-one" | "workshops"): ImportPage {
+  const layout: ImportBlock[] = [
+    { blockType: "hero", eyebrow: program.descriptor, headline: program.title, text: program.paragraphs[0] },
+    ...(program.paragraphs.length > 1 ? [{ blockType: "text-section", body: paragraphsDoc(program.paragraphs.slice(1)) }] : []),
+    ...program.sections.map((section) => ({
+      blockType: "text-section",
+      heading: section.heading,
+      body: lexicalRoot([...(section.body ? [paragraph(section.body)] : []), ...(section.items ? [bulletList(section.items)] : [])]),
+    })),
+    { blockType: "price-panel", heading: program.ctaLabel, product },
+  ];
+  return { slug, title: program.title, layout, meta: { title: program.title, description: program.paragraphs[0] } };
+}
+
+export const buildOneOnOnePage = (): ImportPage => buildProgramDetailPage("one-on-one", oneOnOneProgram, "one-on-one");
+export const buildWorkshopsPage = (): ImportPage => buildProgramDetailPage("specialized-marketing-workshops", workshopProgram, "workshops");
+
 export function buildImportPages(options: PageImportOptions = {}): ImportPage[] {
-  return [buildHomePage(options), buildAboutPage()];
+  return [buildHomePage(options), buildAboutPage(), buildProgramsPage(), buildCohortsPage(), buildOneOnOnePage(), buildWorkshopsPage()];
 }

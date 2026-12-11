@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/Button";
 import { getProgramsCatalogue } from "@/lib/programs/catalogue";
 import { priceCta, type PriceProduct } from "@/lib/page-blocks/price-cta";
 import { safeHref } from "./helpers";
-import { formatMinor } from "./CourseList";
+import { priceLabel } from "@/lib/programs/display";
 
 type Props = {
   heading?: string;
@@ -30,7 +30,8 @@ export async function PricePanelBlock({ heading, product = "course", course, app
   }
 
   const cta = priceCta({ product, price, currency, hasOpenCohort, applyLink: safeHref(applyLink) });
-  const shown = formatMinor(cta.price);
+  // Workshops never show a price; every other product shows the amount, "Free" or "Price to be announced".
+  const shown = product === "workshops" ? null : priceLabel(cta.price, cta.currency);
 
   return (
     <Band>
