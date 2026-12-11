@@ -1,6 +1,7 @@
 import { EnquiryStatusSelect } from "@/components/staff/EnquiryStatusSelect";
 import { StaffEmpty, StaffPageHeader, StaffPanel, StaffTable } from "@/components/staff/ui";
 import { requireStaff } from "@/lib/auth/staff";
+import { STAFF_ENQUIRIES_ROLES } from "@/lib/staff/nav-access";
 import { enquiryTypeLabels, type EnquiryType } from "@/lib/enquiries/options";
 import { getPayloadClient } from "@/lib/payload";
 import { staffAccess } from "@/lib/staff/records";
@@ -15,7 +16,7 @@ function typeLabel(value: string) {
 }
 
 export default async function EnquiriesPage() {
-  const staff = await requireStaff(["content", "support", "analyst"], "/staff/enquiries");
+  const staff = await requireStaff(STAFF_ENQUIRIES_ROLES, "/staff/enquiries");
   const canWrite = canStaff(staff, "content", "support");
   const payload = await getPayloadClient();
   const result = await payload.find({

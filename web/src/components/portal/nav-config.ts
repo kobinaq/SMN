@@ -83,6 +83,7 @@ const workHrefs = new Set([
   "/staff/certificates",
   "/staff/events",
   "/staff/applications",
+  "/staff/enquiries",
   "/staff/payments",
   "/staff/payments/refunds",
   "/staff/enrollments",
@@ -97,6 +98,7 @@ const siteHrefs = new Set([
 ]);
 
 const teamHrefs = new Set([
+  "/staff/account",
   "/staff/system/users",
   "/staff/system/ai",
   "/staff/system/audit",
