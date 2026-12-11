@@ -1,13 +1,16 @@
 /**
- * Who may open the staff Enquiries and Account pages. The pages pass these
- * lists to requireStaff, and the sidebar uses the same lists, so a link is
- * shown exactly when the page would open. super-admin always passes; an empty
- * list means any signed-in staff user.
+ * Who may open the staff Payments, Refunds, Enrollments, Enquiries and Account
+ * pages. The pages pass these lists to requireStaff, and the sidebar uses the
+ * same lists, so a link is shown exactly when the page would open. super-admin
+ * always passes; an empty list means any signed-in staff user.
  */
 import { canStaff, staffRole, type StaffRole } from "@/lib/staff-permissions";
 
 type StaffUser = Parameters<typeof canStaff>[0];
 
+export const STAFF_PAYMENTS_ROLES: StaffRole[] = ["support", "analyst"];
+export const STAFF_REFUNDS_ROLES: StaffRole[] = ["support", "analyst"];
+export const STAFF_ENROLLMENTS_ROLES: StaffRole[] = ["support", "analyst"];
 export const STAFF_ENQUIRIES_ROLES: StaffRole[] = ["content", "support", "analyst"];
 /** Account is open to every staff role, as requireStaff([]) allows today. */
 export const STAFF_ACCOUNT_ROLES: StaffRole[] = [];
@@ -18,6 +21,15 @@ function allowed(staff: StaffUser, roles: StaffRole[]): boolean {
 }
 
 export type StaffNavLink = { href: string; label: string };
+
+/** Payments, Refunds and Enrollments links this staff user may see, in sidebar order. */
+export function staffPaymentsNavLinks(staff: StaffUser): StaffNavLink[] {
+  const links: StaffNavLink[] = [];
+  if (canStaff(staff, ...STAFF_PAYMENTS_ROLES)) links.push({ href: "/staff/payments", label: "Payments" });
+  if (canStaff(staff, ...STAFF_REFUNDS_ROLES)) links.push({ href: "/staff/payments/refunds", label: "Refunds" });
+  if (canStaff(staff, ...STAFF_ENROLLMENTS_ROLES)) links.push({ href: "/staff/enrollments", label: "Enrollments" });
+  return links;
+}
 
 export function canSeeStaffEnquiries(staff: StaffUser): boolean {
   return allowed(staff, STAFF_ENQUIRIES_ROLES);

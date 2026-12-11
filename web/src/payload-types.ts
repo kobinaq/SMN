@@ -803,6 +803,12 @@ export interface Payment {
     | number
     | boolean
     | null;
+  /**
+   * When staff marked this needs_refund payment handled. Not a refund.
+   */
+  handledAt?: string | null;
+  handledBy?: (number | null) | User;
+  handledNote?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2558,6 +2564,9 @@ export interface PaymentsSelect<T extends boolean = true> {
   enrollment?: T;
   eventRegistration?: T;
   metadata?: T;
+  handledAt?: T;
+  handledBy?: T;
+  handledNote?: T;
   updatedAt?: T;
   createdAt?: T;
 }

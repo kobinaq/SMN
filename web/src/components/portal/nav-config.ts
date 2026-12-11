@@ -84,6 +84,9 @@ const workHrefs = new Set([
   "/staff/events",
   "/staff/applications",
   "/staff/enquiries",
+  "/staff/payments",
+  "/staff/payments/refunds",
+  "/staff/enrollments",
 ]);
 
 const siteHrefs = new Set([

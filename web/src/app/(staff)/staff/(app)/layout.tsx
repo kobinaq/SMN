@@ -7,6 +7,7 @@ import { getAdminWorkspaceBadges } from "@/lib/admin-dashboard";
 import { probeSchema } from "@/lib/staff/data-health";
 import { isPageEditorEnabled } from "@/lib/page-editor";
 import { canStaff, staffRole } from "@/lib/staff-permissions";
+import { canSeeStaffEnquiries, staffPaymentsNavLinks } from "@/lib/staff/nav-access";
 
 export default async function StaffAppLayout({ children }: { children: React.ReactNode }) {
   const staff = await requireStaff([], "/staff");
@@ -51,9 +52,10 @@ export default async function StaffAppLayout({ children }: { children: React.Rea
   if (canStaff(staff, "content", "support", "analyst", "learning")) {
     links.push({ href: "/staff/applications", label: "Applications" });
   }
-  if (canStaff(staff, "content", "support", "analyst")) {
+  if (canSeeStaffEnquiries(staff)) {
     links.push({ href: "/staff/enquiries", label: "Enquiries" });
   }
+  links.push(...staffPaymentsNavLinks(staff));
 
   if (canStaff(staff, "content", "analyst")) {
     links.push(
