@@ -959,6 +959,10 @@ export interface LmsLesson {
    */
   body?: string | null;
   /**
+   * Optional transcript of the lesson video or audio. Learners can read it instead of streaming the video.
+   */
+  transcript?: string | null;
+  /**
    * Optional label for an external article or resource link.
    */
   resourceLabel?: string | null;
@@ -2253,6 +2257,7 @@ export interface LmsLessonsSelect<T extends boolean = true> {
   youtubeUrl?: T;
   durationMinutes?: T;
   body?: T;
+  transcript?: T;
   resourceLabel?: T;
   resourceUrl?: T;
   attachments?:

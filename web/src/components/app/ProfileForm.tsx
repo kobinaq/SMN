@@ -3,33 +3,16 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { Field, Input, Textarea } from "@/components/ui/Field";
-import { Select } from "@/components/ui/Select";
-import { TagInput } from "@/components/ui/TagInput";
+import { Field, Input } from "@/components/ui/Field";
 import { useToast } from "@/components/ui/Toast";
 
 type ProfileValues = {
-  id: string | number;
   name: string;
-  handle: string;
-  headline: string;
-  bio: string;
-  skills: string[];
-  careerGoals: string;
-  careerInterests: string[];
   location: string;
   linkedin: string;
-  portfolioUrl: string;
-  visibility: string;
 };
 
-function splitTags(value: FormDataEntryValue | null) {
-  return String(value || "")
-    .split(",")
-    .map((item) => item.trim())
-    .filter(Boolean);
-}
-
+/** Name, location and LinkedIn. Only these three keys are sent, so nothing else on the account changes. */
 export function ProfileForm({ initial }: { initial: ProfileValues }) {
   const router = useRouter();
   const toast = useToast();
@@ -40,8 +23,7 @@ export function ProfileForm({ initial }: { initial: ProfileValues }) {
     e.preventDefault();
     setStatus("loading");
     setMessage("");
-    const form = e.currentTarget;
-    const data = Object.fromEntries(new FormData(form).entries());
+    const data = new FormData(e.currentTarget);
 
     try {
       const res = await fetch("/api/member-auth/profile", {
@@ -49,33 +31,20 @@ export function ProfileForm({ initial }: { initial: ProfileValues }) {
         credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: data.name,
-          handle: data.handle || undefined,
-          headline: data.headline || undefined,
-          bio: data.bio || undefined,
-          skills: splitTags(data.skills),
-          careerGoals: data.careerGoals || undefined,
-          careerInterests: splitTags(data.careerInterests),
-          location: data.location || undefined,
-          linkedin: data.linkedin || undefined,
-          portfolioUrl: data.portfolioUrl || undefined,
-          visibility: data.visibility,
+          name: String(data.get("name") || ""),
+          location: String(data.get("location") || ""),
+          linkedin: String(data.get("linkedin") || ""),
         }),
       });
-      const json = (await res.json().catch(() => ({}))) as {
-        errors?: { message?: string }[];
-        message?: string;
-      };
-      if (!res.ok) {
-        throw new Error(json.errors?.[0]?.message || json.message || "Could not save profile.");
-      }
+      const json = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) throw new Error(json.error || "Could not save your profile.");
       setStatus("success");
       setMessage("Profile saved.");
       toast.push("Profile saved.", "success");
       router.refresh();
     } catch (err) {
       setStatus("error");
-      const next = err instanceof Error ? err.message : "Unable to save.";
+      const next = err instanceof Error ? err.message : "Could not save your profile.";
       setMessage(next);
       toast.push(next, "error");
     }
@@ -83,67 +52,29 @@ export function ProfileForm({ initial }: { initial: ProfileValues }) {
 
   return (
     <form onSubmit={onSubmit} className="space-y-5">
-      <div className="rounded-[var(--radius-md)] border border-edge-subtle bg-inset px-4 py-3 text-xs leading-relaxed text-text-3">
-        <p>
-          <span className="text-text-2">Public when visibility is Public:</span> name, handle, headline, bio, skills,
-          location, LinkedIn, portfolio URL.
-        </p>
-        <p className="mt-1">
-          <span className="text-text-2">Always private:</span> email, account security, and staff notes about you.
-        </p>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Full name" htmlFor="profile-name" required>
-          <Input id="profile-name" name="name" required defaultValue={initial.name} />
-        </Field>
-        <Field label="Handle" htmlFor="profile-handle">
-          <Input id="profile-handle" name="handle" defaultValue={initial.handle} placeholder="your-name" pattern="[a-z0-9-]*" />
-        </Field>
-      </div>
-
-      <Field label="Headline" htmlFor="profile-headline">
-        <Input id="profile-headline" name="headline" defaultValue={initial.headline} placeholder="Social media strategist" />
-      </Field>
-
-      <Field label="Bio" htmlFor="profile-bio">
-        <Textarea id="profile-bio" name="bio" defaultValue={initial.bio} placeholder="A short intro for mentors and employers" />
-      </Field>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <TagInput name="skills" label="Skills" initial={initial.skills} placeholder="Add a skill" hint="Press Enter to add. Used for opportunity matching." />
-        <TagInput name="careerInterests" label="Career interests" initial={initial.careerInterests} placeholder="Add an interest" hint="Press Enter to add areas you want to explore." />
-      </div>
-
-      <Field label="Career goals" htmlFor="profile-goals">
-        <Textarea
-          id="profile-goals"
-          name="careerGoals"
-          maxLength={5000}
-          defaultValue={initial.careerGoals}
-          placeholder="Describe the roles, outcomes, or direction you are working toward"
-        />
+      <Field label="Full name" htmlFor="profile-name" required hint="This is the name printed on your certificates.">
+        <Input id="profile-name" name="name" required minLength={2} maxLength={120} defaultValue={initial.name} autoComplete="name" />
       </Field>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Location" htmlFor="profile-location">
-          <Input id="profile-location" name="location" defaultValue={initial.location} placeholder="Accra, Ghana" />
+          <Input
+            id="profile-location"
+            name="location"
+            maxLength={120}
+            defaultValue={initial.location}
+            placeholder="Accra, Ghana"
+            autoComplete="address-level2"
+          />
         </Field>
-        <Field label="Profile visibility" htmlFor="profile-visibility">
-          <Select id="profile-visibility" name="visibility" defaultValue={initial.visibility || "private"}>
-            <option value="private">Private: only you and staff</option>
-            <option value="members">Members only: visible inside the network</option>
-            <option value="public">Public: shareable portfolio profile</option>
-          </Select>
-        </Field>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2">
         <Field label="LinkedIn" htmlFor="profile-linkedin">
-          <Input id="profile-linkedin" name="linkedin" type="url" defaultValue={initial.linkedin} placeholder="https://linkedin.com/in/…" />
-        </Field>
-        <Field label="Portfolio URL" htmlFor="profile-portfolio">
-          <Input id="profile-portfolio" name="portfolioUrl" type="url" defaultValue={initial.portfolioUrl} placeholder="https://…" />
+          <Input
+            id="profile-linkedin"
+            name="linkedin"
+            type="url"
+            defaultValue={initial.linkedin}
+            placeholder="https://linkedin.com/in/…"
+          />
         </Field>
       </div>
 

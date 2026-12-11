@@ -480,7 +480,6 @@ export function CareerCoach({ initial }: { initial: Snapshot }) {
           className="flex min-h-[70vh] flex-col overflow-hidden lg:min-h-[calc(100svh-8rem)]"
         >
           <AiHeader
-            eyebrow="Conversation"
             title="Ask for practical guidance"
             grounding="Grounded in your profile · AI can be wrong. Review before acting"
           />

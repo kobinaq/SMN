@@ -16,7 +16,6 @@ export default async function LmsCoursesPage() {
   return (
     <div className="space-y-8">
       <PageHeader
-        eyebrow="LMS"
         title="Courses"
         description="Self-paced courses and live cohort workspaces you have unlocked."
       />

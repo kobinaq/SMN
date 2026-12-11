@@ -67,6 +67,14 @@ export const LmsLessons: CollectionConfig = {
       },
     },
     {
+      name: "transcript",
+      type: "textarea",
+      admin: {
+        description:
+          "Optional transcript of the lesson video or audio. Learners can read it instead of streaming the video.",
+      },
+    },
+    {
       name: "resourceLabel",
       type: "text",
       admin: { description: "Optional label for an external article or resource link." },

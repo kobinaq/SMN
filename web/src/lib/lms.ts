@@ -3,6 +3,7 @@ import { memberHasEnrollment } from "@/lib/lms-enroll";
 import { calculateCohortCompletion, isAttended, pickNextSession } from "@/lib/lms-cohort";
 import { getPayloadClient } from "@/lib/payload";
 import { youtubeEmbedUrl } from "@/lib/youtube";
+import { linkDownload, mediaDownload, type LearnerDownload } from "@/lib/learner-files";
 
 type Relation<T> = T | string | number | null | undefined;
 type Status = "not-started" | "in-progress" | "completed";
@@ -39,7 +40,7 @@ export async function getMemberEnrollments(member: MemberUser): Promise<MemberEn
   }));
 }
 
-type MediaDoc = { url?: string | null };
+type MediaDoc = { url?: string | null; filename?: string | null; mimeType?: string | null; filesize?: number | null };
 type LmsCourseDoc = {
   id: string | number;
   title: string;
@@ -87,6 +88,7 @@ type LmsLessonDoc = {
   sessionAt?: string | null;
   durationMinutes?: number | null;
   body?: string | null;
+  transcript?: string | null;
   resourceLabel?: string | null;
   resourceUrl?: string | null;
   attachments?: { label?: string | null; file?: Relation<MediaDoc> }[] | null;
@@ -206,13 +208,16 @@ export type LmsLessonDetail = LmsLessonListItem & {
   moduleTitle: string;
   youtubeEmbedUrl: string;
   body: string;
-  resourceLabel: string;
-  resourceUrl: string;
-  attachments: { label: string; url: string }[];
+  transcript: string;
+  /** Lesson files first, then the external resource link. */
+  downloads: LearnerDownload[];
   classroomUrl: string;
   sessionAt: string;
   previousHref: string;
   nextHref: string;
+  /** 1-based place of this lesson in the course, for "Lesson 3 of 8". */
+  lessonNumber: number;
+  lessonTotal: number;
 };
 
 function relationId(value: Relation<{ id: string | number }>) {
@@ -381,15 +386,17 @@ export async function getLmsLesson(member: MemberUser, courseSlug: string, lesso
     moduleTitle: currentModule?.title || "",
     youtubeEmbedUrl: youtubeEmbedUrl(lesson.youtubeUrl || ""),
     body: lesson.body || "",
-    resourceLabel: lesson.resourceLabel?.trim() || "Open resource",
-    resourceUrl: lesson.resourceUrl?.trim() || "",
-    attachments: (lesson.attachments || [])
-      .map((item) => ({ label: item.label || "Download", url: mediaUrl(item.file) }))
-      .filter((item) => item.url),
+    transcript: lesson.transcript?.trim() || "",
+    downloads: [
+      ...(lesson.attachments || []).map((item) => mediaDownload(item.label, item.file)),
+      linkDownload(lesson.resourceLabel, lesson.resourceUrl),
+    ].filter((item): item is LearnerDownload => Boolean(item)),
     classroomUrl: lesson.classroomUrl?.trim() || course.classroomUrl || "",
     sessionAt: lesson.sessionAt || "",
     previousHref: flat[currentIndex - 1]?.href || "",
     nextHref: flat[currentIndex + 1]?.href || "",
+    lessonNumber: currentIndex + 1,
+    lessonTotal: flat.length,
   } satisfies LmsLessonDetail;
 }
 

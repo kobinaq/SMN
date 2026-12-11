@@ -96,6 +96,7 @@ export default async function EditLessonPage({ params }: { params: Promise<{ id:
             sessionAt: toDateTimeLocal(doc.sessionAt),
             durationMinutes: doc.durationMinutes ?? "",
             body: doc.body || "",
+            transcript: doc.transcript || "",
             resourceLabel: doc.resourceLabel || "",
             resourceUrl: doc.resourceUrl || "",
             status: doc.status || "draft",

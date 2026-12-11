@@ -27,12 +27,10 @@ export type AiMessage = {
 };
 
 export function AiHeader({
-  eyebrow,
   title,
   grounding,
   action,
 }: {
-  eyebrow: string;
   title: string;
   grounding: string;
   action?: ReactNode;
@@ -41,11 +39,10 @@ export function AiHeader({
     <header className="shrink-0 border-b border-edge-subtle px-5 py-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="eyebrow flex items-center gap-1.5 text-ai">
-            <Sparkles className="h-3 w-3" aria-hidden />
-            {eyebrow}
-          </p>
-          <h2 className="mt-1.5 font-display text-lg text-text-1">{title}</h2>
+          <h2 className="flex items-center gap-2 font-display text-lg text-text-1">
+            <Sparkles className="h-4 w-4 text-ai" aria-hidden />
+            {title}
+          </h2>
         </div>
         {action}
       </div>
@@ -102,7 +99,7 @@ function Bubble({ message, onCopy }: { message: AiMessage; onCopy: (content: str
           : "border-l-2 border-ai bg-inset text-text-2",
       )}
     >
-      <p className="eyebrow mb-1.5 flex items-center gap-1.5 text-text-3">
+      <p className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-text-3">
         {!isMember ? <Sparkles className="h-3 w-3 text-ai" aria-hidden /> : null}
         {isMember ? "You" : "TSA AI"}
       </p>
@@ -114,7 +111,7 @@ function Bubble({ message, onCopy }: { message: AiMessage; onCopy: (content: str
 
       {message.citations?.length ? (
         <div className="mt-3 space-y-1.5">
-          <p className="eyebrow text-text-3">Sources</p>
+          <p className="text-xs font-medium text-text-3">Sources</p>
           {message.citations.map((source) => (
             <details
               key={source.id}

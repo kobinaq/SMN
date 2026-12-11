@@ -238,7 +238,6 @@ export function AITutor({ courseId, lessonId }: { courseId: string | number; les
       )}
     >
       <AiHeader
-        eyebrow="Course-aware AI"
         title="TSA Tutor"
         grounding="Grounded in this lesson · AI can be wrong. Review before acting"
         action={

@@ -29,7 +29,7 @@ export function buildMemberNavGroups({
   return [
     {
       items: [
-        { href: "/app", label: "Home", icon: LayoutDashboard },
+        { href: "/app", label: "My programs", icon: LayoutDashboard },
         { href: "/app/learning", label: "Learning", icon: BookOpen },
         { href: "/app/events", label: "Events", icon: Calendar },
         { href: "/app/mentors", label: "Mentors", icon: Handshake },
