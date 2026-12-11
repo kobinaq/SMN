@@ -133,12 +133,10 @@ async function EventDetailBody({
               </span>
             </div>
             <div className="min-w-0 flex-1">
-              <p className="font-display text-sm tracking-[0.08em] text-accent sm:text-base">
-                {event.type}
-              </p>
-              <h1 className="mt-2 max-w-3xl text-balance font-display text-[2.2rem] leading-[1.05] text-text-1 sm:text-5xl md:text-6xl">
+              <h1 className="max-w-3xl text-balance font-display text-[2.2rem] leading-[1.05] text-text-1 sm:text-5xl md:text-6xl">
                 {event.title}
               </h1>
+              <p className="mt-3 text-sm text-text-3">{event.type}</p>
             </div>
           </div>
           <p className="mt-5 max-w-xl text-sm leading-relaxed text-text-2 sm:text-base md:text-lg">
@@ -185,9 +183,7 @@ async function EventDetailBody({
 
           <aside>
             <div className=" border border-edge-subtle bg-raised p-6 sm:p-7 lg:sticky lg:top-28">
-              <p className="eyebrow text-text-3">
-                Register
-              </p>
+              <p className="text-sm font-semibold text-text-1">Register</p>
               <p className="mt-3 text-sm text-text-3">Hosted by {event.host}</p>
               <p className="mt-2 font-display text-2xl text-text-1">{event.price}</p>
               <div className="mt-6 flex flex-col gap-3">

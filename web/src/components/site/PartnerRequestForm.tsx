@@ -93,7 +93,7 @@ export function PartnerRequestForm({ initial = "training" }: { initial?: Request
           }))}
         />
         <p className="mt-6 max-w-xl text-sm leading-relaxed text-text-2">{request.blurb}</p>
-        <p className="mt-6 eyebrow text-text-3">Helpful to include</p>
+        <p className="mt-6 text-sm font-semibold text-text-1">Helpful to include</p>
         <Checklist className="mt-3" items={request.needs} />
         <p className="mt-8 rule pt-6 text-sm text-text-3">
           Tell us about training, sponsorship, or collaboration. We follow up if we need more detail.
