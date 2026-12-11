@@ -57,7 +57,7 @@ export function CmsFooter({ footer, sections }: { footer: FooterData; sections?:
         <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {columns.map((column, i) => (
             <div key={i}>
-              <p className="text-xs font-medium uppercase tracking-[0.2em] text-text-3">{column.heading}</p>
+              <p className="text-sm font-semibold text-text-1">{column.heading}</p>
               <ul className="mt-3 space-y-1">
                 {column.links.map((link, j) => (
                   <li key={j}>

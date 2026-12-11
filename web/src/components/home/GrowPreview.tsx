@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { Button } from "@/components/ui/Button";
-import { Band, Kicker } from "@/components/site/kit";
+import { Band } from "@/components/site/kit";
 import { img } from "@/lib/images";
 import { defaultHomeContent, type HomeContent } from "@/lib/page-blocks/parity";
 
@@ -20,7 +20,7 @@ export function GrowPreview({ grow = defaultHomeContent().grow }: { grow?: HomeC
           />
         </div>
         <div>
-          <Kicker>{grow.kicker}</Kicker>
+          <h2 className="font-display display-2 text-text-1">{grow.kicker}</h2>
           <p className="mt-6 max-w-[58ch] text-base leading-relaxed text-text-2 sm:text-lg">
             {grow.body}
           </p>

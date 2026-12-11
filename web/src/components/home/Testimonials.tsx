@@ -17,7 +17,7 @@ export function Testimonials({ stories }: { stories: HomeStoryItem[] }) {
   if (!stories.length) return null;
 
   return (
-    <Band id="learner-experiences" tone="raised" size="lg" fade>
+    <Band id="learner-experiences" tone="canvas" size="lg" fade>
       <SectionHead align="stacked" title={homepageTestimonials.lede} />
       <div data-stagger className="mt-12 grid gap-px overflow-hidden border border-edge-subtle bg-edge-subtle md:grid-cols-2">
         {stories.map((story) => (
@@ -33,7 +33,7 @@ export function Testimonials({ stories }: { stories: HomeStoryItem[] }) {
                 <span className="block text-sm font-semibold text-text-1">{story.name}</span>
                 <span className="block text-sm text-text-3">{story.role}</span>
                 {story.programme ? (
-                  <span className="mt-0.5 block eyebrow text-text-3">{story.programme}</span>
+                  <span className="mt-0.5 block text-sm text-text-3">{story.programme}</span>
                 ) : null}
               </span>
             </figcaption>
