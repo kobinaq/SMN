@@ -1,8 +1,9 @@
 import type { Metadata, ResolvingMetadata } from "next";
 import { withDefaultShareImages } from "@/lib/share-metadata";
-import { ArrowUpRight, Briefcase, Mail, MessageCircle, Mic2 } from "@/components/ui/icons";
+import { ArrowRight, ArrowUpRight } from "@/components/ui/icons";
 import { ContactForm } from "@/components/forms/ContactForm";
-import { Masthead } from "@/components/site/kit";
+import { Band, CtaBand, Masthead } from "@/components/site/kit";
+import { LabeledBlocks } from "@/components/site/layouts";
 import { Button } from "@/components/ui/Button";
 import { cta } from "@/lib/cta";
 import { getSiteSettings } from "@/lib/cms";
@@ -28,37 +29,24 @@ export default async function ContactPage({
 }) {
   const { type } = await searchParams;
   const site = await getSiteSettings();
+  // Email leads; the other channels follow as labeled rows. No icon squares.
   const channels = [
     {
-      icon: Mail,
-      label: "Email",
-      title: site.email,
-      href: `mailto:${site.email}`,
-      external: false,
-      body: "Partnerships, program questions, and general enquiries.",
-    },
-    {
-      icon: MessageCircle,
       label: "Community",
       title: "Create your free account",
       href: cta.joinCommunity.href,
-      external: false,
       body: "Join TSA for updates, learning experiences, and community access.",
     },
     {
-      icon: Briefcase,
       label: "Partners",
       title: "Partner with us",
       href: "/partnerships",
-      external: false,
       body: "Sponsorship, training, events, and marketing simulations.",
     },
     {
-      icon: Mic2,
       label: "Speaking",
       title: "Book a conversation",
       href: `mailto:${site.email}?subject=Speaking%20request`,
-      external: false,
       body: "Workshops, panels, and guest sessions with TSA.",
     },
   ];
@@ -84,58 +72,75 @@ export default async function ContactPage({
         }
       />
 
-      <section
-        id="message"
-        data-section-fade
-        className="scroll-mt-24 border-b border-edge-subtle bg-raised py-16 sm:py-24"
-      >
-        <div className="container-wide grid gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:gap-14 xl:gap-20">
-          <aside>
-            <h2 className="font-display display-3 text-text-1">
-              Pick a channel that fits.
-            </h2>
-            <p className="mt-3 max-w-md text-sm leading-relaxed text-text-2">
+      <Band id="message" tone="raised" className="scroll-mt-24">
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,32rem)] lg:gap-16">
+          <div className="min-w-0">
+            <h2 className="max-w-2xl font-display display-2 text-balance text-text-1">Pick a channel that fits.</h2>
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-text-2 sm:mt-5 sm:text-lg sm:leading-8">
               Prefer email for formal requests. Create a free account for community access. The form
               for anything else.
             </p>
 
-            <ul className="mt-10 space-y-0 border-t border-edge-subtle">
-              {channels.map((item) => (
-                <li key={item.label} className="border-b border-edge-subtle">
-                  <a
-                    href={item.href}
-                    {...(item.external ? { target: "_blank", rel: "noreferrer" } : {})}
-                    className="group flex items-start gap-4 py-5 transition hover:bg-off-white/[.02]"
-                  >
-                    <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center border border-edge-subtle bg-raised text-accent">
-                      <item.icon className="h-4 w-4" strokeWidth={1.75} />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="flex items-center gap-1.5 font-display text-lg text-text-1 transition group-hover:text-accent">
-                        {item.title}
-                        <ArrowUpRight className="h-4 w-4 opacity-0 transition group-hover:opacity-100" />
-                      </span>
-                      <span className="mt-1 block text-sm text-text-2">{item.label}</span>
-                      <span className="mt-1 block text-sm text-text-3">{item.body}</span>
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </aside>
+            {/* Email is the lead channel. */}
+            <div className="mt-8 rule pt-7 sm:mt-12 sm:pt-9">
+              <h3 className="font-display text-xl text-text-1">Email</h3>
+              <a
+                href={`mailto:${site.email}`}
+                className="mt-2 inline-flex min-h-11 max-w-full items-center font-display text-xl tracking-tight text-text-1 [overflow-wrap:anywhere] sm:text-3xl lg:text-4xl underline-offset-4 transition-colors hover:text-accent hover:underline"
+              >
+                {site.email}
+              </a>
+              <p className="mt-3 max-w-prose text-base leading-relaxed text-text-2">
+                Partnerships, program questions, and general enquiries.
+              </p>
+            </div>
 
-          <div>
-            <h2 className="font-display display-3 text-text-1">Send a message</h2>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-text-2">
-              Tell us what you need. We route partnership, training, and speaking requests to the
-              right inbox.
-            </p>
-            <div className="mt-8 border border-edge-subtle bg-raised p-5 sm:p-8 md:p-10">
-              <ContactForm defaultType={type} />
+            <LabeledBlocks
+              className="mt-8 sm:mt-10"
+              labelSize="text-xl"
+              items={channels.map((item) => ({
+                key: item.label,
+                label: item.label,
+                body: (
+                  <>
+                    <a
+                      href={item.href}
+                      className="group inline-flex min-h-11 items-center gap-2 font-display text-xl text-text-1 transition-colors hover:text-accent"
+                    >
+                      {item.title}
+                      <ArrowRight className="h-4 w-4 text-accent transition-transform duration-[var(--dur-fast)] group-hover:translate-x-1" />
+                    </a>
+                    <p className="mt-1">{item.body}</p>
+                  </>
+                ),
+              }))}
+            />
+          </div>
+
+          <div className="lg:sticky lg:top-28 lg:self-start">
+            <div className="rounded-2xl border border-edge-subtle bg-canvas p-5 sm:rounded-3xl sm:p-8">
+              <h2 className="font-display display-3 text-text-1">Send a message</h2>
+              <p className="mt-3 max-w-xl text-sm leading-relaxed text-text-2">
+                Tell us what you need. We route partnership, training, and speaking requests to the
+                right inbox.
+              </p>
+              <div className="mt-8">
+                <ContactForm defaultType={type} />
+              </div>
             </div>
           </div>
         </div>
-      </section>
+      </Band>
+
+      <CtaBand
+        title="Prefer WhatsApp?"
+        actions={
+          <Button href={site.whatsappInvite} target="_blank" rel="noreferrer" variant="light">
+            {cta.whatsapp.updatesLabel}
+            <ArrowUpRight className="h-4 w-4" />
+          </Button>
+        }
+      />
     </>
   );
 }
