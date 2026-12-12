@@ -6,13 +6,13 @@ import { Button } from "@/components/ui/Button";
 import type { EnquiryType } from "@/lib/enquiries";
 import type { ProgramCopy } from "@/lib/pages/programs";
 
-const interestFields = [
+export const interestFields = [
   { name: "name", label: "Name", kind: "text", autoComplete: "name", api: "name" },
   { name: "email", label: "Email", kind: "email", autoComplete: "email", api: "email" },
   { name: "message", label: "Message", kind: "textarea", api: "message" },
 ] as const satisfies readonly EnquiryField[];
 
-const workshopFields = [
+export const workshopFields = [
   { name: "name", label: "Contact person", kind: "text", autoComplete: "name", api: "name" },
   { name: "organisation", label: "Organization name", kind: "text", autoComplete: "organization", api: "organisation" },
   { name: "email", label: "Email", kind: "email", autoComplete: "email", api: "email" },
@@ -21,7 +21,7 @@ const workshopFields = [
   { name: "delivery", label: "Preferred delivery format", kind: "text" },
 ] as const satisfies readonly EnquiryField[];
 
-const programEnquiryType = {
+export const programEnquiryType = {
   cohort: "programme-social-media-marketing",
   "one-on-one": "one-on-one-training",
   workshop: "organisational-training",

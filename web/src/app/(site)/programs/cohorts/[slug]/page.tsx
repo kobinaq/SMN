@@ -1,7 +1,19 @@
 import type { Metadata, ResolvingMetadata } from "next";
 import { notFound } from "next/navigation";
 import { PayButton } from "@/components/payments/PayButton";
-import { ProgramDetail, ProgramFacts, type ProgramFact } from "@/components/programs/ProgramBlocks";
+import type { ProgramFact } from "@/components/programs/ProgramBlocks";
+import {
+  ProgramActionBand,
+  ProgramAudience,
+  ProgramDevelop,
+  ProgramHeader,
+  ProgramOtherSections,
+  ProgramOutcome,
+  ProgramStickyAction,
+  ProgramStory,
+} from "@/components/programs/layouts";
+import { Button } from "@/components/ui/Button";
+import { img } from "@/lib/images";
 import { programPayTarget } from "@/lib/payments/pay-client";
 import { paymentsAvailable } from "@/lib/payments/paystack";
 import { seoTitle } from "@/lib/brand";
@@ -53,12 +65,30 @@ export default async function CoursePage({ params }: Props) {
   // Priced open cohort: pay online. Unpriced or free: Apply / Register interest as before.
   const pay = programPayTarget({ kind: "cohort", nextCohort: row.nextCohort }, paymentsAvailable());
 
+  const applyHref = row.nextCohort ? "/apply" : undefined;
+  const actionLabel = pay ? "Enroll" : applyHref ? "Apply" : "Register interest";
+
   return (
-    <ProgramDetail
-      program={program}
-      facts={<ProgramFacts facts={facts} />}
-      payAction={pay ? <PayButton {...pay} label="Pay and enroll" className="" /> : undefined}
-      applyHref={row.nextCohort ? "/apply" : undefined}
-    />
+    <>
+      <ProgramHeader
+        program={program}
+        image={img.cohortPage}
+        alt="A room of learners at a TSA cohort session"
+        facts={facts}
+        actions={<Button href="#register">{applyHref ? "Apply for the next cohort" : "Register interest"}</Button>}
+      />
+      <ProgramStory program={program} />
+      <ProgramAudience program={program} />
+      <ProgramDevelop program={program} />
+      <ProgramOutcome program={program} />
+      <ProgramOtherSections program={program} />
+      <ProgramActionBand
+        program={program}
+        payAction={pay ? <PayButton {...pay} label="Pay and enroll" className="" /> : undefined}
+        applyHref={applyHref}
+        lede={row.nextCohort ? nextCohortLine(row.nextCohort) : undefined}
+      />
+      <ProgramStickyAction label={priceLabel(price, currency)} href="#register" actionLabel={actionLabel} />
+    </>
   );
 }

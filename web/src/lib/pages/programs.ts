@@ -34,6 +34,14 @@ export type ProgramCopy = {
   paragraphs: readonly string[];
   sections: readonly ProgramSection[];
   ctaLabel: string;
+  /** Short lines for the comparison table on the programs hub, drawn from the copy above. */
+  compare?: ProgramCompare;
+};
+
+export type ProgramCompare = {
+  format: string;
+  audience: string;
+  outcome: string;
 };
 
 export const socialMediaProgram: ProgramCopy = {
@@ -75,6 +83,11 @@ export const socialMediaProgram: ProgramCopy = {
     },
   ],
   ctaLabel: "View program details / Register interest",
+  compare: {
+    format: "Structured, practical and cohort-based",
+    audience: "Beginners, students and graduates, practicing marketers and business owners",
+    outcome: "A certificate and a portfolio template with your work",
+  },
 };
 
 export const oneOnOneProgram: ProgramCopy = {
@@ -118,6 +131,11 @@ export const oneOnOneProgram: ProgramCopy = {
     },
   ],
   ctaLabel: "Inquire about one-on-one training",
+  compare: {
+    format: "Personalized, focused and flexible",
+    audience: "Career changers, professionals strengthening specific areas and business owners",
+    outcome: "A certificate, a 30-day content calendar and mentorship for your next opportunity",
+  },
 };
 
 export const workshopProgram: ProgramCopy = {
@@ -148,6 +166,11 @@ export const workshopProgram: ProgramCopy = {
     },
   ],
   ctaLabel: "Contact sales",
+  compare: {
+    format: "Tailored, practical and team-focused",
+    audience: "Teams, organizations, institutions, industry groups and learning communities",
+    outcome: "A practical handbook tailored to your needs",
+  },
 };
 
 /** Hub destination for the cohort offer. Individual courses live under /programs/cohorts/[slug]. */
