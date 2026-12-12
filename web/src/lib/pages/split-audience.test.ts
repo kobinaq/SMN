@@ -18,7 +18,7 @@ describe("splitAudience", () => {
     expect(splitAudience("Teams and organizations.")).toEqual(["Teams and organizations.", undefined]);
   });
 
-  it("turns a trailing comma into a full stop", () => {
+  it("turns a trailing comma into a period", () => {
     expect(splitAudience("Individuals transitioning into social media marketing,")).toEqual([
       "Individuals",
       "Transitioning into social media marketing.",

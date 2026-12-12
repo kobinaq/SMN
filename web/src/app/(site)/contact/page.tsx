@@ -83,10 +83,10 @@ export default async function ContactPage({
 
             {/* Email is the lead channel. */}
             <div className="mt-8 rule pt-7 sm:mt-12 sm:pt-9">
-              <p className="text-sm text-text-3">Email</p>
+              <h3 className="font-display text-xl text-text-1">Email</h3>
               <a
                 href={`mailto:${site.email}`}
-                className="mt-2 inline-flex min-h-11 max-w-full items-center break-all font-display display-3 text-text-1 underline-offset-4 transition-colors hover:text-accent hover:underline"
+                className="mt-2 inline-flex min-h-11 max-w-full items-center font-display text-xl tracking-tight text-text-1 [overflow-wrap:anywhere] sm:text-3xl lg:text-4xl underline-offset-4 transition-colors hover:text-accent hover:underline"
               >
                 {site.email}
               </a>
