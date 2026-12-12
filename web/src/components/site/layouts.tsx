@@ -119,7 +119,7 @@ function SpecCompare({
               </th>
               {columns.map((_, index) => (
                 <td key={index} className="px-5 py-5 text-base leading-relaxed text-text-1">
-                  {row.values[index] ?? <span className="text-text-3">Not listed</span>}
+                  {row.values[index] ?? <span className="sr-only">Not listed</span>}
                 </td>
               ))}
             </tr>
@@ -171,23 +171,27 @@ function SpecCompare({
 /** Phased steps on a vertical rail. `meta` carries a duration or phase name. */
 export function Timeline({
   items,
+  dense = false,
   className,
 }: {
   items: ReadonlyArray<{ title: string; body?: ReactNode; meta?: string }>;
+  /** Smaller titles and spacing, for steps written as full sentences. */
+  dense?: boolean;
   className?: string;
 }) {
   return (
     <ol className={cn("relative border-l border-edge ml-2 sm:ml-3", className)}>
       {items.map((item, index) => (
-        <li key={item.title} className="relative pb-10 pl-8 last:pb-0 sm:pb-12 sm:pl-12">
+        <li key={item.title} className={cn("relative pl-8 last:pb-0 sm:pl-12", dense ? "pb-7 sm:pb-8" : "pb-10 sm:pb-12")}>
           <span
             aria-hidden
             className={cn(
-              "absolute -left-[7px] top-2 h-3.5 w-3.5 rounded-full border-2 border-accent",
+              "absolute -left-[7px] h-3.5 w-3.5 rounded-full border-2 border-accent",
+              dense ? "top-1.5" : "top-2",
               index === 0 ? "bg-accent" : "bg-canvas",
             )}
           />
-          <h3 className="font-display text-2xl text-text-1">{item.title}</h3>
+          <h3 className={cn("font-display text-text-1", dense ? "text-lg leading-snug sm:text-xl" : "text-2xl")}>{item.title}</h3>
           {item.meta ? <p className="tnum mt-2 text-sm text-text-3">{item.meta}</p> : null}
           {item.body ? <div className="mt-3 max-w-prose text-base leading-relaxed text-text-2">{item.body}</div> : null}
         </li>
@@ -211,7 +215,12 @@ export function PullQuote({
 }) {
   return (
     <figure className={cn("max-w-3xl border-l-4 border-accent pl-6", className)}>
-      <blockquote className="font-display display-3 text-balance text-text-1">{quote}</blockquote>
+      {/* Only a quote with a source is a blockquote; the page's own words are a plain paragraph. */}
+      {attribution ? (
+        <blockquote className="font-display display-3 text-balance text-text-1">{quote}</blockquote>
+      ) : (
+        <p className="font-display display-3 text-balance text-text-1">{quote}</p>
+      )}
       {attribution ? <figcaption className="mt-5 text-sm text-text-3">{attribution}</figcaption> : null}
     </figure>
   );
