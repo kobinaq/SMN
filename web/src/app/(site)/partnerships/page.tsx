@@ -31,9 +31,9 @@ const metadata: Metadata = {
 const opportunityImages = [
   { src: img.communityCollab, alt: "Learners working together on a shared project" },
   { src: img.mentorSupport, alt: "A marketing professional guiding a learner" },
-  { src: img.instructorTeaching, alt: "An instructor teaching a class" },
+  { src: img.communityPortrait, alt: "A learner in the TSA community" },
   { src: img.internPath, alt: "A young professional at work" },
-  { src: img.communityEvent, alt: "People gathered at a community event" },
+  { src: img.mentorListen, alt: "A professional listening during a conversation" },
 ] as const;
 
 export default function PartnershipsPage() {

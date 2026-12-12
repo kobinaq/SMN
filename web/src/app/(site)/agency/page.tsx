@@ -32,7 +32,7 @@ const metadata: Metadata = {
 /** One photo per service, alternating sides. */
 const serviceImages = [
   { src: img.jobsFocus, alt: "A strategist planning at a desk" },
-  { src: img.courseSocial, alt: "Social media content being planned on a phone" },
+  { src: img.courseAi, alt: "Social media work being planned on a laptop" },
   { src: img.courseGrowth, alt: "A content team reviewing creative work" },
   { src: img.eventAi, alt: "A digital campaign presented to a group" },
 ] as const;
