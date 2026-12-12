@@ -28,7 +28,10 @@ export type SpecColumn = {
   title: ReactNode;
   /** Short line under the column title, such as the format. */
   meta?: ReactNode;
-  /** Link or button at the foot of the column. */
+  /**
+   * Plain link at the foot of the column. It renders twice (desktop table and
+   * mobile block), so never pass a form, a pay button or anything with an id.
+   */
   action?: ReactNode;
 };
 
@@ -137,9 +140,8 @@ function SpecCompare({
       {/* Below sm: one block per option, label over value. */}
       <div className="space-y-10 sm:hidden">
         {columns.map((column, index) => (
-          <section
+          <div
             key={index}
-            aria-label={typeof column.title === "string" ? column.title : undefined}
             className={cn("border-t-2 pt-5", index === highlight ? "border-accent" : "border-edge")}
           >
             <h3 className="font-display text-2xl text-text-1">{column.title}</h3>
@@ -155,7 +157,7 @@ function SpecCompare({
               )}
             </dl>
             {column.action ? <div className="mt-5">{column.action}</div> : null}
-          </section>
+          </div>
         ))}
       </div>
     </div>
@@ -313,15 +315,19 @@ export function FactStrip({
   size?: "display-2" | "display-3" | "text-2xl";
   className?: string;
 }) {
-  const cols =
-    facts.length >= 4 ? "sm:grid-cols-2 lg:grid-cols-4" : facts.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2";
+  // Four or more facts stay stacked until there is room for one row of all of them.
+  const wide = facts.length >= 4;
+  const cols = wide ? "lg:grid-cols-4" : facts.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2";
+  const cell = wide
+    ? "border-b border-edge-subtle py-5 lg:border-b-0 lg:border-l lg:px-6 lg:py-6 lg:first:border-l-0 lg:first:pl-0"
+    : "border-b border-edge-subtle py-5 sm:border-b-0 sm:border-l sm:px-6 sm:py-6 sm:first:border-l-0 sm:first:pl-0";
   const valueClass = size === "text-2xl" ? "font-display text-2xl" : `font-display ${size}`;
   return (
     <dl className={cn("grid border-t border-edge-subtle", cols, className)}>
       {facts.map((fact) => (
         <div
           key={fact.label}
-          className="flex flex-col-reverse gap-2 border-b border-edge-subtle py-5 sm:border-b-0 sm:border-l sm:px-6 sm:py-6 sm:first:border-l-0 sm:first:pl-0"
+          className={cn("flex flex-col-reverse gap-2", cell)}
         >
           <dt className="text-sm text-text-3">{fact.label}</dt>
           <dd className={cn("tnum min-w-0 break-words text-text-1", valueClass)}>{fact.value}</dd>

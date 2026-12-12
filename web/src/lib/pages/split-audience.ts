@@ -2,7 +2,7 @@
  * Splits an audience line into who and what, for labeled rows:
  * "Business owners who want to…" becomes ["Business owners", "Who want to…"].
  * A line with no clear break stays whole as the label, so no wording is lost
- * or invented. Trailing commas from the source copy are dropped.
+ * or invented. A trailing comma from the source copy becomes a period.
  */
 const BREAK_WORDS = [
   "building",

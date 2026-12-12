@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { Band, CtaBand, Masthead } from "@/components/site/kit";
-import { LabeledBlocks, PullQuote, Timeline } from "@/components/site/layouts";
+import { LabeledBlocks, PullQuote } from "@/components/site/layouts";
 import { Button } from "@/components/ui/Button";
 import { instructor } from "@/lib/content";
 import { img } from "@/lib/images";
@@ -59,22 +59,21 @@ export function AboutPage({ content = defaultAboutContent() }: { content?: About
         </div>
       </Band>
 
-      {/* Approach: principles on a rail, read in order rather than as equal cards. */}
+      {/* Approach: each principle on its own labeled row. */}
       <Band tone="raised" id="approach">
-        <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
-          <h2 className="font-display display-2 text-balance text-text-1 lg:col-span-5">{aboutApproach.title}</h2>
-          <Timeline
-            className="lg:col-span-7"
-            items={aboutApproach.items.map((item) => ({ title: item.title, body: item.body }))}
-          />
-        </div>
+        <h2 className="max-w-3xl font-display display-2 text-balance text-text-1">{aboutApproach.title}</h2>
+        <LabeledBlocks
+          className="mt-8 sm:mt-12"
+          labelSize="text-xl"
+          items={aboutApproach.items.map((item) => ({ key: item.title, label: item.title, body: <p>{item.body}</p> }))}
+        />
       </Band>
 
       {/* Full-bleed photo between the principles and the audience. */}
-      <section aria-hidden className="relative h-[46svh] min-h-72 border-b border-edge-subtle sm:h-[60svh]">
+      <div aria-hidden className="relative h-[46svh] min-h-72 border-b border-edge-subtle sm:h-[60svh]">
         <Image src={img.academyGroup} alt="" fill className="object-cover" sizes="100vw" />
         <div className="absolute inset-0 bg-gradient-to-t from-near-black/80 via-near-black/20 to-transparent" />
-      </section>
+      </div>
 
       {/* Audience: each group gets its own row instead of a bullet. */}
       <Band id="who">

@@ -52,13 +52,13 @@ export default function PartnershipsPage() {
       <Band size="lg">
         <h2 className="max-w-3xl font-display display-2 text-balance text-text-1">{partnershipsWhy.title}</h2>
         <div className="mt-8 grid gap-8 sm:mt-12 lg:grid-cols-12 lg:gap-12">
-          {whyRest.length > 0 ? <PullQuote className="lg:col-span-7" quote={whyRest[whyRest.length - 1]} /> : null}
-          <div className="max-w-prose space-y-4 text-base leading-relaxed text-text-2 sm:space-y-5 lg:col-span-5">
+          <div className="max-w-prose space-y-4 text-base leading-relaxed text-text-2 sm:space-y-5 lg:order-2 lg:col-span-5">
             <p>{whyLead}</p>
             {whyRest.slice(0, -1).map((paragraph) => (
               <p key={paragraph.slice(0, 40)}>{paragraph}</p>
             ))}
           </div>
+          {whyRest.length > 0 ? <PullQuote className="lg:order-1 lg:col-span-7" quote={whyRest[whyRest.length - 1]} /> : null}
         </div>
       </Band>
 

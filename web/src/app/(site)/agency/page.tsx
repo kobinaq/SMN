@@ -2,7 +2,7 @@ import type { Metadata, ResolvingMetadata } from "next";
 import { withDefaultShareImages } from "@/lib/share-metadata";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
 import { Band, CtaBand, Masthead } from "@/components/site/kit";
-import { PullQuote, SplitFeature, Timeline } from "@/components/site/layouts";
+import { SplitFeature, Timeline } from "@/components/site/layouts";
 import { Button } from "@/components/ui/Button";
 import { agencyEnabled } from "@/lib/features";
 import { img } from "@/lib/images";
@@ -86,9 +86,17 @@ export default function AgencyPage() {
         </div>
       </Band>
 
+      <CtaBand
+        title={agencyClose.title}
+        lede={agencyClose.lede}
+        actions={<Button href={agencyClose.ctaHref}>{agencyClose.ctaLabel}</Button>}
+      />
+
       {/* Audience: one statement, set large. */}
       <Band>
-        <PullQuote quote={agencyAudience.title} />
+        <h2 className="max-w-4xl border-l-4 border-accent pl-6 font-display display-3 text-balance text-text-1">
+          {agencyAudience.title}
+        </h2>
         <p className="mt-6 max-w-prose pl-7 text-base leading-relaxed text-text-2 sm:text-lg sm:leading-8">
           {agencyAudience.body}
         </p>
@@ -123,12 +131,6 @@ export default function AgencyPage() {
           </div>
         </div>
       </Band>
-
-      <CtaBand
-        title={agencyClose.title}
-        lede={agencyClose.lede}
-        actions={<Button href={agencyClose.ctaHref}>{agencyClose.ctaLabel}</Button>}
-      />
     </>
   );
 }
