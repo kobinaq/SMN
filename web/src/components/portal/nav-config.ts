@@ -52,6 +52,7 @@ const staffIconByHref: Record<string, PortalNavItem["icon"]> = {
   "/staff/content/media": Image,
   "/staff/website/stories": ScrollText,
   "/staff/website/settings": Settings,
+  "/admin/collections/pages": FileText,
   "/staff/system/users": Shield,
   "/staff/system/ai": Activity,
   "/staff/system/audit": ScrollText,
@@ -76,6 +77,8 @@ const siteHrefs = new Set([
   "/staff/content/media",
   "/staff/website/stories",
   "/staff/website/settings",
+  // Page editor (Payload admin, off in production). The layout only adds it when enabled.
+  "/admin/collections/pages",
 ]);
 
 const teamHrefs = new Set([
