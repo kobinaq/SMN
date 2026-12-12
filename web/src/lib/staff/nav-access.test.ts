@@ -84,3 +84,23 @@ describe("staff sidebar links for Enquiries and Account", () => {
     expect(read("account/page.tsx")).toContain('requireStaff(STAFF_ACCOUNT_ROLES, "/staff/account")');
   });
 });
+
+describe("staff sidebar Page editor link", () => {
+  const siteLinks = [
+    { href: "/staff/content/posts", label: "Posts" },
+    { href: "/staff/website/settings", label: "Site settings" },
+    { href: "/admin/collections/pages", label: "Page editor" },
+  ];
+
+  it("keeps Page editor as its own Site item, right after Site settings", () => {
+    const site = buildStaffNavGroups(siteLinks).find((group) => group.heading === "Site");
+    const hrefs = site?.items.map((item) => item.href) ?? [];
+    expect(hrefs).toEqual(["/staff/content/posts", "/staff/website/settings", "/admin/collections/pages"]);
+    expect(site?.items.find((item) => item.href === "/staff/website/settings")?.children).toBeUndefined();
+  });
+
+  it("is added by the staff layout only when the page editor is enabled", () => {
+    const layout = readFileSync("src/app/(staff)/staff/(app)/layout.tsx", "utf8");
+    expect(layout).toMatch(/isPageEditorEnabled\(\)\)\s*\{\s*links\.push\(\{ href: "\/admin\/collections\/pages"/);
+  });
+});
