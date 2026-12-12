@@ -32,13 +32,13 @@ export const agencyServices = {
     },
     {
       title: "Digital Campaigns",
-      body: "We conceptualise, develop and execute digital campaigns built around specific marketing and communication objectives. From campaign ideas and creative concepts to content development, rollout and performance evaluation, we bring campaigns to life across relevant digital platforms.",
+      body: "We conceptualize, develop and execute digital campaigns built around specific marketing and communication objectives. From campaign ideas and creative concepts to content development, rollout and performance evaluation, we bring campaigns to life across relevant digital platforms.",
     },
   ],
 } as const;
 
 export const agencyApproach = {
-  title: "Understand. Strategise. Create. Execute.",
+  title: "Understand. Strategize. Create. Execute.",
   lede: "We believe effective social media marketing starts with understanding the brand and its objectives.",
   items: [
     {
@@ -46,7 +46,7 @@ export const agencyApproach = {
       body: "We get to know your brand, business, audience and marketing objectives.",
     },
     {
-      title: "Strategise",
+      title: "Strategize",
       body: "We develop the strategy, direction and plan that guide the work.",
     },
     {

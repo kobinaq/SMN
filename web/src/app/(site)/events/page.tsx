@@ -2,17 +2,12 @@ import type { Metadata, ResolvingMetadata } from "next";
 import { notFound } from "next/navigation";
 import { withDefaultShareImages } from "@/lib/share-metadata";
 import { Suspense } from "react";
-import {
-  ArrowRight,
-  Sparkles,
-  Users,
-  Video,
-  MessageCircle,
-} from "@/components/ui/icons";
 import { EventCard } from "@/components/events/EventCard";
 import { EventTypeNav } from "@/components/events/EventTypeNav";
 import { FeaturedEvent } from "@/components/events/FeaturedEvent";
-import { Masthead } from "@/components/site/kit";
+import Image from "next/image";
+import { Band, CtaBand, Masthead } from "@/components/site/kit";
+import { FactStrip, LabeledBlocks } from "@/components/site/layouts";
 import { EmptyProof } from "@/components/layout/EmptyProof";
 import { Button } from "@/components/ui/Button";
 import { seoTitle } from "@/lib/brand";
@@ -42,22 +37,18 @@ type Props = {
 
 const formats = [
   {
-    icon: Video,
     title: "Webinars",
     body: "Accessible sessions on practical marketing topics.",
   },
   {
-    icon: Sparkles,
     title: "Workshops",
     body: "Hands-on learning around specific skills and challenges.",
   },
   {
-    icon: Users,
     title: "Community events",
     body: "Spaces for marketers to meet, connect, and share.",
   },
   {
-    icon: MessageCircle,
     title: "Industry conversations",
     body: "Conversations with practitioners about the realities and future of marketing.",
   },
@@ -117,37 +108,22 @@ export default async function EventsPage({ searchParams }: Props) {
         }
       />
 
-      <section className="border-b border-edge-subtle bg-canvas">
-        <div className="container-wide py-8 sm:py-10">
-          <div className="grid grid-cols-3 gap-3 sm:gap-4">
-            <div className=" border border-edge-subtle bg-raised p-4 sm:p-5">
-              <p className="font-display display-3 text-text-1">{all.length}</p>
-              <p className="mt-1 text-[11px] leading-snug text-text-3 sm:text-xs">
-                upcoming sessions
-              </p>
-            </div>
-            <div className=" border border-edge-subtle bg-raised p-4 sm:p-5">
-              <p className="font-display text-2xl text-ai sm:text-3xl">{freeCount}</p>
-              <p className="mt-1 text-[11px] leading-snug text-text-3 sm:text-xs">
-                free or open entry
-              </p>
-            </div>
-            <div className=" border border-edge-subtle bg-raised p-4 sm:p-5">
-              <p className="font-display text-lg leading-tight text-text-1 sm:text-xl">
-                {next ? formatEventDate(next.date).split(",")[0] : "TBA"}
-              </p>
-              <p className="mt-1 text-[11px] leading-snug text-text-3 sm:text-xs">
-                next on the calendar
-              </p>
-            </div>
-          </div>
-          <div className="mt-8 sm:mt-10">
-            <Suspense fallback={<div className="h-10 animate-pulse rounded-full bg-inset" />}>
-              <EventTypeNav counts={counts} />
-            </Suspense>
-          </div>
+      {/* The calendar at a glance, with captions people can read. */}
+      <Band size="sm">
+        <FactStrip
+          size="display-3"
+          facts={[
+            { value: all.length, label: "Upcoming sessions" },
+            { value: freeCount, label: "Free or open entry" },
+            { value: next ? formatEventDate(next.date).split(",")[0] : "TBA", label: "Next on the calendar" },
+          ]}
+        />
+        <div className="mt-8 sm:mt-10">
+          <Suspense fallback={<div className="h-10 animate-pulse rounded-full bg-inset" />}>
+            <EventTypeNav counts={counts} />
+          </Suspense>
         </div>
-      </section>
+      </Band>
 
       {/* Featured + list */}
       <section className="bg-raised pb-16 pt-8 sm:pb-24 sm:pt-12 md:pb-28">
@@ -192,80 +168,66 @@ export default async function EventsPage({ searchParams }: Props) {
         </div>
       </section>
 
-      {/* Formats */}
-      <section className="border-y border-edge-subtle bg-canvas py-16 sm:py-20">
-        <div className="container-wide">
-            <h2 className="max-w-xl font-display display-3 text-text-1">
-              Event types
-            </h2>
-            <div className="mt-8 grid gap-4 sm:mt-10 sm:grid-cols-2 lg:grid-cols-4 sm:gap-5">
-            {formats.map((item) => (
-              <div
-                key={item.title}
-                className=" border border-edge-subtle bg-raised p-5 sm:p-6"
-              >
-                <item.icon className="h-5 w-5 text-accent" strokeWidth={1.75} />
-                <h3 className="mt-4 font-display text-lg text-text-1 sm:text-xl">{item.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-text-2">{item.body}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* Event types: one typographic row, no icons. */}
+      <Band>
+        <h2 className="max-w-3xl font-display display-2 text-balance text-text-1">Event types</h2>
+        <dl className="mt-8 grid border-t border-edge-subtle sm:mt-12 sm:grid-cols-2 lg:grid-cols-4">
+          {formats.map((item) => (
+            <div
+              key={item.title}
+              className="border-b border-edge-subtle py-6 sm:pr-8 lg:border-b-0 lg:border-l lg:px-6 lg:py-8 lg:first:border-l-0 lg:first:pl-0"
+            >
+              <dt className="font-display text-xl text-text-1 sm:text-2xl">{item.title}</dt>
+              <dd className="mt-3 text-base leading-relaxed text-text-2">{item.body}</dd>
+            </div>
+          ))}
+        </dl>
+      </Band>
 
-      {/* What to expect */}
-      <section className="bg-raised py-16 sm:py-20">
-        <div className="container-wide grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-16">
-          <div>
-            <h2 className="font-display display-3 text-text-1">
+      {/* What to expect: labeled rows beside a photo from a TSA event. */}
+      <Band tone="raised" size="lg">
+        <div className="grid gap-10 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-5">
+            <h2 className="font-display display-2 text-balance text-text-1">
               Spaces where marketers can learn, connect, and exchange ideas
             </h2>
-            <p className="mt-4 text-sm leading-relaxed text-text-2 sm:text-base">
+            <p className="mt-4 max-w-prose text-base leading-relaxed text-text-2 sm:mt-5 sm:text-lg sm:leading-8">
               Most sessions are free. Some have limited seats so the room stays useful. Register
               early, show up ready to participate, and bring a real question when you can.
             </p>
+            <div className="relative mt-8 aspect-[4/5] max-h-[36rem] w-full overflow-hidden rounded-2xl border border-edge-subtle bg-inset sm:mt-10 sm:rounded-3xl">
+              <Image
+                src={img.communityEvent}
+                alt="A woman and a man smiling, framed by a rattan mirror"
+                fill
+                className="object-cover"
+                sizes="(min-width: 1024px) 40vw, 100vw"
+              />
+            </div>
           </div>
-          <div className="grid gap-3 sm:gap-4">
-            {expect.map((item, i) => (
-              <div
-                key={item.title}
-                className="flex gap-4 border border-edge-subtle bg-canvas p-5 sm:p-6"
-              >
-                <span className="font-display text-sm text-accent">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <div>
-                  <h3 className="font-display text-lg text-text-1">{item.title}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-text-2">{item.body}</p>
-                </div>
-              </div>
-            ))}
-          </div>
+          <LabeledBlocks
+            className="lg:col-span-7 lg:self-center"
+            labelSize="text-xl"
+            numbered
+            items={expect.map((item) => ({ key: item.title, label: item.title, body: <p>{item.body}</p> }))}
+          />
         </div>
-      </section>
+      </Band>
 
-      {/* Bottom CTA */}
-      <section className="border-t border-edge-subtle bg-canvas py-14 sm:py-16">
-        <div className="container-wide">
-          <div className="grid gap-6 border border-edge-subtle bg-raised p-6 sm:grid-cols-[1fr_auto] sm:items-center sm:gap-10 sm:p-8 md:p-10">
-            <div>
-              <h2 className="font-display text-xl text-text-1 sm:text-2xl md:text-3xl">
-                Come learn with us
-              </h2>
-              <p className="mt-3 max-w-xl text-sm leading-relaxed text-text-2">
-                Join the community for reminders and recaps, or apply to live training when you
-                want a full program.
-              </p>
-            </div>
-            <div className="flex flex-col gap-3 sm:items-end">
-              <Button href="/programs/cohorts/social-media-marketing">
-                Apply to cohort
-                <ArrowRight className="h-4 w-4" />
-              </Button>
-            </div>
-          </div>
-        </div>
-      </section>
+      <CtaBand
+        title="Come learn with us"
+        lede="Join the community for reminders and recaps, or apply to live training when you want a full program."
+        actions={
+          <>
+            <Button href={cta.joinCommunity.href}>
+              {cta.joinCommunity.label}
+            </Button>
+            <Button href="/programs/cohorts/social-media-marketing" variant="light">
+              Apply to cohort
+            </Button>
+          </>
+        }
+      />
     </>
   );
 }
