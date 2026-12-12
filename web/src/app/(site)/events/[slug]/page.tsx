@@ -2,11 +2,11 @@ import type { Metadata, ResolvingMetadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CalendarDays, Clock, MapPin, Ticket } from "@/components/ui/icons";
 import { eventsEnabled } from "@/lib/features";
 import { EventCard } from "@/components/events/EventCard";
 import { EventRegisterButton } from "@/components/events/EventRegisterButton";
 import { Reveal } from "@/components/motion/Reveal";
+import { FactStrip, StickyAction, Timeline } from "@/components/site/layouts";
 import { Button } from "@/components/ui/Button";
 import { getMember } from "@/lib/auth/member";
 import { seoTitle } from "@/lib/brand";
@@ -102,7 +102,7 @@ async function EventDetailBody({
 
   return (
     <article className="bg-canvas">
-      <header className="relative min-h-[72svh] overflow-hidden border-b border-edge-subtle pt-[calc(5.5rem+env(safe-area-inset-top))] sm:min-h-[82svh] sm:pt-28">
+      <header className="relative min-h-[60svh] overflow-hidden border-b border-edge-subtle pt-[calc(5.5rem+env(safe-area-inset-top))] sm:min-h-[66svh] sm:pt-28">
         <div className="absolute inset-0">
           <Image
             src={event.image}
@@ -116,7 +116,7 @@ async function EventDetailBody({
           <div className="absolute inset-0 bg-gradient-to-t from-near-black via-transparent to-near-black/40" />
         </div>
 
-        <div className="container-wide relative z-10 flex min-h-[calc(72svh-5.5rem)] flex-col justify-end pb-14 sm:min-h-[calc(82svh-7rem)] sm:pb-20">
+        <div className="container-wide relative z-10 flex min-h-[calc(60svh-5.5rem)] flex-col justify-end pb-14 sm:min-h-[calc(66svh-7rem)] sm:pb-20">
           <Link
             href="/events"
             className="text-sm text-text-2 transition hover:text-text-1"
@@ -148,41 +148,32 @@ async function EventDetailBody({
       <section className="bg-raised py-12 sm:py-16 md:py-20">
         <div className="container-wide grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-16">
           <Reveal>
-            <ul className="grid gap-3 sm:grid-cols-2">
-              <li className="flex items-center gap-2 text-sm text-text-2">
-                <CalendarDays className="h-4 w-4 shrink-0 text-accent" strokeWidth={1.75} />
-                {formatEventDate(event.date)}
-              </li>
-              <li className="flex items-center gap-2 text-sm text-text-2">
-                <Clock className="h-4 w-4 shrink-0 text-accent" strokeWidth={1.75} />
-                {event.time || "See schedule"}
-              </li>
-              <li className="flex items-center gap-2 text-sm text-text-2">
-                <MapPin className="h-4 w-4 shrink-0 text-accent" strokeWidth={1.75} />
-                {event.venue || event.format}
-              </li>
-              <li className="flex items-center gap-2 text-sm text-text-2">
-                <Ticket className="h-4 w-4 shrink-0 text-accent" strokeWidth={1.75} />
-                {event.price}
-              </li>
-            </ul>
+            <FactStrip
+              size="text-2xl"
+              facts={[
+                { label: "Date", value: formatEventDate(event.date) },
+                { label: "Time", value: event.time || "See schedule" },
+                { label: "Venue", value: event.venue || event.format },
+                { label: "Price", value: event.price },
+              ]}
+            />
             {event.address ? (
               <p className="mt-4 text-sm text-text-3">{event.address}</p>
             ) : null}
             {event.highlights?.length ? (
-              <ul className="mt-8 space-y-3 border-t border-edge-subtle pt-8">
-                {event.highlights.map((item) => (
-                  <li key={item} className="flex gap-3 text-sm leading-relaxed text-text-2">
-                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-ai" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
+              <div className="mt-12 sm:mt-14">
+                <h2 className="font-display display-3 text-text-1">What you will get</h2>
+                <Timeline
+                  className="mt-8"
+                  dense
+                  items={event.highlights.map((item) => ({ title: item }))}
+                />
+              </div>
             ) : null}
           </Reveal>
 
-          <aside>
-            <div className=" border border-edge-subtle bg-raised p-6 sm:p-7 lg:sticky lg:top-28">
+          <aside id="register" className="scroll-mt-24">
+            <div className="rounded-2xl border border-edge-subtle bg-canvas p-6 sm:rounded-3xl sm:p-7 lg:sticky lg:top-28">
               <p className="text-sm font-semibold text-text-1">Register</p>
               <p className="mt-3 text-sm text-text-3">Hosted by {event.host}</p>
               <p className="mt-2 font-display text-2xl text-text-1">{event.price}</p>
@@ -224,6 +215,11 @@ async function EventDetailBody({
           </div>
         </section>
       ) : null}
+
+      {/* Phones: a bar that jumps to the register card. It never registers by itself. */}
+      <StickyAction label={event.price}>
+        <Button href="#register">Register</Button>
+      </StickyAction>
     </article>
   );
 }
