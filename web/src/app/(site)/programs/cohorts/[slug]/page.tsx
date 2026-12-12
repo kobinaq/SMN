@@ -67,6 +67,8 @@ export default async function CoursePage({ params }: Props) {
 
   const applyHref = row.nextCohort ? "/apply" : undefined;
   const actionLabel = pay ? "Enroll" : applyHref ? "Apply" : "Register interest";
+  // With no payment step, Apply goes straight to the form instead of to the band above it.
+  const actionHref = applyHref && !pay ? applyHref : "#register";
 
   return (
     <>
@@ -75,7 +77,7 @@ export default async function CoursePage({ params }: Props) {
         image={img.cohortPage}
         alt="A room of learners at a TSA cohort session"
         facts={facts}
-        actions={<Button href="#register">{applyHref ? "Apply for the next cohort" : "Register interest"}</Button>}
+        actions={<Button href={actionHref}>{applyHref ? "Apply for the next cohort" : "Register interest"}</Button>}
       />
       <ProgramStory program={program} />
       <ProgramAudience program={program} />
@@ -88,7 +90,7 @@ export default async function CoursePage({ params }: Props) {
         applyHref={applyHref}
         lede={row.nextCohort ? nextCohortLine(row.nextCohort) : undefined}
       />
-      <ProgramStickyAction label={priceLabel(price, currency)} href="#register" actionLabel={actionLabel} />
+      <ProgramStickyAction label={priceLabel(price, currency)} href={actionHref} actionLabel={actionLabel} />
     </>
   );
 }

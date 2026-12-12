@@ -29,10 +29,13 @@ const metadata: Metadata = {
 export default async function CohortsPage() {
   const rows = resolveCourseRows(await loadCatalogue());
   // Lead with the course whose next cohort starts soonest; courses with no open cohort follow.
+  const startOf = (row: (typeof rows)[number]) => {
+    const time = row.nextCohort ? Date.parse(row.nextCohort.startsAt) : NaN;
+    return Number.isFinite(time) ? time : Infinity;
+  };
   const ordered = [...rows].sort((a, b) => {
-    const at = a.nextCohort ? Date.parse(a.nextCohort.startsAt) : Infinity;
-    const bt = b.nextCohort ? Date.parse(b.nextCohort.startsAt) : Infinity;
-    return at - bt;
+    const diff = startOf(a) - startOf(b);
+    return Number.isNaN(diff) ? 0 : diff;
   });
   const [lead, ...rest] = ordered;
   const leadPrice = lead ? coursePrice(lead) : null;
@@ -96,26 +99,29 @@ export default async function CohortsPage() {
               const { price, currency } = coursePrice(row);
               const seats = seatsLeftLine(row.nextCohort);
               return (
-                <li key={row.course.id} className="rule">
+                <li
+                  key={row.course.id}
+                  className="rule grid gap-3 py-7 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto] sm:items-center sm:gap-8 sm:py-8"
+                >
+                  <div className="min-w-0">
+                    <h3 className="font-display text-2xl text-text-1">
+                      <Link href={courseHref(row.course.slug)} className="transition-colors hover:text-accent">
+                        {row.course.title}
+                      </Link>
+                    </h3>
+                    <p className="mt-2 max-w-prose text-sm leading-relaxed text-text-2">{row.course.summary}</p>
+                  </div>
+                  <p className="text-sm leading-relaxed text-text-2">
+                    <span className="block text-text-1">{nextCohortLine(row.nextCohort)}</span>
+                    {seats ? <span className="block">{seats}</span> : null}
+                    <span className="block">{priceLabel(price, currency)}</span>
+                  </p>
                   <Link
                     href={courseHref(row.course.slug)}
-                    className="group grid gap-3 py-7 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto] sm:items-center sm:gap-8 sm:py-8"
+                    className="group inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-accent"
                   >
-                    <span className="min-w-0">
-                      <span className="block font-display text-2xl text-text-1 transition-colors group-hover:text-accent">
-                        {row.course.title}
-                      </span>
-                      <span className="mt-2 block max-w-prose text-sm leading-relaxed text-text-2">{row.course.summary}</span>
-                    </span>
-                    <span className="text-sm leading-relaxed text-text-2">
-                      <span className="block text-text-1">{nextCohortLine(row.nextCohort)}</span>
-                      {seats ? <span className="block">{seats}</span> : null}
-                      <span className="block">{priceLabel(price, currency)}</span>
-                    </span>
-                    <span className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-accent">
-                      View program details
-                      <ArrowRight className="h-4 w-4 transition-transform duration-[var(--dur-fast)] group-hover:translate-x-1" />
-                    </span>
+                    View program details<span className="sr-only">: {row.course.title}</span>
+                    <ArrowRight className="h-4 w-4 transition-transform duration-[var(--dur-fast)] group-hover:translate-x-1" />
                   </Link>
                 </li>
               );

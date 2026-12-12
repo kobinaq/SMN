@@ -235,21 +235,20 @@ export function ProgramOutcome({ program, tone = "canvas" }: { program: ProgramC
       <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
         <h2 className="font-display display-2 text-balance text-text-1 lg:col-span-4">{section.heading}</h2>
         <div className="min-w-0 lg:col-span-8">
-          <dl className={cn("grid border-t-2 border-accent", lead.length > 1 && "sm:grid-cols-2")}>
+          <ul className={cn("grid border-t-2 border-accent", lead.length > 1 && "sm:grid-cols-2")}>
             {lead.map((item, index) => (
-              <div
+              <li
                 key={item}
                 className={cn(
-                  "py-6 sm:py-8",
+                  "py-6 font-display display-3 text-balance text-text-1 sm:py-8",
                   index > 0 && "border-t border-edge-subtle sm:border-l sm:border-t-0 sm:pl-8",
                   index === 0 && lead.length > 1 && "sm:pr-8",
                 )}
               >
-                <dt className="sr-only">{section.heading}</dt>
-                <dd className="font-display display-3 text-balance text-text-1">{item}</dd>
-              </div>
+                {item}
+              </li>
             ))}
-          </dl>
+          </ul>
           {rest.length > 0 ? <RuledItems items={rest} /> : null}
         </div>
       </div>

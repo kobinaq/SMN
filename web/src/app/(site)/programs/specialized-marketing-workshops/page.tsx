@@ -36,7 +36,7 @@ export default function SpecializedMarketingWorkshopsPage() {
       />
       <ProgramStory program={workshopProgram} />
       <ProgramAudience program={workshopProgram} />
-      <ProgramOutcome program={workshopProgram} tone="raised" />
+      <ProgramOutcome program={workshopProgram} tone="canvas" />
       <ProgramOtherSections program={workshopProgram} />
       <ProgramActionBand
         program={workshopProgram}

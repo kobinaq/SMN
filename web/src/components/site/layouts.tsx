@@ -119,7 +119,7 @@ function SpecCompare({
               </th>
               {columns.map((_, index) => (
                 <td key={index} className="px-5 py-5 text-base leading-relaxed text-text-1">
-                  {row.values[index] ?? null}
+                  {row.values[index] ?? <span className="sr-only">Not listed</span>}
                 </td>
               ))}
             </tr>
@@ -215,7 +215,12 @@ export function PullQuote({
 }) {
   return (
     <figure className={cn("max-w-3xl border-l-4 border-accent pl-6", className)}>
-      <blockquote className="font-display display-3 text-balance text-text-1">{quote}</blockquote>
+      {/* Only a quote with a source is a blockquote; the page's own words are a plain paragraph. */}
+      {attribution ? (
+        <blockquote className="font-display display-3 text-balance text-text-1">{quote}</blockquote>
+      ) : (
+        <p className="font-display display-3 text-balance text-text-1">{quote}</p>
+      )}
       {attribution ? <figcaption className="mt-5 text-sm text-text-3">{attribution}</figcaption> : null}
     </figure>
   );

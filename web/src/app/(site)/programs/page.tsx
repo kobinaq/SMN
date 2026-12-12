@@ -42,7 +42,8 @@ export default async function ProgramsPage() {
   const courseRows = resolveCourseRows(catalogue);
   // A price only shows where staff have set one. With several cohort courses the hub
   // does not pick one, so the cohort column links to the cohorts page instead.
-  const cohortPrice = courseRows.length === 1 ? formatPesewas(coursePrice(courseRows[0]).price, coursePrice(courseRows[0]).currency) : null;
+  const singleCourse = courseRows.length === 1 ? coursePrice(courseRows[0]) : null;
+  const cohortPrice = singleCourse ? formatPesewas(singleCourse.price, singleCourse.currency) : null;
   const oneOnOne = catalogue?.oneOnOne;
   const oneOnOnePrice = oneOnOne ? formatPesewas(oneOnOne.price, oneOnOne.currency) : null;
   const oneOnOneLength = oneOnOne
@@ -52,8 +53,19 @@ export default async function ProgramsPage() {
   const compareRows: SpecRow[] = [
     { label: "Format", values: programs.map((program) => program.compare?.format) },
     { label: "Best for", values: programs.map((program) => program.compare?.audience) },
-    ...(oneOnOneLength ? [{ label: "Length", values: [undefined, oneOnOneLength, undefined] }] : []),
-    ...(cohortPrice || oneOnOnePrice ? [{ label: "Price", values: [cohortPrice, oneOnOnePrice, undefined] }] : []),
+    ...(oneOnOneLength
+      ? [{ label: "Length", values: programs.map((program) => (program.kind === "one-on-one" ? oneOnOneLength : undefined)) }]
+      : []),
+    ...(cohortPrice || oneOnOnePrice
+      ? [
+          {
+            label: "Price",
+            values: programs.map((program) =>
+              program.kind === "cohort" ? cohortPrice : program.kind === "one-on-one" ? oneOnOnePrice : program.ctaLabel,
+            ),
+          },
+        ]
+      : []),
     { label: "You leave with", values: programs.map((program) => program.compare?.outcome) },
   ];
 
@@ -90,7 +102,7 @@ export default async function ProgramsPage() {
                 href={`#${program.id}`}
                 className="inline-flex min-h-11 items-center text-sm font-semibold text-accent underline-offset-4 hover:underline"
               >
-                Read more
+                Read more<span className="sr-only"> about {program.title}</span>
               </a>
             ),
           }))}
@@ -113,8 +125,8 @@ export default async function ProgramsPage() {
         );
       })}
 
-      {/* Why learn: the lead reason as a quote, the rest as rows. */}
-      <Band tone="raised">
+      {/* Why learn: the lead reason set large, the rest as rows. */}
+      <Band>
         <h2 className="max-w-3xl font-display display-2 text-balance text-text-1">{whyLearn.title}</h2>
         <div className="mt-8 grid gap-10 sm:mt-12 lg:grid-cols-12 lg:gap-12">
           <PullQuote className="lg:col-span-5" quote={whyLead} />
@@ -127,7 +139,7 @@ export default async function ProgramsPage() {
         </div>
       </Band>
 
-      <Band>
+      <Band tone="raised">
         <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
           <h2 className="font-display display-2 text-balance text-text-1 lg:col-span-4">Frequently asked questions</h2>
           <AccordionList className="lg:col-span-8" items={programFaqs} />
