@@ -58,28 +58,16 @@ export default async function ResourcesPage() {
       <Band size="sm">
         <div className="grid gap-6 lg:grid-cols-12 lg:items-center lg:gap-12">
           <h2 className="font-display display-3 text-balance text-text-1 lg:col-span-5">{resourcesCategories.title}</h2>
-          <nav aria-label="Resources on this page" className="lg:col-span-7">
-            <ul className="flex flex-wrap gap-2 sm:gap-3">
-              {resourcesArticles.categories.map((category) => (
-                <li key={category}>
-                  <Link
-                    href="#articles"
-                    className="inline-flex min-h-11 items-center rounded-full border border-edge-subtle px-4 text-sm text-text-1 transition-colors hover:border-accent hover:text-accent"
-                  >
-                    {category}
-                  </Link>
-                </li>
-              ))}
-              <li>
-                <Link
-                  href="#tools"
-                  className="inline-flex min-h-11 items-center rounded-full border border-edge-subtle px-4 text-sm text-text-1 transition-colors hover:border-accent hover:text-accent"
-                >
-                  Tools and templates
-                </Link>
+          <ul aria-label="Topics" className="flex flex-wrap gap-2 sm:gap-3 lg:col-span-7">
+            {resourcesArticles.categories.map((category) => (
+              <li
+                key={category}
+                className="inline-flex min-h-11 items-center rounded-full border border-edge-subtle px-4 text-sm text-text-1"
+              >
+                {category}
               </li>
-            </ul>
-          </nav>
+            ))}
+          </ul>
         </div>
       </Band>
 
@@ -108,10 +96,10 @@ export default async function ResourcesPage() {
                   </div>
                 ) : null}
                 <div className="min-w-0">
-                  {leadPost.category ? <p className="text-sm text-text-3">{leadPost.category}</p> : null}
-                  <h3 className="mt-2 font-display display-3 text-balance text-text-1 transition-colors group-hover:text-accent">
+                  <h3 className="font-display display-3 text-balance text-text-1 transition-colors group-hover:text-accent">
                     {leadPost.title}
                   </h3>
+                  {leadPost.category ? <p className="mt-2 text-sm text-text-3">{leadPost.category}</p> : null}
                   {leadPost.excerpt ? (
                     <p className="mt-4 max-w-prose text-base leading-relaxed text-text-2">{leadPost.excerpt}</p>
                   ) : null}
@@ -125,34 +113,33 @@ export default async function ResourcesPage() {
                 </div>
               </Link>
             </li>
-            {morePosts.length > 0 ? (
-              <li className="mt-12 sm:mt-16">
-                <ul className="grid gap-x-12 border-b border-edge-subtle md:grid-cols-2">
-                  {morePosts.map((post) => (
-                    <li key={post.slug} className="rule">
-                      <Link href={`/resources/${post.slug}`} className="group flex gap-5 py-6">
-                        {post.cover ? (
-                          <div className="relative aspect-[4/3] w-24 shrink-0 overflow-hidden rounded-xl border border-edge-subtle bg-inset sm:w-32">
-                            <Image src={post.cover} alt="" fill className="object-cover" sizes="128px" />
-                          </div>
-                        ) : null}
-                        <div className="min-w-0">
-                          <h3 className="font-display text-xl text-balance text-text-1 transition-colors group-hover:text-accent">
-                            {post.title}
-                          </h3>
-                          {post.category ? <p className="mt-1 text-sm text-text-3">{post.category}</p> : null}
-                          <div className="mt-2">
-                            <Byline author={post.author} date={post.date} />
-                          </div>
-                        </div>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </li>
-            ) : null}
           </ul>
-        ) : (
+        ) : null}
+        {morePosts.length > 0 ? (
+          <ul className="mt-12 grid gap-x-12 border-b border-edge-subtle sm:mt-16 md:grid-cols-2">
+            {morePosts.map((post) => (
+              <li key={post.slug} className="rule">
+                <Link href={`/resources/${post.slug}`} className="group flex gap-5 py-6">
+                  {post.cover ? (
+                    <div className="relative aspect-[4/3] w-24 shrink-0 overflow-hidden rounded-xl border border-edge-subtle bg-inset sm:w-32">
+                      <Image src={post.cover} alt="" fill className="object-cover" sizes="128px" />
+                    </div>
+                  ) : null}
+                  <div className="min-w-0">
+                    <h3 className="font-display text-xl text-balance text-text-1 transition-colors group-hover:text-accent">
+                      {post.title}
+                    </h3>
+                    {post.category ? <p className="mt-1 text-sm text-text-3">{post.category}</p> : null}
+                    <div className="mt-2">
+                      <Byline author={post.author} date={post.date} />
+                    </div>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {!leadPost ? (
           <div className="mt-12">
             <EmptyProof
               title="Articles are on the way"
@@ -161,7 +148,7 @@ export default async function ResourcesPage() {
               label="Get notified"
             />
           </div>
-        )}
+        ) : null}
       </Band>
 
       <Band id="tools" className="scroll-mt-24">
@@ -183,7 +170,7 @@ export default async function ResourcesPage() {
                   ) : null}
                 </div>
                 <p className="text-sm leading-relaxed text-text-3">
-                  {[item.type, item.format].filter(Boolean).join(" · ")}
+                  {[...new Set([item.type, item.format].filter(Boolean))].join(" · ")}
                 </p>
                 <Link
                   href={`/resources/${item.slug}`}

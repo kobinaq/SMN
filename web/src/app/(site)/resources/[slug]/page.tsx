@@ -89,7 +89,7 @@ export default async function ResourceOrArticlePage({ params }: Props) {
               <ArrowLeft className="h-4 w-4" />
               All resources
             </Link>
-            <h1 className="mt-8 max-w-4xl font-display display-2 text-balance text-text-1">{post.title}</h1>
+            <h1 className="mt-8 max-w-4xl break-words font-display display-2 text-balance text-text-1">{post.title}</h1>
             {post.excerpt ? (
               <p className="mt-5 max-w-2xl text-lg leading-8 text-text-2">{post.excerpt}</p>
             ) : null}
@@ -136,20 +136,20 @@ export default async function ResourceOrArticlePage({ params }: Props) {
               {next ? (
                 <Link href={`/resources/${next.slug}`} className="group rule flex items-center justify-between gap-6 py-6">
                   <span className="min-w-0">
-                    <span className="block text-sm text-text-3">Next article</span>
-                    <span className="mt-1 block font-display text-xl text-balance text-text-1 transition-colors group-hover:text-accent sm:text-2xl">
+                    <span className="block break-words font-display text-xl text-balance text-text-1 transition-colors group-hover:text-accent sm:text-2xl">
                       {next.title}
                     </span>
+                    <span className="mt-1 block text-sm text-text-3">Next article</span>
                   </span>
                   <ArrowRight className="h-5 w-5 shrink-0 text-accent transition-transform duration-[var(--dur-fast)] group-hover:translate-x-1" />
                 </Link>
               ) : null}
               <Link href="/resources#subscribe" className="group rule flex items-center justify-between gap-6 py-6">
                 <span className="min-w-0">
-                  <span className="block text-sm text-text-3">New articles and tools by email</span>
-                  <span className="mt-1 block font-display text-xl text-text-1 transition-colors group-hover:text-accent sm:text-2xl">
+                  <span className="block font-display text-xl text-text-1 transition-colors group-hover:text-accent sm:text-2xl">
                     Join the TSA community
                   </span>
+                  <span className="mt-1 block text-sm text-text-3">New articles and tools by email</span>
                 </span>
                 <ArrowRight className="h-5 w-5 shrink-0 text-accent transition-transform duration-[var(--dur-fast)] group-hover:translate-x-1" />
               </Link>
@@ -182,7 +182,7 @@ export default async function ResourceOrArticlePage({ params }: Props) {
           </Link>
           <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:gap-16">
             <div className="min-w-0">
-              <h1 className="font-display display-2 text-balance text-text-1">{resource.title}</h1>
+              <h1 className="break-words font-display display-2 text-balance text-text-1">{resource.title}</h1>
               {resource.description ? (
                 <p className="mt-5 max-w-prose text-lg leading-8 text-text-2">{resource.description}</p>
               ) : null}

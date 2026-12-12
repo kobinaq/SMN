@@ -370,7 +370,7 @@ export function LabeledBlocks({
           key={item.key ?? (typeof item.label === "string" ? item.label : index)}
           className="grid gap-3 rule py-7 sm:py-9 lg:grid-cols-12 lg:gap-12"
         >
-          <div className="lg:col-span-4">
+          <div className={item.body || item.action ? "lg:col-span-4" : "lg:col-span-12"}>
             <h3 className={cn(labelClass, "flex items-baseline gap-4 text-balance text-text-1")}>
               {numbered ? (
                 <span aria-hidden className="tnum shrink-0 font-sans text-base text-accent">

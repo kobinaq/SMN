@@ -6,7 +6,7 @@ import { eventsEnabled } from "@/lib/features";
 import { EventCard } from "@/components/events/EventCard";
 import { EventRegisterButton } from "@/components/events/EventRegisterButton";
 import { Reveal } from "@/components/motion/Reveal";
-import { FactStrip, StickyAction, Timeline } from "@/components/site/layouts";
+import { FactStrip, LabeledBlocks, StickyAction } from "@/components/site/layouts";
 import { Button } from "@/components/ui/Button";
 import { getMember } from "@/lib/auth/member";
 import { seoTitle } from "@/lib/brand";
@@ -163,18 +163,18 @@ async function EventDetailBody({
             {event.highlights?.length ? (
               <div className="mt-12 sm:mt-14">
                 <h2 className="font-display display-3 text-text-1">What you will get</h2>
-                <Timeline
+                <LabeledBlocks
                   className="mt-8"
-                  dense
-                  items={event.highlights.map((item) => ({ title: item }))}
+                  labelSize="text-xl"
+                  items={event.highlights.map((item) => ({ key: item, label: item }))}
                 />
               </div>
             ) : null}
           </Reveal>
 
-          <aside id="register" className="scroll-mt-24">
+          <aside id="register" aria-labelledby="register-heading" className="scroll-mt-24">
             <div className="rounded-2xl border border-edge-subtle bg-canvas p-6 sm:rounded-3xl sm:p-7 lg:sticky lg:top-28">
-              <p className="text-sm font-semibold text-text-1">Register</p>
+              <h2 id="register-heading" className="text-sm font-semibold text-text-1">Register</h2>
               <p className="mt-3 text-sm text-text-3">Hosted by {event.host}</p>
               <p className="mt-2 font-display text-2xl text-text-1">{event.price}</p>
               <div className="mt-6 flex flex-col gap-3">
@@ -217,9 +217,11 @@ async function EventDetailBody({
       ) : null}
 
       {/* Phones: a bar that jumps to the register card. It never registers by itself. */}
-      <StickyAction label={event.price}>
-        <Button href="#register">Register</Button>
-      </StickyAction>
+      {eventId ? (
+        <StickyAction label={event.price}>
+          <Button href="#register">Register</Button>
+        </StickyAction>
+      ) : null}
     </article>
   );
 }

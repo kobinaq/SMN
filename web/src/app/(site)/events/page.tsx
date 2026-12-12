@@ -198,7 +198,7 @@ export default async function EventsPage({ searchParams }: Props) {
             <div className="relative mt-8 aspect-[4/5] max-h-[36rem] w-full overflow-hidden rounded-2xl border border-edge-subtle bg-inset sm:mt-10 sm:rounded-3xl">
               <Image
                 src={img.communityEvent}
-                alt="A woman and a man smiling, framed by a rattan mirror at a TSA event"
+                alt="A woman and a man smiling, framed by a rattan mirror"
                 fill
                 className="object-cover"
                 sizes="(min-width: 1024px) 40vw, 100vw"
