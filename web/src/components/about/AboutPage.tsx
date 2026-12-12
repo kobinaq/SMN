@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { instructor } from "@/lib/content";
 import { img } from "@/lib/images";
 import { defaultAboutContent, type AboutContent } from "@/lib/page-blocks/parity";
+import { splitAudience } from "@/lib/pages/split-audience";
 
 /** The About page. The code page and the CMS page both render this, so they cannot drift. */
 export function AboutPage({ content = defaultAboutContent() }: { content?: AboutContent }) {
@@ -96,16 +97,4 @@ export function AboutPage({ content = defaultAboutContent() }: { content?: About
       />
     </>
   );
-}
-
-/**
- * Splits an audience line into who and what: "Business owners who want…"
- * becomes "Business owners" and "Who want…". A line with no clear break stays
- * whole as the label, so no wording is lost or invented.
- */
-export function splitAudience(line: string): [string, string | undefined] {
-  const match = line.match(/^(.+?)\s+(building|developing|who|investing|looking|wanting|seeking)\s+(.+)$/i);
-  if (!match) return [line, undefined];
-  const [, who, verb, rest] = match;
-  return [who, `${verb.charAt(0).toUpperCase()}${verb.slice(1)} ${rest}`];
 }
