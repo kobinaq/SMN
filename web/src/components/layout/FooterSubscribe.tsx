@@ -15,11 +15,11 @@ export function FooterSubscribe() {
 
   return (
     <div className="grid gap-8 border-b border-edge-subtle pb-12 sm:pb-16 lg:grid-cols-12 lg:items-end lg:gap-12 lg:pb-20">
-      <div className="lg:col-span-6">
+      <div className="lg:col-span-5">
         <h2 className="font-display display-3 text-balance text-text-1">{subscribeModule.heading}</h2>
         <p className="mt-4 max-w-prose text-base leading-relaxed text-text-2 sm:mt-5">{subscribeModule.body}</p>
       </div>
-      <div className="lg:col-span-6 xl:col-span-5 xl:col-start-8">
+      <div className="max-w-xl lg:col-span-7 lg:max-w-none">
         <NewsletterForm
           id="footer-newsletter-email"
           buttonLabel={subscribeModule.button}
