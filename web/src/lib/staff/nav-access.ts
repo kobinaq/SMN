@@ -4,6 +4,7 @@
  * same lists, so a link is shown exactly when the page would open. super-admin
  * always passes; an empty list means any signed-in staff user.
  */
+import { canUsePageEditor } from "@/lib/page-editor";
 import { canStaff, staffRole, type StaffRole } from "@/lib/staff-permissions";
 
 type StaffUser = Parameters<typeof canStaff>[0];
@@ -37,4 +38,15 @@ export function canSeeStaffEnquiries(staff: StaffUser): boolean {
 
 export function canSeeStaffAccount(staff: StaffUser): boolean {
   return allowed(staff, STAFF_ACCOUNT_ROLES);
+}
+
+/**
+ * The Page editor link, shown exactly when the editor would open for this user:
+ * content staff and super-admin, outside production.
+ */
+export function staffPageEditorNavLinks(
+  staff: StaffUser,
+  env: Record<string, string | undefined> = process.env,
+): StaffNavLink[] {
+  return canUsePageEditor(staff, env) ? [{ href: "/admin/collections/pages", label: "Page editor" }] : [];
 }

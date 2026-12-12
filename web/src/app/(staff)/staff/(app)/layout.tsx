@@ -5,9 +5,8 @@ import { requireStaff, staffDisplayName, staffRoleLabel } from "@/lib/auth/staff
 import { getPayloadClient } from "@/lib/payload";
 import { getAdminWorkspaceBadges } from "@/lib/admin-dashboard";
 import { probeSchema } from "@/lib/staff/data-health";
-import { isPageEditorEnabled } from "@/lib/page-editor";
 import { canStaff, staffRole } from "@/lib/staff-permissions";
-import { canSeeStaffEnquiries, staffPaymentsNavLinks } from "@/lib/staff/nav-access";
+import { canSeeStaffEnquiries, staffPageEditorNavLinks, staffPaymentsNavLinks } from "@/lib/staff/nav-access";
 
 export default async function StaffAppLayout({ children }: { children: React.ReactNode }) {
   const staff = await requireStaff([], "/staff");
@@ -59,9 +58,7 @@ export default async function StaffAppLayout({ children }: { children: React.Rea
       { href: "/staff/website/stories", label: "Stories" },
       { href: "/staff/website/settings", label: "Site settings" },
     );
-    if (isPageEditorEnabled()) {
-      links.push({ href: "/admin/collections/pages", label: "Page editor" });
-    }
+    links.push(...staffPageEditorNavLinks(staff));
   } else if (canStaff(staff, "learning")) {
     links.push(
       { href: "/staff/content/resources", label: "Resources" },

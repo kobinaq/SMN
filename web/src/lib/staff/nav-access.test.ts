@@ -1,7 +1,12 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { buildStaffNavGroups } from "@/components/portal/nav-config";
-import { canSeeStaffAccount, canSeeStaffEnquiries, staffPaymentsNavLinks } from "@/lib/staff/nav-access";
+import {
+  canSeeStaffAccount,
+  canSeeStaffEnquiries,
+  staffPageEditorNavLinks,
+  staffPaymentsNavLinks,
+} from "@/lib/staff/nav-access";
 import { staffRoles } from "@/lib/staff-permissions";
 
 const user = (role: string) => ({ collection: "users", role }) as never;
@@ -86,21 +91,34 @@ describe("staff sidebar links for Enquiries and Account", () => {
 });
 
 describe("staff sidebar Page editor link", () => {
-  const siteLinks = [
-    { href: "/staff/content/posts", label: "Posts" },
-    { href: "/staff/website/settings", label: "Site settings" },
-    { href: "/admin/collections/pages", label: "Page editor" },
-  ];
-
-  it("keeps Page editor as its own Site item, right after Site settings", () => {
-    const site = buildStaffNavGroups(siteLinks).find((group) => group.heading === "Site");
-    const hrefs = site?.items.map((item) => item.href) ?? [];
-    expect(hrefs).toEqual(["/staff/content/posts", "/staff/website/settings", "/admin/collections/pages"]);
+  /** The Site group as the layout builds it for this role and environment. */
+  function siteHrefs(role: string, env: Record<string, string | undefined>): string[] {
+    const links = [
+      { href: "/staff/content/posts", label: "Posts" },
+      { href: "/staff/website/settings", label: "Site settings" },
+      ...staffPageEditorNavLinks(user(role), env),
+    ];
+    const site = buildStaffNavGroups(links).find((group) => group.heading === "Site");
     expect(site?.items.find((item) => item.href === "/staff/website/settings")?.children).toBeUndefined();
+    return site?.items.map((item) => item.href) ?? [];
+  }
+
+  it.each(["super-admin", "content"])("%s sees Page editor as its own item, right after Site settings", (role) => {
+    expect(siteHrefs(role, {})).toEqual(["/staff/content/posts", "/staff/website/settings", "/admin/collections/pages"]);
   });
 
-  it("is added by the staff layout only when the page editor is enabled", () => {
+  it.each(["analyst", "support", "learning", "mentorship", "opportunity"])("%s does not see Page editor", (role) => {
+    expect(siteHrefs(role, {})).not.toContain("/admin/collections/pages");
+  });
+
+  it("is hidden for everyone in production", () => {
+    for (const role of ["super-admin", "content"]) {
+      expect(siteHrefs(role, { VERCEL_ENV: "production" })).not.toContain("/admin/collections/pages");
+    }
+  });
+
+  it("is added by the staff layout through the shared helper", () => {
     const layout = readFileSync("src/app/(staff)/staff/(app)/layout.tsx", "utf8");
-    expect(layout).toMatch(/isPageEditorEnabled\(\)\)\s*\{\s*links\.push\(\{ href: "\/admin\/collections\/pages"/);
+    expect(layout).toContain("links.push(...staffPageEditorNavLinks(staff));");
   });
 });
