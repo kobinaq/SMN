@@ -31,10 +31,10 @@ const metadata: Metadata = {
 
 /** One photo per service, alternating sides. */
 const serviceImages = [
-  { src: img.jobsFocus, alt: "A strategist planning at a desk" },
-  { src: img.courseAi, alt: "Social media work being planned on a laptop" },
-  { src: img.courseGrowth, alt: "A content team reviewing creative work" },
-  { src: img.eventAi, alt: "A digital campaign presented to a group" },
+  { src: img.jobsFocus, alt: "A man and a woman talking in lounge chairs" },
+  { src: img.courseAi, alt: "A woman checking her phone in an armchair" },
+  { src: img.courseGrowth, alt: "Two women talking across a table" },
+  { src: img.eventAi, alt: "A speaker with a microphone addressing a room" },
 ] as const;
 
 export default function AgencyPage() {
@@ -42,7 +42,7 @@ export default function AgencyPage() {
     <>
       <Masthead
         image={img.storiesLounge}
-        alt="A creative team meeting in a lounge"
+        alt="Women talking in armchairs at a TSA meetup"
         title={agencyHero.title}
         lede={agencyHero.lede}
         actions={<Button href={agencyHero.ctaHref}>{agencyHero.ctaLabel}</Button>}

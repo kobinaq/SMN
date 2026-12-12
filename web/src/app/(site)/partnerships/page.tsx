@@ -29,11 +29,11 @@ const metadata: Metadata = {
 
 /** One photo per opportunity row, alternating sides down the page. */
 const opportunityImages = [
-  { src: img.communityCollab, alt: "Learners working together on a shared project" },
-  { src: img.mentorSupport, alt: "A marketing professional guiding a learner" },
-  { src: img.communityPortrait, alt: "A learner in the TSA community" },
-  { src: img.internPath, alt: "A young professional at work" },
-  { src: img.mentorListen, alt: "A professional listening during a conversation" },
+  { src: img.communityCollab, alt: "A man and a woman talking at a café table" },
+  { src: img.mentorSupport, alt: "Two women smiling together for a photo" },
+  { src: img.internPath, alt: "Two women in conversation on a sofa" },
+  { src: img.communityPortrait, alt: "Two women seated side by side on a sofa" },
+  { src: img.practicePair, alt: "A man and a woman standing together at a TSA meetup" },
 ] as const;
 
 export default function PartnershipsPage() {
@@ -42,7 +42,7 @@ export default function PartnershipsPage() {
     <>
       <Masthead
         image={img.careersWork}
-        alt="Professionals talking at a rooftop event"
+        alt="Two women smiling together, one holding a notebook"
         title={partnershipsHero.title}
         lede={partnershipsHero.lede}
         actions={<Button href={partnershipsHero.ctaHref}>{partnershipsHero.ctaLabel}</Button>}
