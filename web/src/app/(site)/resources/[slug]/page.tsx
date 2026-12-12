@@ -14,6 +14,9 @@ import { getResource, getResourceLibrary } from "@/lib/resources";
 
 type Props = { params: Promise<{ slug: string }> };
 
+// Edits, unpublishing and deletes in the CMS reach detail pages within a minute.
+export const revalidate = 60;
+
 export async function generateStaticParams() {
   const [posts, resources] = await Promise.all([
     getBlogPosts().catch(() => []),

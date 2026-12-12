@@ -82,6 +82,10 @@ export async function POST(request: Request) {
     return Response.json({ ok: true, id: created.id, url: created.url }, { status: 201 });
   } catch (error) {
     console.error("[staff-media]", error);
+    const status = (error as { status?: number } | null)?.status;
+    if (status === 400) {
+      return Response.json({ error: "That file couldn't be read. Upload a working image or PDF." }, { status: 400 });
+    }
     return Response.json({ error: "Unable to upload media." }, { status: 500 });
   }
 }

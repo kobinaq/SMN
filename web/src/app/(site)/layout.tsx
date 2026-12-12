@@ -13,6 +13,10 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { getSiteSettings } from "@/lib/cms";
 import { chromeProps, getCachedPublishedChrome } from "@/lib/cms-pages";
 
+// Every public page reads Site settings here, so none may stay frozen at build time.
+// The lowest revalidate in a route wins, so this covers pages that set none of their own.
+export const revalidate = 60;
+
 export const metadata = siteMetadata;
 export const viewport = siteViewport;
 
