@@ -6,7 +6,12 @@ import { getPayloadClient } from "@/lib/payload";
 import { getAdminWorkspaceBadges } from "@/lib/admin-dashboard";
 import { probeSchema } from "@/lib/staff/data-health";
 import { canStaff, staffRole } from "@/lib/staff-permissions";
-import { canSeeStaffEnquiries, staffPageEditorNavLinks, staffPaymentsNavLinks } from "@/lib/staff/nav-access";
+import {
+  canSeeStaffEnquiries,
+  staffPageEditorNavLinks,
+  staffPaymentsNavLinks,
+  staffProgramsNavLinks,
+} from "@/lib/staff/nav-access";
 
 export default async function StaffAppLayout({ children }: { children: React.ReactNode }) {
   const staff = await requireStaff([], "/staff");
@@ -56,6 +61,7 @@ export default async function StaffAppLayout({ children }: { children: React.Rea
       { href: "/staff/content/resources", label: "Resources" },
       { href: "/staff/content/media", label: "Media" },
       { href: "/staff/website/stories", label: "Stories" },
+      ...staffProgramsNavLinks(staff),
       { href: "/staff/website/settings", label: "Site settings" },
     );
     links.push(...staffPageEditorNavLinks(staff));
@@ -63,6 +69,7 @@ export default async function StaffAppLayout({ children }: { children: React.Rea
     links.push(
       { href: "/staff/content/resources", label: "Resources" },
       { href: "/staff/content/media", label: "Media" },
+      ...staffProgramsNavLinks(staff),
     );
   }
 

@@ -247,3 +247,61 @@ export const staffUserFields = (includePassword: boolean): StaffField[] => [
     ].map((value) => ({ label: value.replace("-", " "), value })),
   },
 ];
+
+/** Public programs catalogue (Programs pages). Prices are typed in cedis and stored in pesewas. */
+export const programFields: StaffField[] = [
+  { name: "title", label: "Program name", type: "text", required: true },
+  {
+    name: "status",
+    label: "On the website",
+    type: "select",
+    required: true,
+    options: [
+      { label: "Shown", value: "published" },
+      { label: "Hidden (coming soon)", value: "coming-soon" },
+    ],
+  },
+  { name: "summary", label: "Summary", type: "textarea", required: true },
+  {
+    name: "amountCedis",
+    label: "Default price (GH₵)",
+    type: "text",
+    placeholder: "e.g. 1500. Blank shows Price to be announced",
+  },
+  { name: "slug", label: "Web address", type: "text", placeholder: "Auto from the name if blank", advanced: true },
+];
+
+export const cohortFields = (programs: Array<{ id: string | number; title: string }>): StaffField[] => [
+  {
+    name: "course",
+    label: "Program",
+    type: "select",
+    required: true,
+    options: programs.map((program) => ({ label: program.title, value: String(program.id) })),
+  },
+  { name: "name", label: "Cohort name", type: "text", required: true, placeholder: "e.g. March 2027 cohort" },
+  {
+    name: "status",
+    label: "Status",
+    type: "select",
+    required: true,
+    options: [
+      { label: "Draft (hidden)", value: "draft" },
+      { label: "Open for applications (shown)", value: "open" },
+      { label: "Full", value: "full" },
+      { label: "Running", value: "running" },
+      { label: "Finished", value: "finished" },
+    ],
+  },
+  { name: "seats", label: "Seats", type: "number", required: true },
+  { name: "startsAt", label: "Starts", type: "datetime-local", required: true },
+  { name: "endsAt", label: "Ends", type: "datetime-local" },
+  { name: "applicationDeadline", label: "Applications close", type: "datetime-local" },
+  {
+    name: "priceCedis",
+    label: "Price for this cohort (GH₵)",
+    type: "text",
+    placeholder: "Blank uses the program's default price",
+  },
+  { name: "meetingUrl", label: "Default meeting link", type: "url", placeholder: "https://", advanced: true },
+];
