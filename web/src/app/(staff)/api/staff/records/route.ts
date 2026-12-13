@@ -1,7 +1,9 @@
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getPayloadClient } from "@/lib/payload";
 import { staffAuthHeaders } from "@/lib/auth/staff";
 import { canStaff, type StaffRole } from "@/lib/staff-permissions";
+import { cedisToPesewas } from "@/lib/staff/money";
 import { plainTextToLexical, slugify } from "@/lib/staff/records";
 
 const writeRoles: Record<string, StaffRole[]> = {
@@ -22,6 +24,9 @@ const writeRoles: Record<string, StaffRole[]> = {
   "lms-assessments": ["learning"],
   "lms-submissions": ["learning", "support"],
   enrollments: ["learning", "support"],
+  // Public programs catalogue: what /programs shows and what checkout charges.
+  courses: ["content", "learning"],
+  cohorts: ["content", "learning"],
   users: [], // super-admin only
 };
 
@@ -46,9 +51,35 @@ function coerceRelationId(value: unknown) {
   return value;
 }
 
-function normalizeStaffBody(collection: string, data: Record<string, unknown>) {
-  const body = { ...data };
-  if (typeof body.title === "string" && !body.slug) body.slug = slugify(body.title);
+/** A staff input the API refuses with a 400 and this message. */
+class StaffInputError extends Error {}
+
+/** Typed cedis -> stored pesewas. Only the catalogue forms send these keys. */
+function convertCedis(body: Record<string, unknown>, from: string, to: string) {
+  if (!(from in body)) return;
+  const parsed = cedisToPesewas(body[from]);
+  if (!parsed.ok) throw new StaffInputError(parsed.error);
+  body[to] = parsed.value;
+  delete body[from];
+}
+
+/**
+ * The fields the Programs and prices forms edit. Anything else (currency,
+ * programKey, lmsCourse) stays as it is, because checkout and course access read it.
+ */
+const catalogueFields: Record<string, ReadonlySet<string>> = {
+  courses: new Set(["title", "slug", "summary", "status", "amountCedis"]),
+  cohorts: new Set(["course", "name", "status", "seats", "startsAt", "endsAt", "applicationDeadline", "priceCedis", "meetingUrl"]),
+};
+
+function normalizeStaffBody(collection: string, data: Record<string, unknown>, action: "create" | "update" = "create") {
+  const allowed = catalogueFields[collection];
+  const body = allowed ? Object.fromEntries(Object.entries(data).filter(([key]) => allowed.has(key))) : { ...data };
+  if (collection === "courses") convertCedis(body, "amountCedis", "amount");
+  if (collection === "cohorts") convertCedis(body, "priceCedis", "price");
+  // A program's slug is its public address: a blank one is filled in on create, never regenerated on edit.
+  if (collection === "courses" && action === "update" && !body.slug) delete body.slug;
+  else if (typeof body.title === "string" && !body.slug) body.slug = slugify(body.title);
   if (typeof body.contentText === "string") {
     body.content = plainTextToLexical(String(body.contentText));
     delete body.contentText;
@@ -92,6 +123,12 @@ function normalizeStaffBody(collection: string, data: Record<string, unknown>) {
     const iso = toIsoDate(body.endsAt);
     if (iso) body.endsAt = iso;
     else if (body.endsAt === "") body.endsAt = null;
+  }
+  if (collection === "cohorts") {
+    delete body.date;
+    // lms-courses keeps a free-text applicationDeadline, so only cohorts convert it.
+    if (body.applicationDeadline === "" || body.applicationDeadline == null) body.applicationDeadline = null;
+    else body.applicationDeadline = toIsoDate(body.applicationDeadline) ?? body.applicationDeadline;
   }
   for (const key of ["availableFrom", "dueAt", "sessionAt", "submittedAt", "gradedAt"]) {
     if (!(key in body)) continue;
@@ -168,6 +205,7 @@ function normalizeStaffBody(collection: string, data: Record<string, unknown>) {
     }
   }
   if (collection === "stories") delete body.slug;
+  if (collection === "cohorts" && body.meetingUrl === "") body.meetingUrl = null;
   return body;
 }
 
@@ -189,6 +227,35 @@ function payloadErrorStatus(error: unknown) {
   const status = (error as { status?: number; statusCode?: number }).status ?? (error as { statusCode?: number }).statusCode;
   if (status === 400 || status === 401 || status === 403 || status === 404 || status === 409) return status;
   return 500;
+}
+
+/** Programs pages show the new price at once, matching what checkout now charges. */
+function refreshProgramsPages(collection: string) {
+  if (collection === "courses" || collection === "cohorts") revalidatePath("/programs", "layout");
+}
+
+type CountClient = { count(args: Record<string, unknown>): Promise<{ totalDocs: number }> };
+
+/**
+ * Programs and cohorts that people have paid for or enrolled in stay, so the
+ * records behind those payments never point at nothing. Staff hide them instead.
+ */
+async function catalogueDeleteBlocker(payload: unknown, collection: string, id: string | number) {
+  const db = payload as CountClient;
+  const count = async (slug: string, field: string) =>
+    (await db.count({ collection: slug, where: { [field]: { equals: id } }, overrideAccess: true })).totalDocs;
+  if (collection === "cohorts") {
+    if ((await count("enrollments", "cohort")) || (await count("payments", "cohort"))) {
+      return "People have enrolled in or paid for this cohort, so it can't be deleted. Set it to Finished instead.";
+    }
+  }
+  if (collection === "courses") {
+    if (await count("cohorts", "course")) return "Delete or move this program's cohorts first, or hide the program.";
+    if ((await count("enrollments", "catalogCourse")) || (await count("payments", "catalogueCourse"))) {
+      return "People have enrolled in or paid for this program, so it can't be deleted. Hide it instead.";
+    }
+  }
+  return null;
 }
 
 export async function POST(request: Request) {
@@ -216,6 +283,7 @@ export async function POST(request: Request) {
     if (action === "create") {
       const body = normalizeStaffBody(collection, data);
       const created = await payload.create({ collection: collection as never, data: body as never, ...access });
+      refreshProgramsPages(collection);
       return Response.json({ ok: true, id: (created as { id: string | number }).id }, { status: 201 });
     }
 
@@ -224,19 +292,24 @@ export async function POST(request: Request) {
     const recordId = (typeof id === "string" && /^\d+$/.test(id) ? Number(id) : id) as string | number;
 
     if (action === "delete") {
+      const blocked = await catalogueDeleteBlocker(payload, collection, recordId);
+      if (blocked) return Response.json({ error: blocked }, { status: 409 });
       await payload.delete({ collection: collection as never, id: recordId, ...access });
+      refreshProgramsPages(collection);
       return Response.json({ ok: true });
     }
 
-    const body = normalizeStaffBody(collection, data);
+    const body = normalizeStaffBody(collection, data, "update");
     const updated = await payload.update({
       collection: collection as never,
       id: recordId,
       data: body as never,
       ...access,
     });
+    refreshProgramsPages(collection);
     return Response.json({ ok: true, id: (updated as { id: string | number }).id });
   } catch (error) {
+    if (error instanceof StaffInputError) return Response.json({ error: error.message }, { status: 400 });
     console.error("[staff-records]", error);
     return Response.json({ error: payloadErrorMessage(error) }, { status: payloadErrorStatus(error) });
   }

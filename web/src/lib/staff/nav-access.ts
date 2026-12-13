@@ -5,6 +5,7 @@
  * always passes; an empty list means any signed-in staff user.
  */
 import { canUsePageEditor } from "@/lib/page-editor";
+import { PROGRAMS_HREF, PROGRAMS_ROLES } from "@/lib/staff/programs";
 import { canStaff, staffRole, type StaffRole } from "@/lib/staff-permissions";
 
 type StaffUser = Parameters<typeof canStaff>[0];
@@ -49,4 +50,9 @@ export function staffPageEditorNavLinks(
   env: Record<string, string | undefined> = process.env,
 ): StaffNavLink[] {
   return canUsePageEditor(staff, env) ? [{ href: "/admin/collections/pages", label: "Page editor" }] : [];
+}
+
+/** Programs and prices: the public catalogue, for the roles its pages allow. */
+export function staffProgramsNavLinks(staff: StaffUser): StaffNavLink[] {
+  return allowed(staff, [...PROGRAMS_ROLES]) ? [{ href: PROGRAMS_HREF, label: "Programs and prices" }] : [];
 }

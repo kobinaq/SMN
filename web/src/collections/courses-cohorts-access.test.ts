@@ -27,9 +27,36 @@ function check(name: string, rules: Rules, operations: string[]) {
   });
 }
 
-check("Courses", Courses.access, ["read", "create", "update", "delete"]);
-check("Cohorts", Cohorts.access, ["admin", "read", "create", "update", "delete"]);
-check("OneOnOne", OneOnOne.access, ["read", "update"]);
+/** Writes change prices and dates that checkout reads, so only the Programs and prices roles pass. */
+function checkWrites(name: string, rules: Rules, operations: string[]) {
+  describe(`${name} write access`, () => {
+    for (const op of operations) {
+      const rule = (rules as Record<string, Access | undefined>)[op];
+      it.each([
+        ["super-admin", true],
+        ["content", true],
+        ["learning", true],
+        ["support", false],
+        ["analyst", false],
+        ["mentorship", false],
+        ["opportunity", false],
+      ])(`${op}: %s -> %s`, async (role, expected) => {
+        expect(await allowed(rule, { collection: "users", role })).toBe(expected);
+      });
+      it(`${op}: never members or visitors`, async () => {
+        expect(await allowed(rule, { ...member, role: "content" })).toBe(false);
+        expect(await allowed(rule, null)).toBe(false);
+      });
+    }
+  });
+}
+
+check("Courses", Courses.access, ["read"]);
+check("Cohorts", Cohorts.access, ["admin", "read"]);
+check("OneOnOne", OneOnOne.access, ["read"]);
+checkWrites("Courses", Courses.access, ["create", "update", "delete"]);
+checkWrites("Cohorts", Cohorts.access, ["create", "update", "delete"]);
+checkWrites("OneOnOne", OneOnOne.access, ["update"]);
 
 type NumberValidate = (value: number | null | undefined) => true | string;
 

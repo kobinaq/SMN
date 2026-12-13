@@ -6,6 +6,7 @@ import {
   canSeeStaffEnquiries,
   staffPageEditorNavLinks,
   staffPaymentsNavLinks,
+  staffProgramsNavLinks,
 } from "@/lib/staff/nav-access";
 import { staffRoles } from "@/lib/staff-permissions";
 
@@ -120,5 +121,31 @@ describe("staff sidebar Page editor link", () => {
   it("is added by the staff layout through the shared helper", () => {
     const layout = readFileSync("src/app/(staff)/staff/(app)/layout.tsx", "utf8");
     expect(layout).toContain("links.push(...staffPageEditorNavLinks(staff));");
+  });
+});
+
+describe("staff sidebar Programs and prices link", () => {
+  it.each([
+    ["super-admin", true],
+    ["content", true],
+    ["learning", true],
+    ["analyst", false],
+    ["support", false],
+    ["mentorship", false],
+    ["opportunity", false],
+  ])("%s sees it: %s", (role, expected) => {
+    const site = buildStaffNavGroups(staffProgramsNavLinks(user(role))).find((group) => group.heading === "Site");
+    expect(site?.items.some((item) => item.href === "/staff/website/programs") ?? false).toBe(expected);
+  });
+
+  it("sits above Site settings, so Page editor stays right below Site settings", () => {
+    const links = [
+      { href: "/staff/website/stories", label: "Stories" },
+      ...staffProgramsNavLinks(user("content")),
+      { href: "/staff/website/settings", label: "Site settings" },
+      ...staffPageEditorNavLinks(user("content"), {}),
+    ];
+    const site = buildStaffNavGroups(links).find((group) => group.heading === "Site");
+    expect(site?.items.map((item) => item.label)).toEqual(["Stories", "Programs and prices", "Site settings", "Page editor"]);
   });
 });
