@@ -62,7 +62,7 @@
     "@types/node": "^20.19.43",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@vitest/coverage-v8": "^4.1.10",
+    "@vitest/coverage-v8": "^5.1.2",
     "esbuild": "^0.28.1",
     "eslint": "^9",
     "eslint-config-next": "16.4.5",
