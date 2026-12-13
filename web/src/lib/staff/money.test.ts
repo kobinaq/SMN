@@ -18,7 +18,7 @@ describe("cedisToPesewas", () => {
     expect(cedisToPesewas(input)).toEqual({ ok: true, value: null });
   });
 
-  it.each(["-5", "12.345", "abc", "1e3", "1.2.3"])("refuses %j", (input) => {
+  it.each(["-5", "12.345", "abc", "1e3", "1.2.3", "9999999999999999", "1000001"])("refuses %j", (input) => {
     expect(cedisToPesewas(input).ok).toBe(false);
   });
 });
@@ -45,5 +45,6 @@ describe("cedisLabel", () => {
     expect(cedisLabel(150000)).toBe("GH₵1,500");
     expect(cedisLabel(150050)).toBe("GH₵1,500.50");
     expect(cedisLabel(null)).toBe("Not priced");
+    expect(cedisLabel(0)).toBe("Free");
   });
 });

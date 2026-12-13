@@ -25,7 +25,7 @@ export function OneOnOneForm({ initial }: { initial: { priceCedis: string; inclu
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Unable to save.");
-      setMessage("Saved. The website shows it within a minute.");
+      setMessage("Saved. The website shows it now.");
       router.refresh();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Unable to save.");
@@ -42,7 +42,7 @@ export function OneOnOneForm({ initial }: { initial: { priceCedis: string; inclu
           className={staffFieldClass}
           name="priceCedis"
           value={priceCedis}
-          placeholder="e.g. 2500. Blank shows Price to be announced"
+          placeholder="e.g. 2500. 0 is free. Blank shows Price to be announced"
           onChange={(event) => setPrice(event.target.value)}
         />
       </label>

@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getPayloadClient } from "@/lib/payload";
 import { staffAuthHeaders } from "@/lib/auth/staff";
@@ -31,6 +32,7 @@ export async function POST(request: Request) {
       overrideAccess: false,
       user,
     });
+    revalidatePath("/programs", "layout");
     return Response.json({ ok: true });
   } catch (error) {
     console.error("[staff-one-on-one]", error);

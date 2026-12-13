@@ -1,4 +1,5 @@
 import type { GlobalConfig } from "payload";
+import { staffAccess } from "@/lib/staff-permissions";
 
 const staffOnly = ({ req }: { req: { user?: { collection?: string } | null } }) =>
   req.user?.collection === "users";
@@ -18,7 +19,7 @@ export const OneOnOne: GlobalConfig = {
   slug: "one-on-one",
   label: "One-on-One",
   admin: { group: "Courses and Cohorts" },
-  access: { read: staffOnly, update: staffOnly },
+  access: { read: staffOnly, update: staffAccess("content", "learning") },
   fields: [
     { name: "durationWeeks", type: "number", defaultValue: 2, min: 1, validate: wholeNumber(1), admin: { description: formatNote } },
     { name: "daysPerWeek", type: "number", defaultValue: 4, min: 1, validate: wholeNumber(1), admin: { description: formatNote } },

@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getPayloadClient } from "@/lib/payload";
 import { staffAuthHeaders } from "@/lib/auth/staff";
@@ -62,11 +63,23 @@ function convertCedis(body: Record<string, unknown>, from: string, to: string) {
   delete body[from];
 }
 
-function normalizeStaffBody(collection: string, data: Record<string, unknown>) {
-  const body = { ...data };
+/**
+ * The fields the Programs and prices forms edit. Anything else (currency,
+ * programKey, lmsCourse) stays as it is, because checkout and course access read it.
+ */
+const catalogueFields: Record<string, ReadonlySet<string>> = {
+  courses: new Set(["title", "slug", "summary", "status", "amountCedis"]),
+  cohorts: new Set(["course", "name", "status", "seats", "startsAt", "endsAt", "applicationDeadline", "priceCedis", "meetingUrl"]),
+};
+
+function normalizeStaffBody(collection: string, data: Record<string, unknown>, action: "create" | "update" = "create") {
+  const allowed = catalogueFields[collection];
+  const body = allowed ? Object.fromEntries(Object.entries(data).filter(([key]) => allowed.has(key))) : { ...data };
   if (collection === "courses") convertCedis(body, "amountCedis", "amount");
   if (collection === "cohorts") convertCedis(body, "priceCedis", "price");
-  if (typeof body.title === "string" && !body.slug) body.slug = slugify(body.title);
+  // A program's slug is its public address: a blank one is filled in on create, never regenerated on edit.
+  if (collection === "courses" && action === "update" && !body.slug) delete body.slug;
+  else if (typeof body.title === "string" && !body.slug) body.slug = slugify(body.title);
   if (typeof body.contentText === "string") {
     body.content = plainTextToLexical(String(body.contentText));
     delete body.contentText;
@@ -111,8 +124,13 @@ function normalizeStaffBody(collection: string, data: Record<string, unknown>) {
     if (iso) body.endsAt = iso;
     else if (body.endsAt === "") body.endsAt = null;
   }
-  if (collection === "cohorts") delete body.date;
-  for (const key of ["applicationDeadline", "availableFrom", "dueAt", "sessionAt", "submittedAt", "gradedAt"]) {
+  if (collection === "cohorts") {
+    delete body.date;
+    // lms-courses keeps a free-text applicationDeadline, so only cohorts convert it.
+    if (body.applicationDeadline === "" || body.applicationDeadline == null) body.applicationDeadline = null;
+    else body.applicationDeadline = toIsoDate(body.applicationDeadline) ?? body.applicationDeadline;
+  }
+  for (const key of ["availableFrom", "dueAt", "sessionAt", "submittedAt", "gradedAt"]) {
     if (!(key in body)) continue;
     if (body[key] === "" || body[key] == null) body[key] = null;
     else {
@@ -211,6 +229,11 @@ function payloadErrorStatus(error: unknown) {
   return 500;
 }
 
+/** Programs pages show the new price at once, matching what checkout now charges. */
+function refreshProgramsPages(collection: string) {
+  if (collection === "courses" || collection === "cohorts") revalidatePath("/programs", "layout");
+}
+
 type CountClient = { count(args: Record<string, unknown>): Promise<{ totalDocs: number }> };
 
 /**
@@ -260,6 +283,7 @@ export async function POST(request: Request) {
     if (action === "create") {
       const body = normalizeStaffBody(collection, data);
       const created = await payload.create({ collection: collection as never, data: body as never, ...access });
+      refreshProgramsPages(collection);
       return Response.json({ ok: true, id: (created as { id: string | number }).id }, { status: 201 });
     }
 
@@ -271,16 +295,18 @@ export async function POST(request: Request) {
       const blocked = await catalogueDeleteBlocker(payload, collection, recordId);
       if (blocked) return Response.json({ error: blocked }, { status: 409 });
       await payload.delete({ collection: collection as never, id: recordId, ...access });
+      refreshProgramsPages(collection);
       return Response.json({ ok: true });
     }
 
-    const body = normalizeStaffBody(collection, data);
+    const body = normalizeStaffBody(collection, data, "update");
     const updated = await payload.update({
       collection: collection as never,
       id: recordId,
       data: body as never,
       ...access,
     });
+    refreshProgramsPages(collection);
     return Response.json({ ok: true, id: (updated as { id: string | number }).id });
   } catch (error) {
     if (error instanceof StaffInputError) return Response.json({ error: error.message }, { status: 400 });

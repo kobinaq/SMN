@@ -266,9 +266,9 @@ export const programFields: StaffField[] = [
     name: "amountCedis",
     label: "Default price (GH₵)",
     type: "text",
-    placeholder: "e.g. 1500. Blank shows Price to be announced",
+    placeholder: "e.g. 1500. 0 is free. Blank shows Price to be announced",
   },
-  { name: "slug", label: "Web address", type: "text", placeholder: "Auto from the name if blank", advanced: true },
+  { name: "slug", label: "Web address", type: "text", placeholder: "Changing it breaks links to the old address", advanced: true },
 ];
 
 export const cohortFields = (programs: Array<{ id: string | number; title: string }>): StaffField[] => [
@@ -301,7 +301,7 @@ export const cohortFields = (programs: Array<{ id: string | number; title: strin
     name: "priceCedis",
     label: "Price for this cohort (GH₵)",
     type: "text",
-    placeholder: "Blank uses the program's default price",
+    placeholder: "Blank uses the program's default. 0 makes this cohort free",
   },
   { name: "meetingUrl", label: "Default meeting link", type: "url", placeholder: "https://", advanced: true },
 ];

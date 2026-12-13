@@ -1,4 +1,5 @@
 import type { CollectionConfig } from "payload";
+import { staffAccess } from "@/lib/staff-permissions";
 
 const staffOnly = ({ req }: { req: { user?: { collection?: string } | null } }) =>
   req.user?.collection === "users";
@@ -11,9 +12,10 @@ export const Courses: CollectionConfig = {
   },
   access: {
     read: staffOnly,
-    create: staffOnly,
-    update: staffOnly,
-    delete: staffOnly,
+    // Prices and dates feed checkout: only the roles the staff Programs screens allow.
+    create: staffAccess("content", "learning"),
+    update: staffAccess("content", "learning"),
+    delete: staffAccess("content", "learning"),
   },
   fields: [
     { name: "title", type: "text", required: true },
